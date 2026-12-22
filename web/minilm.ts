@@ -8,7 +8,9 @@ async function asset(path: string) {
 }
 async function load() {
   env.wasm.numThreads = 1;
-  env.wasm.wasmPaths = new URL("./", document.baseURI).href;
+  env.wasm.wasmPaths = {
+    wasm: new URL("ort-wasm-simd-threaded.wasm", document.baseURI).href,
+  };
   const [model, json, vectors] = await Promise.all([
     asset("model.onnx").then((r) => r.arrayBuffer()),
     asset("tokenizer.json").then((r) => r.json()),
@@ -53,7 +55,8 @@ export async function find(
       .filter((x) => x.score >= 0.32)
       .sort((a, b) => b.score - a.score)
       .slice(0, 4);
-  } catch {
+  } catch (error) {
+    console.error(error);
     ready = undefined;
     throw Error(
       "MiniLM could not load. Disable semantic search to continue in lightweight mode.",
