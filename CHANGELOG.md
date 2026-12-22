@@ -2,6 +2,13 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 1.6.0 · Human review
+
+- Move a proposed plan from Agents into a tab-local review queue. Try the duplicate-save example at `?demo=review`.
+- Edit actions and expected results with immediate rule feedback. Inspect original advice and explain approval or requested changes.
+- Reopening a decision invalidates approval. Export the decision history as JSON or the approved manual test as Markdown.
+- The queue lives in memory. Review is a local decision without identity verification or device execution.
+
 ## 1.5.0 · LLM-as-a-Judge
 
 [Try the judge](https://dorofei23.github.io/langflow-triagekit/?demo=judge) · [Rubric and limitations](https://github.com/Dorofei23/langflow-triagekit/blob/v1.5.0/docs/judge.md)

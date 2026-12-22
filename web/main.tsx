@@ -1,3 +1,8 @@
+import { ReviewDesk } from "./reviewdesk";
+import { createCard, exampleCard, type Card } from "./review";
+import { ClipboardCheck } from "lucide-react";
+const reviewDemo =
+  new URLSearchParams(location.search).get("demo") === "review";
 import { observe } from "./metrics";
 import { Dashboard } from "./dashboard";
 import { ChartNoAxesCombined } from "lucide-react";
@@ -67,6 +72,7 @@ const sections = [
   "Architecture",
   "Agents",
   "Observability",
+  "Review",
 ];
 const subtitles = [
   "From bug report to regression test.",
@@ -76,10 +82,17 @@ const subtitles = [
   "See how the browser and installed runtimes work.",
   "Inspect each handoff and score the team’s answer with an LLM judge.",
   "Compare retrieval quality and inspect runs from this tab.",
+  "Edit a proposed test and record the human decision.",
 ];
 const modes = pages ? ["Quick", "Semantic", "Qwen AI"] : ["Local", "OpenAI"];
 function App() {
-  const [page, go] = useState(metricsDemo ? 6 : agentDemo ? 5 : 0),
+  const [cards, setCards] = useState<Card[]>(() =>
+    reviewDemo ? [exampleCard()] : [],
+  );
+  const [current, setCurrent] = useState(1);
+  const [page, go] = useState(
+      reviewDemo ? 7 : metricsDemo ? 6 : agentDemo ? 5 : 0,
+    ),
     [dark, theme] = useState(false);
   const [status, setStatus] = useState<Status>({
     semantic: false,
@@ -112,7 +125,7 @@ function App() {
     if (page !== 0 && page !== 5) choose([]);
   }, [page]);
   useEffect(() => {
-    if (metricsDemo || demo || agentDemo) {
+    if (reviewDemo || metricsDemo || demo || agentDemo) {
       wait(false);
       return;
     }
@@ -283,6 +296,7 @@ function App() {
                 Boxes,
                 Users,
                 ChartNoAxesCombined,
+                ClipboardCheck,
               ][i];
               return (
                 <button
@@ -616,6 +630,7 @@ function App() {
               busy={busy}
               remember={remember}
               sandbox={
+                reviewDemo ||
                 metricsDemo ||
                 agentDemo ||
                 demo ||
@@ -635,6 +650,13 @@ function App() {
         {page === 4 && <Architecture />}
         {page === 5 && (
           <TeamView
+            sendReview={(team, mark) => {
+              const c = createCard(team, cards.length + 1, mark);
+              setCards([c, ...cards]);
+              setCurrent(c.id);
+              go(7);
+              window.scrollTo(0, 0);
+            }}
             judgeDemo={judgeDemo}
             report={report}
             chunks={passages}
@@ -643,6 +665,18 @@ function App() {
           />
         )}
         {page === 6 && <Dashboard go={go} busy={busy} />}
+        {page === 7 && (
+          <ReviewDesk
+            cards={cards}
+            current={current}
+            setCurrent={setCurrent}
+            replace={(item) =>
+              setCards(cards.map((x) => (x.id === item.id ? item : x)))
+            }
+            agents={() => go(5)}
+            addSample={() => setCards([exampleCard()])}
+          />
+        )}
         <footer>
           TriageKit {version} · Mobile QA
           <a href={repo + "/blob/main/README.md"}>

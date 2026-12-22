@@ -1,5 +1,5 @@
-import example from "./judge-example.json";
-import { evaluate, type Evaluation } from "./judge";
+import example from "./judge-example.json" with { type: "json" };
+import { evaluate, summary, type Mark, type Evaluation } from "./judge";
 import { Scorecard } from "./scorecard";
 import { observe, type Usage } from "./metrics";
 import { useEffect, useRef, useState } from "react";
@@ -29,7 +29,7 @@ import {
   type Role,
   type TeamResult,
 } from "./team";
-import roles from "./roles.json";
+import roles from "./roles.json" with { type: "json" };
 import "./team.css";
 
 const actors = [
@@ -170,12 +170,14 @@ function markdown(r: TeamResult) {
     .join("\n\n");
 }
 export function TeamView({
+  sendReview,
   judgeDemo,
   report,
   chunks,
   available,
   lock,
 }: {
+  sendReview: (team: TeamResult, mark?: Mark) => void;
   judgeDemo: boolean;
   report: string;
   chunks: Chunk[];
@@ -534,6 +536,22 @@ export function TeamView({
               </details>
             ))}
             <div className="tags">
+              {result.plan && (
+                <button
+                  className="primary"
+                  disabled={busy}
+                  onClick={() =>
+                    sendReview(
+                      result,
+                      evaluation?.results[0]
+                        ? summary(evaluation.results[0])
+                        : undefined,
+                    )
+                  }
+                >
+                  Review plan
+                </button>
+              )}
               <button onClick={() => download("team.md", markdown(result))}>
                 <Download />
                 Plan .md

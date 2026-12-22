@@ -1,0 +1,87 @@
+.deskGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 20px;
+}
+.deskGrid > * {
+  min-width: 0;
+}
+.desk p,
+.desk label,
+.desk details {
+  display: block;
+  margin: 14px 0;
+  line-height: 1.55;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+.desk label {
+  font-weight: 600;
+}
+.desk label input,
+.desk label textarea,
+.desk small {
+  display: block;
+  font-weight: 400;
+  margin-top: 7px;
+}
+.desk small {
+  line-height: 1.55;
+}
+.desk summary {
+  cursor: pointer;
+}
+.desk .between,
+.desk .tags {
+  flex-wrap: wrap;
+}
+.deskItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  line-height: 1.5;
+  padding: 14px;
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+.deskItem small {
+  display: block;
+  margin: 0 0 5px;
+  color: var(--accent);
+}
+.deskOK {
+  border-left: 3px solid var(--green);
+  padding: 10px;
+  background: var(--bg);
+}
+@media (max-width: 1240px) {
+  nav {
+    flex-wrap: wrap;
+    padding: 12px 3% 7px;
+  }
+  .navlinks {
+    order: 3;
+    width: 100%;
+    overflow: auto;
+  }
+  .navlinks button {
+    flex: 1;
+  }
+}
+@media (max-width: 760px) {
+  .deskGrid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+@media (min-width: 1241px) {
+  nav .navlinks button {
+    padding: 10px 7px;
+    gap: 6px;
+  }
+}
+@media (min-width: 1241px) and (max-width: 1330px) {
+  nav .navlinks svg {
+    display: none;
+  }
+}

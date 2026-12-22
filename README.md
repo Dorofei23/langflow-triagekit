@@ -1,4 +1,4 @@
-# TriageKit 1.5.0 · Mobile QA with Langflow
+# TriageKit 1.6.0 · Mobile QA with Langflow
 
 [Open the playground](https://dorofei23.github.io/langflow-triagekit/) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
@@ -6,6 +6,12 @@
 [![Pages](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml)
 
 Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues, drafts a regression plan and shows how each stage reached its decision. A reviewer decides what to test or file.
+
+## Human review
+
+Open **Review → Open sample** or use `?demo=review` on this build. Replace the invented delay with a slow connection, explain your decision and approve the plan. For your own report choose **Agents → Run team → Review plan**. [Workflow, checks and limits](docs/review.md)
+
+![Review desk flags an unsupported delay despite a perfect judge score](docs/review.png)
 
 ## LLM-as-a-Judge
 
@@ -173,6 +179,7 @@ npm run build:pages
 node test_pages.mjs
 node test_metrics.mjs
 node test_judge.mjs
+node test_review.mjs
 python benchmark.py --check
 npm run e2e
 ```
