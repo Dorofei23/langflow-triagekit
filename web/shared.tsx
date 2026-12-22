@@ -6,6 +6,7 @@ export const pages = import.meta.env.MODE === "pages";
 export type Result = {
   sources?: import("./rag").Source[];
   baseline?: Result;
+  evidence?: import("./investigate").Evidence[];
 
   book: null | {
     title: string;
@@ -22,7 +23,12 @@ export type Result = {
   probe?: string;
   trace: Trace[];
 };
-export type Status = { semantic: boolean; ai: boolean; team: string };
+export type Status = {
+  semantic: boolean;
+  ai: boolean;
+  team: string;
+  integrations?: Record<string, string>;
+};
 export type Run = { report: string; result: Result };
 export type Trace = { id: string; ms: number; detail: string };
 type Preview = {

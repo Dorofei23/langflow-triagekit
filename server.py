@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 import linear_client
 import studio
+import integrations
 from knowledge import Passage
 from vectors import Index
 
@@ -85,7 +86,13 @@ def status():
         semantic=app.state.index is not None,
         ai=bool(os.getenv("OPENAI_API_KEY")),
         team=team(),
+        integrations=integrations.scopes(),
     )
+
+
+@app.post("/api/investigate")
+async def investigate(body: integrations.Search):
+    return await integrations.investigate(body)
 
 
 @app.post("/api/triage")

@@ -17,7 +17,7 @@ USER worker
 COPY fetch_model.py .
 RUN python fetch_model.py
 COPY components components
-COPY Studio.json knowledge.py triage_mcp.py studio.py detox.py vectors.py linear_client.py server.py ./
+COPY Studio.json integrations.py knowledge.py triage_mcp.py studio.py detox.py vectors.py linear_client.py server.py ./
 COPY --from=frontend /app/dist dist
 EXPOSE 8018
 HEALTHCHECK --interval=15s --timeout=5s --start-period=45s CMD curl -fsS http://127.0.0.1:8018/api/status || exit 1

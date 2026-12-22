@@ -5,8 +5,8 @@ The roadmap records intent. Only tagged releases are shipped.
 | Version | Status | Scope |
 | --- | --- | --- |
 | 1.0.0 | Released | Mobile QA workflow, interactive playground, exports |
-| 1.1.0 | Release | Document retrieval, source comparison and read-only MCP tools |
-| 1.2 | Proposed | GitHub and Linear evidence connectors with scoped access, redaction and explicit write approval |
+| 1.1.0 | Released | Document retrieval, source comparison and read-only MCP tools |
+| 1.2.0 | Released | Read-only GitHub, Linear and Sentry investigations, selected evidence and export |
 | 1.3 | Proposed | Separate investigator and reviewer roles, bounded retries and visible handoff decisions |
 | 1.4 | Proposed | Held-out retrieval benchmarks, citation quality, latency and model cost tracking |
 | 2.0 | Exploration | Isolated test execution with human approval and reproducible evidence |

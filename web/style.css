@@ -871,3 +871,114 @@ footer {
 .comparison {
   margin-top: 16px;
 }
+.connectors .expand {
+  display: flex;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  gap: 10px;
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  font-weight: 700;
+}
+.connectors .expand small {
+  margin-left: auto;
+  background: var(--mint);
+  color: var(--green);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+.connectors .expand[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.connectors p {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.providers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 14px 0;
+}
+.providers button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 8px;
+  min-width: 0;
+}
+.providers small {
+  font-size: 11px;
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.connectors form {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0;
+}
+.connectors input:not([type="checkbox"]) {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+}
+.connectors form button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  width: auto;
+  margin: 0;
+  padding: 10px 13px;
+}
+.bucket {
+  margin-top: 18px;
+}
+.record,
+.record label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.record {
+  border-top: 1px solid var(--edge);
+  padding: 12px 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.record label {
+  flex: 1;
+  cursor: pointer;
+  min-width: 0;
+}
+.record input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  flex: none;
+  margin: 2px 0;
+}
+.record b {
+  color: var(--accent);
+  margin-right: 5px;
+}
+.record small {
+  display: block;
+  margin-top: 5px;
+}
+@media (max-width: 500px) {
+  .connectors .expand {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .connectors {
+    padding: 15px;
+  }
+  .providers button {
+    font-size: 12px;
+  }
+}

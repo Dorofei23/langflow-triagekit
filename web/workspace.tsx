@@ -1,3 +1,4 @@
+import { hypothesis } from "./investigate";
 import { Sources, Reference, Compare } from "./library";
 import { playwrightSpec } from "./spec";
 import { useState } from "react";
@@ -155,6 +156,7 @@ export function Output({ run, status }: { run: Run; status: Status }) {
   const spec = playwrightSpec(b?.id || "");
   const tabs = [
     "Plan",
+    ...(r.evidence ? ["Evidence"] : []),
     ...(r.sources ? ["Sources"] : []),
     ...(r.baseline ? ["Compare"] : []),
     "Matches",
@@ -180,6 +182,33 @@ export function Output({ run, status }: { run: Run; status: Status }) {
           <Download /> .md
         </button>
       </div>
+      {tab === "Evidence" && r.evidence && (
+        <>
+          <div className="label">
+            {pages ? "Synthetic records" : "Selected MCP records"} · For review
+          </div>
+          {hypothesis(r.evidence) && <p>{hypothesis(r.evidence)}</p>}
+          {r.evidence.map((x) => (
+            <div key={x.provider + x.key} className="quote">
+              <b>
+                {x.provider} · {x.kind} {x.key}
+              </b>
+              <p>{x.title}</p>
+              <small>{x.detail}</small>
+              {x.url && (
+                <a href={x.url} target="_blank" rel="noreferrer">
+                  {" "}
+                  Open source <ArrowUpRight />
+                </a>
+              )}
+            </div>
+          ))}
+          <small>
+            Sources shows only the highest-ranked passages. Evidence includes
+            every selected record.
+          </small>
+        </>
+      )}
       {tab === "Plan" && (
         <>
           <div className="label">
@@ -510,8 +539,10 @@ export function Architecture() {
         <p>
           Documents are split into passages. Hybrid ranking combines BM25,
           MiniLM similarity and term coverage. Studio uses a temporary Qdrant
-          collection. The local MCP server accepts supplied passages over stdio.
-          It has no access to the browser library.
+          collection. The local MCP server can search scoped GitHub, Linear and
+          Sentry workspaces. The public demo uses synthetic records. The local
+          server accepts supplied passages over stdio. It has no access to the
+          browser library.
         </p>
         <h3>Retrieval and validation</h3>
         <p>

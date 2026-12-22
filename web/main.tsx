@@ -1,3 +1,11 @@
+import {
+  Panel,
+  initialRecords,
+  demo,
+  asPassage,
+  evidenceText,
+  type Evidence,
+} from "./investigate";
 import { Library } from "./library";
 import { library, example, type Chunk } from "./rag";
 import { version } from "../package.json";
@@ -82,8 +90,17 @@ function App() {
     [compare, pair] = useState(false),
     [loading, wait] = useState(true);
   const busy = !!active || reading || loading;
-  const passages = useDocs ? docs : [];
+  const [chosen, choose] = useState<Evidence[]>(initialRecords);
+  const [panelKey, restart] = useState(0);
+  const passages = [...(useDocs ? docs : []), ...chosen.map(asPassage)];
   useEffect(() => {
+    if (page !== 0) choose([]);
+  }, [page]);
+  useEffect(() => {
+    if (demo) {
+      wait(false);
+      return;
+    }
     if (new URLSearchParams(window.location.search).get("demo") === "rag") {
       setDocs(example);
       pair(true);
@@ -126,6 +143,8 @@ function App() {
       return;
     }
     reset();
+    choose([]);
+    restart((k) => k + 1);
     write(report);
     setOcr("");
     setShot("");
@@ -154,6 +173,10 @@ function App() {
   async function analyze() {
     if (busy || !report || report.length > 2000) return;
     reset();
+    if (passages.length > 120) {
+      fail("Over 120 passages. Deselect records or disable documents.");
+      return;
+    }
     setActive("intake");
     notify("Analyzing report");
     const control = new AbortController();
@@ -182,10 +205,16 @@ function App() {
               image: mode === 1 && shot ? shot : null,
             });
       const baseline =
-        compare && passages.length ? await execute([]) : undefined;
+        compare && useDocs && docs.length
+          ? await execute(chosen.map(asPassage))
+          : undefined;
       control.signal.throwIfAborted();
       const result = await execute(passages);
       result.baseline = baseline;
+      if (chosen.length) {
+        result.evidence = chosen;
+        result.draft += evidenceText(chosen);
+      }
       control.signal.throwIfAborted();
       const item = { report, result };
       save((old) => [item, ...old].slice(0, 15));
@@ -253,8 +282,18 @@ function App() {
               <span className="dot" />
               {pages ? "On-device · browser" : "Langflow Runtime"} / Mobile QA
             </div>
-            <h1>{page ? sections[page] : "Bug triage"}</h1>
-            <p>{subtitles[page]}</p>
+            <h1>
+              {page
+                ? sections[page]
+                : demo
+                  ? "Investigate a duplicate save"
+                  : "Bug triage"}
+            </h1>
+            <p>
+              {demo && !page
+                ? "Select Analyze report, then open Evidence to review the three sample records."
+                : subtitles[page]}
+            </p>
           </div>
           {page === 0 ? (
             <button disabled={busy} onClick={() => start("")}>
@@ -401,6 +440,17 @@ function App() {
                     </button>
                   ))}
                 </div>
+                {!!chosen.length && (
+                  <div className="quote">
+                    <b>{chosen.length} investigation records</b>
+                    <p>{chosen.map((x) => x.key).join(" · ")}</p>
+                    <small>
+                      {pages
+                        ? "Synthetic records. Qwen adds MiniLM (~145 MB)."
+                        : "Only selected records will be included. Review before using OpenAI."}
+                    </small>
+                  </div>
+                )}
                 <div className="label">Analysis mode</div>
                 <div className="modes">
                   {modes.map((m, i) => (
@@ -479,6 +529,16 @@ function App() {
               )}
             </div>
             <div className="column">
+              <Panel
+                key={panelKey}
+                status={status}
+                busy={busy}
+                chosen={chosen}
+                change={(v) => {
+                  choose(v);
+                  reset();
+                }}
+              />
               <TracePanel active={active} trace={trace} />
               {history.length > 0 && (
                 <section className="card history">
@@ -524,8 +584,9 @@ function App() {
               busy={busy}
               remember={remember}
               sandbox={
+                demo ||
                 new URLSearchParams(window.location.search).get("demo") ===
-                "rag"
+                  "rag"
               }
               trySample={() => {
                 start(examples[2][1]);

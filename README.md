@@ -1,4 +1,4 @@
-# TriageKit 1.1.0 · Mobile QA with Langflow
+# TriageKit 1.2.0 · Mobile QA with Langflow
 
 [Open the playground](https://dorofei23.github.io/langflow-triagekit/) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
@@ -7,7 +7,13 @@
 
 Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues, drafts a regression plan and shows how each stage reached its decision. A reviewer decides what to test or file.
 
-[![TriageKit playground](docs/playground.png)](https://dorofei23.github.io/langflow-triagekit/)
+## MCP investigation
+
+[Try the investigation](https://dorofei23.github.io/langflow-triagekit/?demo=mcp) · [Connect GitHub, Linear and Sentry](docs/integrations.md)
+
+Select **Analyze report → Evidence** to investigate a duplicate save. Review the selected pull request, ticket and error, then remove a record and rerun. The public example uses synthetic data. Installed Studio queries the selected MCP services in parallel with scoped credentials. Only records you choose enter the QA analysis.
+
+[![Investigation with three selected records](docs/investigation.png)](https://dorofei23.github.io/langflow-triagekit/?demo=mcp)
 
 ## Knowledge & RAG
 
@@ -42,6 +48,7 @@ After installing the Python requirements and running `python fetch_model.py`, ru
 
 | Tool | Input | Output |
 | --- | --- | --- |
+| investigate_bug | query and selected providers | Scoped GitHub, Linear and Sentry evidence |
 | triage_bug | report and optional chunks | Langflow plan, evidence and trace |
 | search_knowledge | query and chunks | Ranked excerpts and scores |
 | find_duplicates | report | Candidate synthetic tickets |
@@ -53,7 +60,7 @@ Example arguments for `search_knowledge`
 {"query":"Tapping Save twice created two records","chunks":[{"name":"policy.md","loc":"§1","text":"Tapping Save twice must create exactly one record."}]}
 ```
 
-The stdio server accepts supplied passages only. It cannot read your browser storage or arbitrary paths, send tickets, call OpenAI or execute generated tests. Your MCP client controls how it handles tool inputs and outputs. Treat retrieved content as untrusted.
+The stdio server uses supplied documents and can send search keywords to selected MCP services via investigate_bug. It cannot read your browser storage or arbitrary paths, send tickets, call OpenAI or execute generated tests. Your MCP client controls how it handles tool inputs and outputs. Treat retrieved content as untrusted.
 
 ## Try three cases in the browser
 
@@ -75,6 +82,7 @@ flowchart TD
     B --> C{Runtime}
     C -->|Pages| D[TypeScript stages in Studio graph order]
     C -->|Installed| E[FastAPI and Langflow Runtime]
+    N[Selected MCP records or samples] --> F
     D --> F[Triage and retrieve evidence]
     E --> F
     F --> G{Plan}
@@ -132,7 +140,7 @@ Use a sandbox team. Confirmation tokens are single-use and expire after five min
 On [40 curated reports](evaluation/cases.json), the original router matched 15 labels, the portable rules matched 38 and the [recorded Studio run with MiniLM](evaluation/semantic.json) matched 40. The last two examples recovered by MiniLM describe a cold link launch and lost scroll position. The dataset and aliases were developed together. These are coverage checks, not an independent accuracy estimate. Model outputs can vary across platforms. No generative or vision model is scored here.
 
 ```sh
-python -m unittest -v test_flow test_api test_studio test_knowledge
+python -m unittest -v test_flow test_api test_studio test_knowledge test_integrations
 python evaluate.py
 python compare.py
 npm run build:pages

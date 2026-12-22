@@ -38,11 +38,20 @@ class Retrieval(unittest.TestCase):
 
 class MCP(unittest.IsolatedAsyncioTestCase):
     async def test_stdio(self):
-        params = StdioServerParameters(command=sys.executable, args=["triage_mcp.py"])
+        params = StdioServerParameters(
+            command=sys.executable,
+            args=["triage_mcp.py"],
+            env={"TRIAGE_GITHUB_TOKEN": ""},
+        )
         async with stdio_client(params) as streams, ClientSession(*streams) as c:
             await c.initialize()
-            self.assertEqual(len((await c.list_tools()).tools), 4)
+            self.assertEqual(len((await c.list_tools()).tools), 5)
             for name, args, expected in [
+                (
+                    "investigate_bug",
+                    dict(query="Save twice", providers=["GitHub"]),
+                    "unconfigured",
+                ),
                 ("search_knowledge", dict(query=REPORT, chunks=[DOC]), "AC-17"),
                 ("find_duplicates", dict(report=REPORT), "MOB-192"),
                 ("triage_bug", dict(report=REPORT, chunks=[DOC]), "AC-17"),
