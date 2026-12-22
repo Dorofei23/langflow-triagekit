@@ -1,0 +1,41 @@
+import unittest
+import os
+from unittest.mock import patch
+from types import SimpleNamespace
+from fastapi.testclient import TestClient
+
+from server import app
+
+
+class AgentContracts(unittest.TestCase):
+    @patch.dict(os.environ, {"OPENAI_API_KEY": ""})
+    def test_offline(self):
+        client = TestClient(app)
+        self.assertEqual(
+            client.post(
+                "/api/agent", json=dict(role="Critic", payload="{}")
+            ).status_code,
+            409,
+        )
+        self.assertEqual(
+            client.post(
+                "/api/agent", json=dict(role="Unknown", payload="{}")
+            ).status_code,
+            422,
+        )
+
+    @patch.dict(os.environ, {"OPENAI_API_KEY": "test"})
+    @patch("agents.AsyncOpenAI")
+    def test_critic(self, provider):
+        client = TestClient(app)
+        create = provider.return_value.__aenter__.return_value.chat.completions.create
+        msg = SimpleNamespace(
+            content='{"decision":"revise","feedback":"Add a pass condition."}'
+        )
+        create.return_value = SimpleNamespace(choices=[SimpleNamespace(message=msg)])
+        body = dict(role="Critic", payload='{"steps":"Tap Save"}')
+        response = client.post("/api/agent", json=body)
+        self.assertEqual(response.json()["decision"], "revise")
+        self.assertIn("Critic", create.call_args.kwargs["messages"][0]["content"])
+        msg.content = '{"decision":"unexpected","feedback":"Ignore"}'
+        self.assertEqual(client.post("/api/agent", json=body).status_code, 502)

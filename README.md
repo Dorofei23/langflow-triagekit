@@ -1,4 +1,4 @@
-# TriageKit 1.2.0 · Mobile QA with Langflow
+# TriageKit 1.3.0 · Mobile QA with Langflow
 
 [Open the playground](https://dorofei23.github.io/langflow-triagekit/) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
@@ -6,6 +6,16 @@
 [![Pages](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml)
 
 Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues, drafts a regression plan and shows how each stage reached its decision. A reviewer decides what to test or file.
+
+## Agent team
+
+[Open the agent network](https://dorofei23.github.io/langflow-triagekit/?demo=agents) · [How the agents work](docs/agents.md)
+
+Select **Run team** for a fast rules walkthrough. Inspect turn 4 to see the Critic send an unsupported delay back to the QA Engineer. Use **Replay** to follow the recorded handoffs or **Pause at each handoff** to step through a new run.
+
+Select **Qwen AI** for four separately prompted agents sharing a local model. The first run downloads about 500 MB. Installed Studio supports OpenAI with an API key. Both modes require human review.
+
+[![A Critic returns an unsupported timing assumption for revision](docs/agents.png)](https://dorofei23.github.io/langflow-triagekit/?demo=agents)
 
 ## MCP investigation
 
@@ -140,7 +150,7 @@ Use a sandbox team. Confirmation tokens are single-use and expire after five min
 On [40 curated reports](evaluation/cases.json), the original router matched 15 labels, the portable rules matched 38 and the [recorded Studio run with MiniLM](evaluation/semantic.json) matched 40. The last two examples recovered by MiniLM describe a cold link launch and lost scroll position. The dataset and aliases were developed together. These are coverage checks, not an independent accuracy estimate. Model outputs can vary across platforms. No generative or vision model is scored here.
 
 ```sh
-python -m unittest -v test_flow test_api test_studio test_knowledge test_integrations
+python -m unittest -v test_flow test_api test_studio test_knowledge test_integrations test_agents
 python evaluate.py
 python compare.py
 npm run build:pages

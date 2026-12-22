@@ -1,0 +1,227 @@
+.teamLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.35fr);
+  gap: 22px;
+  align-items: start;
+}
+.teamLayout > div {
+  min-width: 0;
+}
+.teamInput textarea {
+  margin: 16px 0 0;
+  min-height: 135px;
+}
+.teamInput .modes {
+  grid-template-columns: 1fr 1fr;
+}
+.teamLayout .actions {
+  margin-bottom: 14px;
+}
+.teamLayout h3 svg {
+  color: var(--accent);
+}
+.teamBoard .tag {
+  padding: 6px 10px;
+  border-radius: 16px;
+  color: var(--green);
+  background: var(--mint);
+}
+.actorMap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  margin-top: 18px;
+  padding: 19px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background:
+    radial-gradient(var(--edge) 0.9px, transparent 1px) 0 0 / 13px 13px,
+    var(--bg);
+}
+.actorMap > small {
+  text-align: center;
+  font-size: 11px;
+}
+.actorMap .actor {
+  display: flex;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 92px;
+  align-self: stretch;
+  border-radius: 13px;
+  box-shadow: var(--shadow);
+  padding: 12px;
+  opacity: 1;
+  position: relative;
+}
+.actorMap .actor i {
+  background: var(--wash);
+  color: var(--accent);
+  padding: 8px;
+  display: flex;
+  border-radius: 10px;
+}
+.actorMap .a1 i {
+  background: #dff3ff;
+  color: #125e9b;
+}
+.actorMap .a2 i {
+  background: var(--mint);
+  color: var(--green);
+}
+.actorMap .a3 i {
+  background: #fff0d3;
+  color: #9d5908;
+}
+.actorMap .actor b {
+  display: block;
+  font-size: 14px;
+}
+.actorMap .actor small,
+.timeline button small {
+  display: block;
+  font-size: 12px;
+  font-weight: 450;
+  margin-top: 4px;
+  color: var(--soft);
+}
+.actorMap .actor > svg {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  color: var(--green);
+  width: 14px;
+}
+.actorMap .focused {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--wash);
+}
+.actorMap .edge {
+  color: var(--soft);
+  display: flex;
+  justify-content: center;
+  opacity: 0.46;
+}
+.actorMap .edge svg {
+  width: 28px;
+  height: 28px;
+}
+.actorMap .used {
+  color: var(--accent);
+  opacity: 1;
+}
+.actorMap .sending {
+  background: var(--wash);
+  border-radius: 30px;
+}
+.actorMap .pulsing {
+  animation: agentPulse 1.3s ease-in-out infinite alternate;
+}
+@keyframes agentPulse {
+  to {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+}
+.teamStats {
+  margin: 12px 0;
+}
+.turnInfo {
+  border-radius: 12px;
+  background: var(--wash);
+  padding: 16px;
+}
+.turnInfo b {
+  color: var(--accent);
+}
+.turnInfo p,
+.timeline p,
+.teamResult p {
+  margin: 6px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.turnInfo strong {
+  text-transform: uppercase;
+  font: 600 11px monospace;
+  color: var(--soft);
+  margin-right: 6px;
+}
+.timeline button {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  margin-top: 7px;
+  text-align: left;
+  padding: 10px 12px;
+  border-color: transparent;
+}
+.timeline button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.timeline button > small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.timeline button:disabled {
+  opacity: 1;
+}
+.teamResult p {
+  margin-bottom: 16px;
+}
+@media (max-width: 1000px) {
+  .actorMap .actor {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .actorMap {
+    padding: 10px;
+    grid-template-columns: minmax(0, 1fr) 50px minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .teamLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .teamBoard {
+    padding: 13px;
+  }
+  .actorMap .actor {
+    padding: 8px;
+    gap: 6px;
+  }
+  .actorMap .actor b {
+    font-size: 12px;
+  }
+  .actorMap .actor small {
+    font-size: 11px;
+  }
+  .teamLayout .actions {
+    flex-wrap: wrap;
+  }
+}
+
+.playbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.playbar input {
+  padding: 0;
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--accent);
+}
+.playbar button,
+.playbar small {
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .actorMap .pulsing {
+    animation: none;
+  }
+}

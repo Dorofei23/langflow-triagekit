@@ -1,3 +1,6 @@
+import { TeamView } from "./teamview";
+import { Users } from "lucide-react";
+const agentDemo = new URLSearchParams(location.search).get("demo") === "agents";
 import {
   Panel,
   initialRecords,
@@ -55,6 +58,7 @@ const sections = [
   "Knowledge base",
   "Evaluations",
   "Architecture",
+  "Agents",
 ];
 const subtitles = [
   "From bug report to regression test.",
@@ -62,10 +66,11 @@ const subtitles = [
   "Manage your documents and explore 12 sample incidents.",
   "Compare two offline routers on the same 40 reports.",
   "See how the browser and installed runtimes work.",
+  "Inspect each handoff from the initial report to a reviewed QA plan.",
 ];
 const modes = pages ? ["Quick", "Semantic", "Qwen AI"] : ["Local", "OpenAI"];
 function App() {
-  const [page, go] = useState(0),
+  const [page, go] = useState(agentDemo ? 5 : 0),
     [dark, theme] = useState(false);
   const [status, setStatus] = useState<Status>({
     semantic: false,
@@ -89,15 +94,16 @@ function App() {
     [useDocs, enable] = useState(true),
     [compare, pair] = useState(false),
     [loading, wait] = useState(true);
-  const busy = !!active || reading || loading;
+  const [teamBusy, lock] = useState(false);
+  const busy = teamBusy || !!active || reading || loading;
   const [chosen, choose] = useState<Evidence[]>(initialRecords);
   const [panelKey, restart] = useState(0);
   const passages = [...(useDocs ? docs : []), ...chosen.map(asPassage)];
   useEffect(() => {
-    if (page !== 0) choose([]);
+    if (page !== 0 && page !== 5) choose([]);
   }, [page]);
   useEffect(() => {
-    if (demo) {
+    if (demo || agentDemo) {
       wait(false);
       return;
     }
@@ -252,10 +258,12 @@ function App() {
                 BookOpen,
                 Activity,
                 Boxes,
+                Users,
               ][i];
               return (
                 <button
                   key={name}
+                  disabled={teamBusy || (i === 5 && busy)}
                   aria-pressed={page === i}
                   onClick={() => go(i)}
                 >
@@ -301,7 +309,7 @@ function App() {
               New report
             </button>
           ) : (
-            <button onClick={() => go(0)}>
+            <button disabled={busy} onClick={() => go(0)}>
               Playground <ArrowRight />
             </button>
           )}
@@ -584,6 +592,7 @@ function App() {
               busy={busy}
               remember={remember}
               sandbox={
+                agentDemo ||
                 demo ||
                 new URLSearchParams(window.location.search).get("demo") ===
                   "rag"
@@ -599,6 +608,14 @@ function App() {
         )}
         {page === 3 && <Evaluations use={start} />}
         {page === 4 && <Architecture />}
+        {page === 5 && (
+          <TeamView
+            report={report}
+            chunks={passages}
+            available={pages || status.ai}
+            lock={lock}
+          />
+        )}
         <footer>
           TriageKit {version} · Mobile QA
           <a href={repo + "/blob/main/README.md"}>

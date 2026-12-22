@@ -2,6 +2,15 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 1.3.0 · Agent team
+
+[Run the interactive demo](https://dorofei23.github.io/langflow-triagekit/?demo=agents) · [Architecture and limits](https://github.com/Dorofei23/langflow-triagekit/blob/v1.3.0/docs/agents.md)
+
+- Follow Supervisor, Investigator, QA Engineer and Critic on a live network. Inspect role outputs and durations, pause, cancel or replay a completed run.
+- Choose a fast rules walkthrough or run separate model calls using on-device Qwen or installed OpenAI. The installed investigator uses Langflow Studio.
+- Review the original and revised plan. One correction is allowed. Unresolved feedback is returned for human review.
+- Export Markdown and JSON. The existing Playground and MCP tools remain available. Rebuild local Studio to enable the new role endpoint.
+
 ## 1.2.0 · MCP investigations
 
 [Try the interactive investigation](https://dorofei23.github.io/langflow-triagekit/?demo=mcp) · [Configure local connections](https://github.com/Dorofei23/langflow-triagekit/blob/v1.2.0/docs/integrations.md)

@@ -1,0 +1,594 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Download,
+  FileSearch,
+  GitFork,
+  Play,
+  ShieldCheck,
+  Square,
+  TestTube2,
+  Users,
+  Check,
+  LoaderCircle,
+} from "lucide-react";
+import { download, pages } from "./shared";
+import type { Result } from "./shared";
+import type { Chunk } from "./rag";
+import {
+  runTeam,
+  validate,
+  type Turn,
+  type Role,
+  type TeamResult,
+} from "./team";
+import roles from "./roles.json";
+import "./team.css";
+
+const actors = [
+  ["Supervisor", GitFork, "Route & finalize"],
+  ["Investigator", FileSearch, "Find evidence"],
+  ["QA Engineer", TestTube2, "Write the plan"],
+  ["Critic", ShieldCheck, "Review & return"],
+] as const;
+function Network({
+  turns,
+  selected,
+  select,
+  busy,
+}: {
+  turns: Turn[];
+  selected: number;
+  select: (i: number) => void;
+  busy: boolean;
+}) {
+  const current = turns[selected];
+  function node(i: number) {
+    const [role, Icon, desc] = actors[i];
+    const last = turns
+      .slice(0, selected + 1)
+      .map((x) => x.role)
+      .lastIndexOf(role);
+    const active = role === current?.role;
+    const live = active && busy && current.ms == null;
+    return (
+      <button
+        className={
+          "actor a" + i + (active ? " focused" : "") + (live ? " pulsing" : "")
+        }
+        aria-label={"Inspect " + role}
+        disabled={busy || !turns.some((t) => t.role === role)}
+        onClick={() => select(turns.map((t) => t.role).lastIndexOf(role))}
+      >
+        <i>
+          <Icon />
+        </i>
+        <span>
+          <b>{role}</b>
+          <small>
+            {live ? "Working…" : last >= 0 ? turns[last].note : desc}
+          </small>
+        </span>
+        {last >= 0 &&
+          (live ? (
+            <LoaderCircle className="spin" />
+          ) : turns[last].ms !== undefined ? (
+            <Check />
+          ) : null)}
+      </button>
+    );
+  }
+  const edge = (from: Role, to: Role, Arrow: typeof ArrowDown) => (
+    <span
+      className={
+        "edge" +
+        (turns
+          .slice(0, selected + 1)
+          .some((t) => t.role === from && t.to === to)
+          ? " used"
+          : "") +
+        (current?.role === from && current.to === to ? " sending" : "")
+      }
+    >
+      <Arrow />
+    </span>
+  );
+  return (
+    <div className="actorMap">
+      {node(0)}
+      {edge("Supervisor", "Investigator", ArrowRight)}
+      {node(1)}
+      {edge("Critic", "Supervisor", ArrowUp)}
+      <small>
+        {" "}
+        {turns.slice(0, selected + 1).some((t) => t.round === 2)
+          ? "Round 2"
+          : "Round 1"}
+      </small>
+      {edge("Investigator", "QA Engineer", ArrowDown)}
+      {node(3)}
+      <div>
+        {edge("QA Engineer", "Critic", ArrowLeft)}
+        {edge("Critic", "QA Engineer", ArrowRight)}
+      </div>
+      {node(2)}
+    </div>
+  );
+}
+async function post<T>(
+  path: string,
+  body: object,
+  signal: AbortSignal,
+): Promise<T> {
+  const response = await fetch("/api/" + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (!response.ok)
+    throw Error(
+      "Local " +
+        path +
+        " request failed (" +
+        response.status +
+        "). Check the service and configuration.",
+    );
+  return response.json();
+}
+function markdown(r: TeamResult) {
+  return [
+    "# " + r.verdict,
+    r.report,
+    "Engine · " + r.engine,
+    r.plan
+      ? "## Reproduce\n" + r.plan.steps + "\n\n## Expected\n" + r.plan.check
+      : "",
+    r.feedback,
+    ...r.sources.map((x) => x.name + " · " + x.loc + "\n> " + x.text),
+    "## Agent handoffs",
+    ...r.events.map(
+      (e) =>
+        e.role +
+        " → " +
+        (e.to || "Human") +
+        " · " +
+        e.ms?.toFixed(1) +
+        " ms\n" +
+        Object.values(e.output || {}).join("\n"),
+    ),
+    "Draft only. No device test ran.",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+export function TeamView({
+  report,
+  chunks,
+  available,
+  lock,
+}: {
+  report: string;
+  chunks: Chunk[];
+  available: boolean;
+  lock: (v: boolean) => void;
+}) {
+  const [text, edit] = useState(report),
+    [ai, useAI] = useState(false),
+    [step, setStep] = useState(false),
+    [include, setInclude] = useState(true);
+  const [events, update] = useState<Turn[]>([]),
+    [index, select] = useState(-1),
+    [result, finish] = useState<TeamResult>();
+  const [busy, work] = useState(false),
+    [waiting, pause] = useState(false),
+    [message, notify] = useState(""),
+    [error, fail] = useState("");
+  const controller = useRef<AbortController | null>(null),
+    resume = useRef<() => void>(() => {});
+  useEffect(() => () => controller.current?.abort(), []);
+  const engine = ai ? (pages ? "Qwen" : "OpenAI") : "Rules";
+  const selected = events[index];
+  const [replay, play] = useState(false);
+  useEffect(() => {
+    if (!replay) return;
+    if (index >= events.length - 1) {
+      play(false);
+      return;
+    }
+    const timer = window.setTimeout(() => select(index + 1), 1500);
+    return () => window.clearTimeout(timer);
+  }, [replay, index, events.length]);
+  function inspect(i: number) {
+    play(false);
+    select(i);
+  }
+
+  function reset() {
+    play(false);
+    update([]);
+    select(-1);
+    finish(undefined);
+    fail("");
+  }
+  async function start() {
+    if (controller.current || !text.trim()) return;
+    reset();
+    work(true);
+    lock(true);
+    const control = new AbortController(),
+      signal = control.signal;
+    controller.current = control;
+    const docs = include ? chunks : [];
+    try {
+      const outcome = await runTeam({
+        report: text.trim(),
+        engine,
+        signal,
+        update: (turns) => {
+          update(turns);
+          select(turns.length - 1);
+          notify("");
+        },
+        gate: async () => {
+          if (!step) {
+            // Yield to paint a real handoff even when the next turn is synchronous.
+            await new Promise<void>((resolve) =>
+              window.requestAnimationFrame(() => resolve()),
+            );
+            return;
+          }
+          pause(true);
+          await new Promise<void>((resolve) => {
+            const next = () => {
+              signal.removeEventListener("abort", next);
+              resolve();
+            };
+            resume.current = next;
+            signal.addEventListener("abort", next, { once: true });
+            if (signal.aborted) next();
+          });
+          pause(false);
+        },
+        lookup: async () => {
+          notify(
+            pages ? "Searching the local catalog" : "Running Langflow Studio",
+          );
+          return pages
+            ? (await import("./browser")).analyzeBrowser(
+                text.trim(),
+                false,
+                false,
+                notify,
+                signal,
+                undefined,
+                docs,
+              )
+            : post<Result>(
+                "triage",
+                { report: text.trim(), ai: false, chunks: docs },
+                signal,
+              );
+        },
+        think: ai
+          ? async (role, data) => {
+              const { instruction, fields } = roles[role];
+              notify(role + " · generating");
+              const value = pages
+                ? await (
+                    await import("./qwen")
+                  ).agent(role, instruction, fields, data, notify, signal)
+                : await post(
+                    "agent",
+                    { role, payload: JSON.stringify(data) },
+                    signal,
+                  );
+              return validate(fields, value);
+            }
+          : undefined,
+      });
+      signal.throwIfAborted();
+      finish(outcome);
+    } catch (err) {
+      fail(
+        signal.aborted
+          ? "Run stopped. Partial events are shown below."
+          : String(err),
+      );
+    } finally {
+      controller.current = null;
+      pause(false);
+      work(false);
+      lock(false);
+      notify("");
+    }
+  }
+  return (
+    <div className="teamLayout">
+      <div>
+        <section className="card teamInput">
+          <h3>
+            <Users />
+            Case brief
+          </h3>
+          <textarea
+            aria-label="Agent report"
+            disabled={busy}
+            value={text}
+            maxLength={2000}
+            onChange={(e) => {
+              reset();
+              edit(e.target.value);
+            }}
+          />
+          {text.length > 700 && ai && (
+            <small>
+              Model inputs use the first 700 characters. Retrieval uses the full
+              report.
+            </small>
+          )}
+          {text.length > 2000 && (
+            <p role="alert">Shorten the report to 2,000 characters.</p>
+          )}
+          <div className="label">Decision engine</div>
+          <div className="modes">
+            {["Rules", pages ? "Qwen AI" : "OpenAI"].map((x, i) => (
+              <button
+                key={x}
+                disabled={busy || (!!i && !available)}
+                aria-pressed={ai === !!i}
+                onClick={() => {
+                  reset();
+                  useAI(!!i);
+                }}
+              >
+                {ai === !!i && <Check />}
+                {x}
+              </button>
+            ))}
+          </div>
+          <p className="note">
+            {ai
+              ? pages
+                ? "Four roles share an on-device model. First use downloads about 500 MB. Desktop recommended."
+                : "Up to six paid calls. Sends the report and selected context to OpenAI."
+              : "Fast walkthrough with rules and playbooks. No language model."}
+            {!available && " Set OPENAI_API_KEY on the server for AI roles."}
+          </p>
+          {chunks.length > 0 && (
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={include}
+                disabled={busy}
+                onChange={() => {
+                  reset();
+                  setInclude(!include);
+                }}
+              />
+              Use {chunks.length} available passages
+            </label>
+          )}
+          <label className="switch">
+            <input
+              type="checkbox"
+              checked={step}
+              disabled={busy}
+              onChange={() => setStep(!step)}
+            />
+            Pause at each handoff
+          </label>
+          <div className="actions">
+            {!busy ? (
+              <button
+                className="primary"
+                disabled={
+                  !text.trim() ||
+                  text.length > 2000 ||
+                  (include && chunks.length > 120)
+                }
+                onClick={start}
+              >
+                <Play />
+                Run team
+              </button>
+            ) : (
+              <>
+                <button
+                  className="primary"
+                  disabled={!waiting}
+                  onClick={() => resume.current()}
+                >
+                  {waiting ? (
+                    <>
+                      <ArrowRight />
+                      Next handoff
+                    </>
+                  ) : (
+                    <>
+                      <LoaderCircle className="spin" />
+                      Running
+                    </>
+                  )}
+                </button>
+                <button onClick={() => controller.current?.abort()}>
+                  <Square />
+                  Stop
+                </button>
+              </>
+            )}
+          </div>
+          {include && chunks.length > 120 && (
+            <p role="alert">Limit the selection to 120 passages.</p>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <small>One revision maximum · Human review required</small>
+        </section>
+        {result && (
+          <section className="card teamResult">
+            <div className="label">
+              {result.engine} · {events.length} turns
+            </div>
+            <h2>{result.verdict}</h2>
+            {result.plan && (
+              <>
+                <b>Reproduce</b>
+                <p>{result.plan.steps}</p>
+                <b>Expected</b>
+                <p>{result.plan.check}</p>
+              </>
+            )}
+            <b>{result.verdict === "Clarify" ? "Question" : "Review note"}</b>
+            <p>{result.feedback}</p>
+            {result.sources.map((s, i) => (
+              <details key={i}>
+                <summary>
+                  {s.name} · {s.loc}
+                </summary>
+                <p>{s.text}</p>
+              </details>
+            ))}
+            <div className="tags">
+              <button onClick={() => download("team.md", markdown(result))}>
+                <Download />
+                Plan .md
+              </button>
+              <button
+                onClick={() =>
+                  download("trace.json", JSON.stringify(result, null, 2))
+                }
+              >
+                <Download />
+                Trace .json
+              </button>
+            </div>
+          </section>
+        )}
+      </div>
+      <div>
+        <section className="card teamBoard">
+          <div className="between">
+            <h3>
+              <GitFork />
+              Agent network
+            </h3>
+            <span className="tag" role="status">
+              {replay
+                ? "Replay"
+                : waiting
+                  ? "Paused"
+                  : busy
+                    ? "Live"
+                    : result
+                      ? result.verdict
+                      : error
+                        ? "Interrupted"
+                        : "Standby"}
+            </span>
+          </div>
+          <Network
+            turns={events}
+            selected={index}
+            select={inspect}
+            busy={busy}
+          />
+          <div className="between teamStats">
+            <small>
+              {events.filter((t) => t.ms != null).length} completed turns
+            </small>
+            <small>
+              {events.reduce((total, t) => total + (t.ms || 0), 0).toFixed(1)}{" "}
+              ms active
+            </small>
+          </div>
+          {result && events.length > 1 && (
+            <div className="playbar">
+              <button
+                onClick={() => {
+                  if (!replay) select(0);
+                  play(!replay);
+                }}
+              >
+                {replay ? "Stop replay" : "Replay"}
+              </button>
+              <input
+                aria-label="Inspect turn"
+                type="range"
+                min={0}
+                max={events.length - 1}
+                value={index}
+                onChange={(e) => inspect(+e.target.value)}
+              />
+              <small>
+                Turn {index + 1} / {events.length}
+              </small>
+            </div>
+          )}
+          <div className="turnInfo" aria-live="polite">
+            {selected ? (
+              <>
+                <b>
+                  {selected.role} {selected.to ? "→ " + selected.to : ""} ·{" "}
+                  {selected.note}
+                </b>
+                {selected.output ? (
+                  Object.entries(selected.output).map(([k, v]) => (
+                    <p key={k}>
+                      <strong>{k}</strong> {v}
+                    </p>
+                  ))
+                ) : (
+                  <p>{error ? "Interrupted" : message || "Working…"}</p>
+                )}
+              </>
+            ) : (
+              <>
+                <b>Follow a case through four roles</b>
+                <p>
+                  Run the team to see the handoffs. Select a turn below to
+                  inspect its output.
+                </p>
+              </>
+            )}
+          </div>
+        </section>
+        <section className="card timeline">
+          <div className="between">
+            <h3>Handoff log</h3>
+            <small>{events.length ? engine : "No events yet"}</small>
+          </div>
+          {events.map((t, i) => (
+            <button
+              key={i}
+              disabled={busy}
+              aria-pressed={index === i}
+              onClick={() => inspect(i)}
+            >
+              <code>{String(i + 1).padStart(2, "0")}</code>
+              <span>
+                {t.role} {t.to ? "→ " + t.to : t.ms != null ? "→ Human" : ""}
+                <small>{t.note}</small>
+              </span>
+              <small>
+                {t.ms != null
+                  ? t.ms.toFixed(1) + " ms"
+                  : busy
+                    ? "Live"
+                    : "Stopped"}
+              </small>
+            </button>
+          ))}
+          {!events.length && (
+            <p>
+              Actual messages and execution times appear here. Pauses are
+              excluded.
+            </p>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

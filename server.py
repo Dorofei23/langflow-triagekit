@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 import linear_client
 import studio
 import integrations
+import agents
 from knowledge import Passage
 from vectors import Index
 
@@ -88,6 +89,9 @@ def status():
         team=team(),
         integrations=integrations.scopes(),
     )
+
+
+app.post("/api/agent")(agents.respond)
 
 
 @app.post("/api/investigate")
