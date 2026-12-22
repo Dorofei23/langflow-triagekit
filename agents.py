@@ -14,7 +14,7 @@ roles = json.loads(Path("web/roles.json").read_text())
 
 class Turn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    role: Literal["Supervisor", "Investigator", "QA Engineer", "Critic"]
+    role: Literal["Supervisor", "Investigator", "QA Engineer", "Critic", "Judge"]
     payload: str = Field(min_length=2, max_length=6500)
 
 

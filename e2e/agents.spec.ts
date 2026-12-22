@@ -52,6 +52,7 @@ test("Agent network pauses and cancels on mobile", async ({ page }) => {
 });
 test("Local Qwen team exchanges model outputs", async ({ page }) => {
   test.setTimeout(540000);
+  await page.getByLabel("Auto-score with LLM judge").check();
   await page.getByRole("button", { name: "Qwen AI" }).click();
   await page.getByRole("button", { name: "Run team" }).click();
   await expect(page.locator(".teamResult,[role=alert]")).toBeVisible({
@@ -59,6 +60,8 @@ test("Local Qwen team exchanges model outputs", async ({ page }) => {
   });
   console.log(await page.locator(".teamResult,[role=alert]").innerText());
   await expect(page.locator(".teamResult")).toContainText("Expected");
+  await expect(page.locator(".judgeCard")).toBeVisible({ timeout: 240000 });
+  await expect(page.locator(".judgeLine")).toHaveCount(3);
   const count = await page.locator(".timeline button").count();
   expect([5, 7]).toContain(count);
   await page

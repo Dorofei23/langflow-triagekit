@@ -1,3 +1,4 @@
+import { summary, type Evaluation, type Mark } from "./judge.ts";
 import type { Result } from "./shared";
 import type { Turn } from "./team";
 
@@ -26,6 +27,7 @@ export type Sample = {
   usage: Usage[];
   sources: number;
   revision: boolean;
+  judge?: { status: Evaluation["status"]; results: Mark[] };
   rating?: "Useful" | "Needs work";
 };
 export function ratio(n: number, d: number) {
@@ -147,6 +149,13 @@ export function observe(
     );
     revision = events.some((e) => e.round === 2);
   }
+  let judge: Sample["judge"];
+  function record(e: Evaluation) {
+    judge = { status: e.status, results: e.results.map(summary) };
+  }
+  function timing(ms: number) {
+    spans.push({ name: "Judge", ms });
+  }
   function end(status: Sample["status"], result: string, sources = 0) {
     if (finished) return;
     finished = true;
@@ -163,6 +172,7 @@ export function observe(
       usage,
       sources,
       revision,
+      judge,
     };
     emit([entry, ...runs].slice(0, 100));
   }
@@ -178,5 +188,5 @@ export function observe(
       r.sources?.length,
     );
   }
-  return { meter, turns, end, analysis };
+  return { meter, turns, end, analysis, record, timing };
 }

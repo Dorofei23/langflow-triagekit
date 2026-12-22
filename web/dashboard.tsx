@@ -512,7 +512,10 @@ function Session({
   const completed = list.filter((r) => r.status === "Complete");
   const durations = completed.map((r) => r.ms);
   const teams = completed.filter((r) => r.origin === "Agents");
+  const graded = list.flatMap((r) => r.judge?.results.slice(0, 1) || []);
+  const attempted = list.filter((r) => r.judge);
   const votes = list.filter((r) => r.rating);
+  const paired = votes.filter((r) => r.judge?.results[0]);
   const spans = list.flatMap((r) => r.spans);
   const stages = Array.from(new Set(spans.map((t) => t.name)))
     .map((name) => {
@@ -656,6 +659,68 @@ function Session({
           detail={votes.length + " user ratings"}
         />
       </div>
+      {attempted.length > 0 && (
+        <section className="card judgeCard">
+          <h3>LLM judge · Final answers</h3>
+          <p>
+            {graded.length} of {attempted.length} scored ·{" "}
+            {graded.filter((g) => g.flagged).length} need attention ·{" "}
+            {attempted.filter((r) => r.judge?.status !== "Scored").length}{" "}
+            incomplete evaluations
+          </p>
+          {graded.length > 0 && (
+            <div className="judgeGrid">
+              <div className="judgeTotal">
+                <strong>
+                  {(
+                    graded.reduce((n, g) => n + g.score, 0) / graded.length
+                  ).toFixed(1)}
+                  <small>/6</small>
+                </strong>
+                Mean score
+              </div>
+              <div>
+                {(["relevance", "grounding", "testability"] as const).map(
+                  (k) => (
+                    <div className="judgeLine" key={k}>
+                      <span>{k}</span>
+                      <Bar
+                        tone="hybrid"
+                        value={
+                          graded.filter((g) => g.grades[k] === "Pass").length /
+                          graded.length
+                        }
+                      />
+                      <b>
+                        {fmt(
+                          graded.filter((g) => g.grades[k] === "Pass").length /
+                            graded.length,
+                        )}
+                      </b>
+                    </div>
+                  ),
+                )}
+              </div>
+            </div>
+          )}
+          {paired.length > 0 && (
+            <p>
+              Human comparison ·{" "}
+              {
+                paired.filter(
+                  (r) =>
+                    (r.rating === "Needs work") !== r.judge!.results[0].flagged,
+                ).length
+              }{" "}
+              of {paired.length} ratings disagree with the attention flag.
+            </p>
+          )}
+          <small>
+            Bars show Pass rates. The mean excludes first drafts and missing
+            scores. Run times include grading.
+          </small>
+        </section>
+      )}
       {!list.length && (
         <section className="card runPanel">
           <div>
@@ -795,6 +860,14 @@ function Session({
                     "—"}{" "}
                   tokens
                 </p>
+                {r.judge && (
+                  <p>
+                    Judge · {r.judge.status}{" "}
+                    {r.judge.results
+                      .map((g) => g.version + " " + g.score + "/6 · " + g.model)
+                      .join(" / ")}
+                  </p>
+                )}
                 {r.spans.map((t, i) => (
                   <div className="stageLine" key={i}>
                     <b>

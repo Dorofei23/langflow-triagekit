@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "model": "Qwen 2.5 · 0.5B",
+      "rubric": "qa-v1",
+      "version": "Final plan",
+      "answer": {
+        "steps": "Simulate a slow response and tap Save twice on a new draft.",
+        "check": "Exactly one record exists. Simulate a timeout and retry the same draft."
+      },
+      "grades": {
+        "relevance": "Pass",
+        "grounding": "Pass",
+        "testability": "Pass"
+      },
+      "score": 6,
+      "warning": "",
+      "reason": "The report clearly states that exactly one record exists, and the simulation of a slow response and tapping Save twice on a new draft confirms this. The reference also mentions exactly one record exists, and the simulation of a timeout and retry the same draft confirms this.",
+      "next": "Simulate a slow response and tap Save twice on a new draft.",
+      "ms": 21921.5,
+      "clipped": false,
+      "flagged": false
+    },
+    {
+      "model": "Qwen 2.5 · 0.5B",
+      "rubric": "qa-v1",
+      "version": "First draft",
+      "answer": {
+        "steps": "Delay the response by 2 seconds and tap Save twice on a new draft.",
+        "check": "Exactly one record exists. Simulate a timeout and retry the same draft."
+      },
+      "grades": {
+        "relevance": "Pass",
+        "grounding": "Pass",
+        "testability": "Pass"
+      },
+      "score": 6,
+      "warning": "Remove unsupported numbers (2) or supply a matching requirement.",
+      "reason": "The report contains a clear and specific trigger (tapping Save twice), a relevant symptom (two records on a slow connection), and a grounded explanation (simulating a timeout and retrying the same draft). The report also provides a clear and specific improvement (delaying the response by 2 seconds and tapping Save twice on a new draft). The report is relevant and grounded, and the improvement is clear and specific.",
+      "next": "Fail",
+      "ms": 13026.3,
+      "clipped": false,
+      "flagged": true
+    }
+  ],
+  "status": "Scored",
+  "report": "Tapping Save twice created two records on a slow connection."
+}

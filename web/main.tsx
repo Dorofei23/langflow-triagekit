@@ -5,7 +5,9 @@ const metricsDemo =
   new URLSearchParams(location.search).get("demo") === "metrics";
 import { TeamView } from "./teamview";
 import { Users } from "lucide-react";
-const agentDemo = new URLSearchParams(location.search).get("demo") === "agents";
+const judgeDemo = new URLSearchParams(location.search).get("demo") === "judge";
+const agentDemo =
+  judgeDemo || new URLSearchParams(location.search).get("demo") === "agents";
 import {
   Panel,
   initialRecords,
@@ -72,7 +74,7 @@ const subtitles = [
   "Manage your documents and explore 12 sample incidents.",
   "Compare two offline routers on the same 40 reports.",
   "See how the browser and installed runtimes work.",
-  "Inspect each handoff from the initial report to a reviewed QA plan.",
+  "Inspect each handoff and score the team’s answer with an LLM judge.",
   "Compare retrieval quality and inspect runs from this tab.",
 ];
 const modes = pages ? ["Quick", "Semantic", "Qwen AI"] : ["Local", "OpenAI"];
@@ -633,6 +635,7 @@ function App() {
         {page === 4 && <Architecture />}
         {page === 5 && (
           <TeamView
+            judgeDemo={judgeDemo}
             report={report}
             chunks={passages}
             available={pages || status.ai}

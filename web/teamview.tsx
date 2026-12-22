@@ -1,3 +1,6 @@
+import example from "./judge-example.json";
+import { evaluate, type Evaluation } from "./judge";
+import { Scorecard } from "./scorecard";
 import { observe, type Usage } from "./metrics";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -167,16 +170,23 @@ function markdown(r: TeamResult) {
     .join("\n\n");
 }
 export function TeamView({
+  judgeDemo,
   report,
   chunks,
   available,
   lock,
 }: {
+  judgeDemo: boolean;
   report: string;
   chunks: Chunk[];
   available: boolean;
   lock: (v: boolean) => void;
 }) {
+  const [judge, setJudge] = useState(judgeDemo && pages);
+  const [preview, showPreview] = useState(
+    judgeDemo && pages && report === example.report,
+  );
+  const [evaluation, setEvaluation] = useState<Evaluation>();
   const [text, edit] = useState(report),
     [ai, useAI] = useState(false),
     [step, setStep] = useState(false),
@@ -213,6 +223,8 @@ export function TeamView({
     update([]);
     select(-1);
     finish(undefined);
+    showPreview(false);
+    setEvaluation(undefined);
     fail("");
   }
   async function start() {
@@ -307,8 +319,39 @@ export function TeamView({
           : undefined,
       });
       signal.throwIfAborted();
-      measurement.end("Complete", outcome.verdict, outcome.sources.length);
       finish(outcome);
+      if (judge) {
+        const grading = await evaluate(
+          outcome,
+          pages ? "Qwen 2.5 · 0.5B" : "GPT-4.1 mini",
+          signal,
+          async (data, version) => {
+            const progress = (msg: string) => notify(version + " · " + msg);
+            progress("Judge is grading");
+            if (pages)
+              return (await import("./qwen")).agent(
+                "Judge",
+                roles.Judge.instruction,
+                roles.Judge.fields,
+                data,
+                progress,
+                signal,
+                measurement.meter,
+              );
+            const value = await post<{ _usage?: Usage }>(
+              "agent",
+              { role: "Judge", payload: JSON.stringify(data) },
+              signal,
+            );
+            if (value._usage) measurement.meter(value._usage);
+            return value;
+          },
+          measurement.timing,
+        );
+        setEvaluation(grading);
+        measurement.record(grading);
+      }
+      measurement.end("Complete", outcome.verdict, outcome.sources.length);
     } catch (err) {
       measurement.end(signal.aborted ? "Stopped" : "Failed", "—");
       fail(
@@ -373,9 +416,29 @@ export function TeamView({
               ? pages
                 ? "Four roles share an on-device model. First use downloads about 500 MB. Desktop recommended."
                 : "Up to six paid calls. Sends the report and selected context to OpenAI."
-              : "Fast walkthrough with rules and playbooks. No language model."}
+              : "Rules and playbooks draft the answer without model calls."}
             {!available && " Set OPENAI_API_KEY on the server for AI roles."}
           </p>
+          <label className="switch">
+            <input
+              type="checkbox"
+              checked={judge}
+              disabled={busy || !available}
+              onChange={() => {
+                reset();
+                setJudge(!judge);
+              }}
+            />
+            Auto-score with LLM judge
+          </label>
+          {judge && (
+            <p className="note">
+              {pages
+                ? "On-device Qwen · about 500 MB on first use."
+                : "Up to two additional paid OpenAI calls. Shares the report, reference, top excerpt and answers."}{" "}
+              Grades the final answer and any earlier draft.
+            </p>
+          )}
           {chunks.length > 0 && (
             <label className="switch">
               <input
@@ -439,6 +502,7 @@ export function TeamView({
               </>
             )}
           </div>
+          {busy && result && <p role="status">{message}</p>}
           {include && chunks.length > 120 && (
             <p role="alert">Limit the selection to 120 passages.</p>
           )}
@@ -476,7 +540,10 @@ export function TeamView({
               </button>
               <button
                 onClick={() =>
-                  download("trace.json", JSON.stringify(result, null, 2))
+                  download(
+                    "trace.json",
+                    JSON.stringify({ ...result, evaluation }, null, 2),
+                  )
                 }
               >
                 <Download />
@@ -487,6 +554,34 @@ export function TeamView({
         )}
       </div>
       <div>
+        {preview ? (
+          <Scorecard evaluation={example as Evaluation} recorded />
+        ) : evaluation ? (
+          <Scorecard evaluation={evaluation} />
+        ) : (
+          judge && (
+            <section className="card judgeIntro">
+              <h3>
+                <ShieldCheck />
+                LLM judge
+              </h3>
+              <p aria-live="polite">
+                {busy
+                  ? result
+                    ? message
+                    : "Waiting for the team answer…"
+                  : "Select Run team to grade the answer. The judge sees the case and answer without the Critic’s decision."}
+              </p>
+              <div className="tags">
+                {["Relevance", "Grounding", "Testability"].map((x) => (
+                  <span className="tag" key={x}>
+                    {x} · 0–2
+                  </span>
+                ))}
+              </div>
+            </section>
+          )
+        )}
         <section className="card teamBoard">
           <div className="between">
             <h3>

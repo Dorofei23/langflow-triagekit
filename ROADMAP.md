@@ -9,6 +9,7 @@ The roadmap records intent. Only tagged releases are shipped.
 | 1.2.0 | Released | Read-only GitHub, Linear and Sentry investigations, selected evidence and export |
 | 1.3.0 | Released | Separate investigator and reviewer roles, bounded retries and visible handoff decisions |
 | 1.4.0 | Released | Bilingual retrieval benchmark, session traces, latency, token counts and cost estimates |
+| 1.5.0 | Released | Optional LLM evaluation of team answers, draft comparison and review flags |
 | 2.0 | Exploration | Isolated test execution with human approval and reproducible evidence |
 
 ## Release procedure

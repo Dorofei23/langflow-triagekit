@@ -225,3 +225,93 @@
     animation: none;
   }
 }
+.judgeCard {
+  overflow-wrap: anywhere;
+  border-top: 3px solid var(--accent);
+}
+.judgeCard p,
+.judgeIntro p {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 8px 0 16px;
+}
+.judgeCard summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin: 14px 0;
+}
+.judgeTabs,
+.judgeCard .between {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.judgeTabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.judgeGrid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  background: var(--bg);
+  border-radius: 16px;
+  gap: 20px;
+  padding: 20px;
+  margin: 17px 0;
+  align-items: center;
+}
+.judgeTotal {
+  text-align: center;
+  font-size: 13px;
+}
+.judgeTotal strong {
+  display: block;
+  color: var(--accent);
+  font-size: 43px;
+  letter-spacing: -2px;
+}
+.judgeTotal small {
+  font-size: 18px;
+  letter-spacing: 0;
+}
+.judgeLine {
+  display: grid;
+  grid-template-columns: 84px 1fr 48px;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+  text-transform: capitalize;
+  padding: 6px 0;
+}
+.judgeLine i {
+  height: 7px;
+  border-radius: 6px;
+  background: var(--edge);
+}
+.judgeLine i[data-level="Pass"] {
+  background: var(--green);
+}
+.judgeLine i[data-level="Partial"] {
+  background: linear-gradient(to right, #e69e25 50%, var(--edge) 50%);
+}
+.judgeRule {
+  border-left: 3px solid #e69e25;
+  padding: 10px;
+  background: var(--bg);
+}
+@media (max-width: 780px) {
+  .judgeGrid {
+    grid-template-columns: 1fr;
+    padding: 12px;
+    gap: 10px;
+  }
+}
+.judgeCard .recorded {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-top: 16px;
+}
+.judgeCard .recorded b {
+  color: var(--accent);
+}

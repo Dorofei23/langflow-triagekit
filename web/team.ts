@@ -1,6 +1,6 @@
 import type { Result } from "./shared";
 import type contracts from "./roles.json";
-export type Role = keyof typeof contracts;
+export type Role = Exclude<keyof typeof contracts, "Judge">;
 export type Turn = {
   role: Role;
   round: number;
@@ -17,6 +17,8 @@ export type TeamResult = {
   report: string;
   events: Turn[];
   plan?: Plan;
+  reference?: string;
+  route?: string;
   sources: NonNullable<Result["sources"]>;
   feedback: string;
   engine: string;
@@ -45,7 +47,7 @@ export function validate(fields: Record<string, string[]>, value: unknown) {
 }
 const numeric = (s: string) =>
   s.replace(/^\s*\d+[.)]\s+/gm, "").match(/\b\d+(?:[.,]\d+)?\b/g) || [];
-function review(plan: Plan, context: string, route?: string) {
+export function review(plan: Plan, context: string, route?: string) {
   if (
     /^(?:\s*\d+[.)]\s*)?(?:tap|click|open|swipe|press|select|navigate|enter)\b/i.test(
       plan.check,
@@ -117,8 +119,19 @@ export async function runTeam({
     });
     publish();
   }
+  let reference: string | undefined, route: string | undefined;
   function finish(verdict: Verdict, feedback: string, plan?: Plan): TeamResult {
-    return { events, engine, verdict, report, feedback, plan, sources };
+    return {
+      events,
+      engine,
+      verdict,
+      report,
+      feedback,
+      plan,
+      sources,
+      reference,
+      route,
+    };
   }
   const input = report.slice(0, 700);
   await begin("Supervisor", "Choose a route");
@@ -153,6 +166,8 @@ export async function runTeam({
     baseline.semantic.length ? baseline.semantic : baseline.similar
   ).slice(0, 2);
   const book = baseline.book;
+  reference = book?.check.split(". ")[0].slice(0, 240);
+  route = book?.id;
   const evidence = {
     report: input,
     objective: assignment.brief.slice(0, 150),

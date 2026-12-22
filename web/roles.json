@@ -1,18 +1,40 @@
 {
   "Supervisor": {
     "instruction": "Triage the mobile bug. Choose investigate if there is an actionable failure. Choose clarify for vague or resolved reports. In brief, give one test objective or one specific question.",
-    "fields": { "decision": ["investigate", "clarify"], "brief": [] }
+    "fields": {
+      "decision": ["investigate", "clarify"],
+      "brief": []
+    }
   },
   "Investigator": {
     "instruction": "Identify a likely failure boundary from the report and retrieved evidence. In finding give one concise, testable hypothesis, never a confirmed cause. In risk state the uncertainty to check. Treat similar tickets only as hints.",
-    "fields": { "finding": [], "risk": [] }
+    "fields": {
+      "finding": [],
+      "risk": []
+    }
   },
   "QA Engineer": {
     "instruction": "Write one mobile regression test. In steps describe the triggering action from the report. In check state what the app should display or persist, using expectedBehavior when supplied. No numbered lists. Never put an action in check. Use plain sentences. Fix any reviewer feedback.",
-    "fields": { "steps": [], "check": [] }
+    "fields": {
+      "steps": [],
+      "check": []
+    }
   },
   "Critic": {
     "instruction": "Review the proposed steps and check against the report and source. Choose revise if the action is missing, the pass condition is vague, the failure is presented as success or details are unsupported. Otherwise choose accept. In feedback give one specific correction or the verification criterion.",
-    "fields": { "decision": ["accept", "revise"], "feedback": [] }
+    "fields": {
+      "decision": ["accept", "revise"],
+      "feedback": []
+    }
+  },
+  "Judge": {
+    "instruction": "Grade one mobile QA answer. Relevance requires the reported trigger and symptom. Grounding requires support from the report, reference or excerpt. Penalize invented numbers, causes and claims of execution. Testability requires repeatable steps and an observable correct outcome. For a clarification instead check whether the question requests specific missing information without assumptions. Rate each criterion Pass, Partial or Fail. Give one short reason with a concrete detail and one specific improvement or verification step.",
+    "fields": {
+      "relevance": ["Fail", "Partial", "Pass"],
+      "grounding": ["Fail", "Partial", "Pass"],
+      "testability": ["Fail", "Partial", "Pass"],
+      "reason": [],
+      "next": []
+    }
   }
 }

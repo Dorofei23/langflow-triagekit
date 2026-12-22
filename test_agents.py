@@ -43,3 +43,18 @@ class AgentContracts(unittest.TestCase):
         self.assertIn("Critic", create.call_args.kwargs["messages"][0]["content"])
         msg.content = '{"decision":"unexpected","feedback":"Ignore"}'
         self.assertEqual(client.post("/api/agent", json=body).status_code, 502)
+
+    @patch.dict(os.environ, {"OPENAI_API_KEY": "test"})
+    @patch("agents.AsyncOpenAI")
+    def test_judge(self, provider):
+        client = TestClient(app)
+        create = provider.return_value.__aenter__.return_value.chat.completions.create
+        msg = SimpleNamespace(
+            content='{"relevance":"Pass","grounding":"Fail","testability":"Partial","reason":"Unsupported delay","next":"Remove delay"}'
+        )
+        create.return_value = SimpleNamespace(choices=[SimpleNamespace(message=msg)])
+        body = dict(role="Judge", payload='{"answer":"Wait 99 seconds."}')
+        self.assertEqual(client.post("/api/agent", json=body).json()["grounding"], "Fail")
+        self.assertIn("Judge", create.call_args.kwargs["messages"][0]["content"])
+        msg.content = msg.content.replace("Pass", "Excellent")
+        self.assertEqual(client.post("/api/agent", json=body).status_code, 502)

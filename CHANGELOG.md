@@ -2,6 +2,15 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 1.5.0 · LLM-as-a-Judge
+
+[Try the judge](https://dorofei23.github.io/langflow-triagekit/?demo=judge) · [Rubric and limitations](https://github.com/Dorofei23/langflow-triagekit/blob/v1.5.0/docs/judge.md)
+
+- Automatically grade team answers for relevance, grounding and testability when enabled. Inspect model feedback, deterministic warnings and separate first and final scores.
+- Explore a recorded Qwen mistake instantly or rerun the case on device. Installed Studio offers opt-in grading via up to two extra OpenAI calls.
+- Compare final scores, human ratings, token usage and grading times in Observability. Keep the team answer if evaluation fails or stops.
+- Export assessments as JSON. Session metrics omit answer text and free-form feedback. Scores are advisory and require human review.
+
 ## 1.4.0 · AI Observability & Evaluation
 
 [Open Observability](https://dorofei23.github.io/langflow-triagekit/?demo=metrics) · [Metric definitions](https://github.com/Dorofei23/langflow-triagekit/blob/v1.4.0/docs/observability.md)

@@ -2,6 +2,8 @@
 
 [Try the duplicate submission case](https://dorofei23.github.io/langflow-triagekit/?demo=agents) · [Role contracts](../web/roles.json) · [Coordinator](../web/team.ts)
 
+Optional [LLM grading](judge.md) runs after the team finishes. The engine table covers generation only. Grading can add up to two calls even with Rules.
+
 Open **Agents**. Select **Pause at each handoff** for a guided inspection and choose **Run team**. Inspect each delivered message before moving to the next turn. For automatic execution leave the switch off. Select a previous turn or drag the slider after the run. Replay advances through recorded messages every 1.5 seconds. Replay makes no model calls.
 
 ## Execution

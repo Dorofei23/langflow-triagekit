@@ -32,6 +32,8 @@ The tab retains the last 100 runs in memory. Refreshing or clearing the session 
 - A completed run can request clarification or human review. Usefulness reflects only explicit votes.
 - Usage totals include only calls with reported counts. Interrupted or failed calls can leave gaps. On-device inference has no provider charge. For installed OpenAI runs enter input and output prices in USD per million tokens. The estimate multiplies each reported count by its rate and divides the sum by one million. Billing adjustments are outside this calculation.
 
+The [optional judge](judge.md) adds scoring time, usage and final-answer metrics to Agents runs. The retrieval benchmark remains independent.
+
 ## Reproduce the snapshot
 
 After the [local setup](../README.md), run the following from the project root.

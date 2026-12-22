@@ -52,3 +52,47 @@ test("Agents run the installed graph and revise an invalid proposal", async ({
   await page.getByLabel("Output price").fill("2");
   await expect(page.getByText("Estimated USD 0.000720")).toBeVisible();
 });
+test("Opt-in judge scores the installed team and keeps the answer on failure", async ({
+  page,
+}) => {
+  await page.route("**/api/status", (r) =>
+    r.fulfill({ json: { team: "", ai: true, semantic: true } }),
+  );
+  let calls = 0;
+  await page.route("**/api/agent", (r) => {
+    const { role, payload } = r.request().postDataJSON();
+    expect(role).toBe("Judge");
+    expect(JSON.parse(payload)).not.toHaveProperty("verdict");
+    calls++;
+    if (calls > 2) return r.fulfill({ status: 502 });
+    return r.fulfill({
+      json: {
+        relevance: "Pass",
+        grounding: calls === 1 ? "Pass" : "Fail",
+        testability: "Pass",
+        reason: "Compare record count.",
+        next: "Observe one persisted record.",
+        _usage: { input: 40, output: 10 },
+      },
+    });
+  });
+  await page.goto("/?demo=judge");
+  const judge = page.getByLabel("Auto-score with LLM judge");
+  await expect(judge).not.toBeChecked();
+  await judge.check();
+  const run = page.getByRole("button", { name: "Run team" });
+  await run.click();
+  await expect(page.locator(".judgeTabs")).toContainText("Final plan · 6/6", {
+    timeout: 60000,
+  });
+  await expect(page.locator(".judgeTabs")).toContainText("First draft · 4/6");
+  await run.click();
+  await expect(page.locator(".judgeCard")).toContainText("unavailable");
+  await expect(page.locator(".teamResult")).toBeVisible();
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Observability" })
+    .click();
+  await expect(page.locator(".judgeCard")).toContainText("1 of 2 scored");
+  await expect(page.locator(".usage strong")).toHaveText("100");
+});
