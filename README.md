@@ -4,6 +4,14 @@
 
 Describe a mobile bug in your own words. Find related issues, review a QA plan, download a Detox test and optionally file an issue in Linear. The React dashboard runs locally. The default configuration requires no accounts or API keys.
 
+## [Try TriageKit in your browser ↗](https://dorofei23.github.io/langflow-triagekit/)
+
+Type an English or Russian report, select **Analyze report**, then inspect **Plan**, **Matches** and **Detox**. The public playground runs a TypeScript port of the routing rules with generated Langflow playbooks and Detox templates. It processes input in the tab. GitHub Pages serves static assets only. Linear and OpenAI require the local dashboard.
+
+Optional semantic search runs MiniLM via WebAssembly. The first model-enabled run downloads roughly 145 MB. On mobile, try the default lightweight mode first. [Third-party notices](docs/third-party.txt).
+
+The Pages workflow packages only the browser build and public model files. To reproduce after local setup, run `npm run build:pages`, `node test_pages.mjs` and `python -m http.server 8020 --bind 127.0.0.1 --directory pages`.
+
 ## Run the dashboard
 
 With Docker, from this directory

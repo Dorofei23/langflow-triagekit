@@ -5,10 +5,13 @@
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && vite build web --outDir ../dist --emptyOutDir",
-    "start": "python -m uvicorn server:app --host 127.0.0.1 --port 8018"
+    "start": "python -m uvicorn server:app --host 127.0.0.1 --port 8018",
+    "build:pages": "tsc --noEmit && vite build web --mode pages --base ./ --outDir ../pages --emptyOutDir && python build_pages.py"
   },
   "dependencies": {
+    "@huggingface/tokenizers": "^0.3.0",
     "lucide-react": "^1.95.0",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

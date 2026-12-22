@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -21,7 +22,8 @@ import {
 import "./style.css";
 
 type Match = { id: string; title: string; score: number };
-type Result = {
+const pages = import.meta.env.MODE === "pages";
+export type Result = {
   book: null | {
     title: string;
     id: string;
@@ -190,7 +192,9 @@ function Linear({ run, team }: { run: Run; team: string }) {
     </fieldset>
   );
 }
-const tabs = ["Plan", "Matches", "Detox", "Linear"];
+const tabs = pages
+  ? ["Plan", "Matches", "Detox"]
+  : ["Plan", "Matches", "Detox", "Linear"];
 function Output({ run, status }: { run: Run; status: Status }) {
   const [tab, setTab] = useState("Plan");
   const r = run.result,
@@ -265,21 +269,23 @@ function Output({ run, status }: { run: Run; status: Status }) {
         )}
         {tab === "Matches" && (
           <>
-            {[r.semantic, r.similar].map((list, i) => (
-              <div key={i}>
-                <h3>{i ? "Keyword · BM25" : "Semantic · MiniLM cosine"}</h3>
-                {list.map((item) => (
-                  <div className="match" key={item.id}>
-                    <div className="row">
-                      <b>{item.id}</b>
-                      <code>{item.score}</code>
+            {[r.semantic, r.similar].map((list, i) =>
+              pages && !i && r.mode === "Browser" ? null : (
+                <div key={i}>
+                  <h3>{i ? "Keyword · BM25" : "Semantic · MiniLM cosine"}</h3>
+                  {list.map((item) => (
+                    <div className="match" key={item.id}>
+                      <div className="row">
+                        <b>{item.id}</b>
+                        <code>{item.score}</code>
+                      </div>
+                      {item.title}
                     </div>
-                    {item.title}
-                  </div>
-                ))}
-                {!list.length && <p>No matching issues.</p>}
-              </div>
-            ))}
+                  ))}
+                  {!list.length && <p>No matching issues.</p>}
+                </div>
+              ),
+            )}
             <small>
               12 synthetic tickets. Scores are ranking signals, not
               probabilities.
@@ -329,6 +335,7 @@ function App() {
     [selected, setSelected] = useState(-1);
   const run = runs[selected];
   useEffect(() => {
+    if (pages) return;
     api<Status>("status")
       .then(setStatus)
       .catch((e) => setError(String(e)));
@@ -343,9 +350,17 @@ function App() {
     setBusy(true);
     setError("");
     try {
-      const result = await api<Result>("triage", { report, ai });
+      const result = pages
+        ? await (await import("./browser")).analyzeBrowser(report, ai)
+        : await api<Result>("triage", { report, ai });
       setRuns([{ report, result }, ...runs].slice(0, 15));
       setSelected(0);
+      if (window.innerWidth <= 760)
+        requestAnimationFrame(() =>
+          document
+            .querySelector(".output")
+            ?.scrollIntoView({ behavior: "smooth" }),
+        );
     } catch (e) {
       setError(String(e));
     } finally {
@@ -392,11 +407,16 @@ function App() {
         <footer>
           <h4>Runtime</h4>
           <div>
-            <Radio /> {status.semantic ? "MiniLM + BM25" : "BM25 only"}
+            <Radio />{" "}
+            {(pages ? ai : status.semantic) ? "MiniLM + BM25" : "BM25 only"}
           </div>
           <div>
             <CircleDot />{" "}
-            {status.team ? "Linear · " + status.team : "Linear disabled"}
+            {pages
+              ? "In-browser analysis"
+              : status.team
+                ? "Linear · " + status.team
+                : "Linear disabled"}
           </div>
           <a href="https://github.com/Dorofei23/langflow-triagekit">
             GitHub <ArrowUpRight />
@@ -412,7 +432,9 @@ function App() {
           <span>
             Workspace &nbsp; / &nbsp; <b>Mobile QA</b>
           </span>
-          <span className="version">LANGFLOW &nbsp; / &nbsp; 0.3</span>
+          <span className="version">
+            {pages ? "BROWSER DEMO" : "LANGFLOW / 0.3"}
+          </span>
         </header>
         <div className="content">
           <h1>Bug triage</h1>
@@ -449,10 +471,12 @@ function App() {
               </div>
               <label className="switch">
                 <Settings2 />
-                <span>AI planning & Detox</span>
+                <span>
+                  {pages ? "Semantic search · MiniLM" : "AI planning & Detox"}
+                </span>
                 <input
                   type="checkbox"
-                  disabled={!status.ai || busy}
+                  disabled={(!pages && !status.ai) || busy}
                   checked={ai}
                   onChange={(e) => {
                     setAi(e.target.checked);
@@ -461,11 +485,15 @@ function App() {
                 />
               </label>
               <small>
-                {ai
-                  ? "Report and retrieved context go to OpenAI. API charges may apply."
-                  : status.ai
-                    ? "Local mode. Enable to use OpenAI."
-                    : "Local mode · Set OPENAI_API_KEY to enable AI."}
+                {pages
+                  ? ai
+                    ? "First analysis downloads about 145 MB. Your report stays in this tab."
+                    : "English & Russian · No sign-in. Reports stay in your browser. Optional model download ~145 MB."
+                  : ai
+                    ? "Report and retrieved context go to OpenAI. API charges may apply."
+                    : status.ai
+                      ? "Local mode. Enable to use OpenAI."
+                      : "Local mode · Set OPENAI_API_KEY to enable AI."}
               </small>
               <button
                 className="primary"
@@ -475,7 +503,7 @@ function App() {
                 {busy ? (
                   <>
                     <Loader />
-                    Analyzing…
+                    {pages && ai ? "Running MiniLM…" : "Analyzing…"}
                   </>
                 ) : (
                   <>
