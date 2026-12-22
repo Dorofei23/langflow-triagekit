@@ -1,3 +1,5 @@
+import { Runs } from "./regressionview";
+import { type Cycle, importReview } from "./regression";
 import { ReviewDesk } from "./reviewdesk";
 import { createCard, exampleCard, type Card } from "./review";
 import { ClipboardCheck } from "lucide-react";
@@ -82,10 +84,26 @@ const subtitles = [
   "See how the browser and installed runtimes work.",
   "Inspect each handoff and score the team’s answer with an LLM judge.",
   "Compare retrieval quality and inspect runs from this tab.",
-  "Edit a proposed test and record the human decision.",
+  "Approve a plan, then log manual results by build and device.",
 ];
 const modes = pages ? ["Quick", "Semantic", "Qwen AI"] : ["Local", "OpenAI"];
 function App() {
+  const [cycles, saveCycles] = useState<Cycle[]>([]);
+  const [runsView, viewRuns] = useState(false);
+  const [notice, tell] = useState("");
+  const fileReview = useRef<HTMLInputElement>(null);
+  async function loadReview(file: File) {
+    try {
+      if (file.size > 256 * 1024) throw Error();
+      const incoming = importReview(await file.text(), 0);
+      setCards((prev) => [{ ...incoming, id: prev.length + 1 }, ...prev]);
+      setCurrent(0);
+      viewRuns(false);
+      tell("Imported as pending. Verify the report and approve again.");
+    } catch {
+      tell("Choose a valid Review JSON file up to 256 KB.");
+    }
+  }
   const [cards, setCards] = useState<Card[]>(() =>
     reviewDemo ? [exampleCard()] : [],
   );
@@ -653,6 +671,8 @@ function App() {
             sendReview={(team, mark) => {
               const c = createCard(team, cards.length + 1, mark);
               setCards([c, ...cards]);
+              viewRuns(false);
+              tell("");
               setCurrent(c.id);
               go(7);
               window.scrollTo(0, 0);
@@ -666,16 +686,51 @@ function App() {
         )}
         {page === 6 && <Dashboard go={go} busy={busy} />}
         {page === 7 && (
-          <ReviewDesk
-            cards={cards}
-            current={current}
-            setCurrent={setCurrent}
-            replace={(item) =>
-              setCards(cards.map((x) => (x.id === item.id ? item : x)))
-            }
-            agents={() => go(5)}
-            addSample={() => setCards([exampleCard()])}
-          />
+          <>
+            <div className="reviewTools">
+              <button aria-pressed={!runsView} onClick={() => viewRuns(false)}>
+                Plans · {cards.length}
+              </button>
+              <button aria-pressed={runsView} onClick={() => viewRuns(true)}>
+                Manual runs · {cycles.length}
+              </button>
+              <input
+                type="file"
+                hidden
+                ref={fileReview}
+                accept=".json"
+                aria-label="Select review JSON"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) void loadReview(file);
+                }}
+              />
+              <button onClick={() => fileReview.current?.click()}>
+                Import review
+              </button>
+              {notice && <small role="status">{notice}</small>}
+            </div>
+            {runsView ? (
+              <Runs
+                cycles={cycles}
+                cards={cards}
+                save={saveCycles}
+                back={() => viewRuns(false)}
+              />
+            ) : (
+              <ReviewDesk
+                cards={cards}
+                current={current}
+                setCurrent={setCurrent}
+                replace={(item) =>
+                  setCards(cards.map((x) => (x.id === item.id ? item : x)))
+                }
+                agents={() => go(5)}
+                addSample={() => setCards([exampleCard()])}
+              />
+            )}{" "}
+          </>
         )}
         <footer>
           TriageKit {version} · Mobile QA
