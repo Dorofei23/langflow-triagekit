@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-label="TriageKit turns a mobile report into a QA draft or a clarification request">
+<rect width="1200" height="440" rx="22" fill="#101d2c"/>
+<g font-family="Arial, sans-serif" fill="#f1f5ff">
+<text x="48" y="63" font-size="22" font-weight="bold" fill="#65e4c1" letter-spacing="3">TRIAGEKIT  /  MOBILE QA</text>
+<text x="1150" y="63" text-anchor="end" fill="#a3b6d0" font-size="20">LANGFLOW   •   01</text>
+<text x="48" y="132" font-size="39" font-weight="bold">“Going back resets my scroll position.”</text>
+<path stroke="#6e8cab" stroke-width="3" fill="none" d="M245 260H292 M282 252L292 260 282 268 M500 260H547 M537 252L547 260 537 268 M750 260H802V215H870 M802 260V327H870 M860 207L870 215 860 223 M860 319L870 327 860 335"/>
+<g fill="#1c3148" stroke="#39516c">
+<rect x="48" y="202" width="197" height="116" rx="14"/>
+<rect x="295" y="202" width="205" height="116" rx="14"/>
+<rect x="550" y="202" width="200" height="116" rx="14"/>
+<rect x="874" y="170" width="278" height="90" rx="14" fill="#143f40" stroke="#65e4c1"/>
+<rect x="874" y="282" width="278" height="90" rx="14"/>
+</g>
+<g font-size="24" font-weight="bold">
+<text x="69" y="252">Retrieve</text><text x="316" y="252">Plan</text><text x="571" y="252">Verify ID</text>
+<text x="896" y="208" fill="#65e4c1">Draft QA steps</text><text x="896" y="320">Ask for detail</text>
+</g>
+<g font-size="19" fill="#c0cee0">
+<text x="69" y="285">back + scroll</text><text x="316" y="285">Rules or GPT</text><text x="571" y="285">In candidates?</text>
+<text x="896" y="237">NAV-01 · Restore row 40</text><text x="896" y="349">Missing or unclear signal</text>
+<text x="48" y="399">Synthetic reports only   /   Human review before filing</text>
+</g></g></svg>
