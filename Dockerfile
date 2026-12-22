@@ -3,6 +3,8 @@ WORKDIR /app
 COPY package*.json tsconfig.json ./
 RUN npm ci --ignore-scripts
 COPY web web
+COPY evaluation/results.json evaluation/semantic.json evaluation/
+COPY Studio.json assets.mjs ./
 RUN npm run build
 
 FROM python:3.13-slim-bookworm
@@ -15,7 +17,7 @@ USER worker
 COPY fetch_model.py .
 RUN python fetch_model.py
 COPY components components
-COPY detox.py vectors.py linear_client.py server.py ./
+COPY Studio.json studio.py detox.py vectors.py linear_client.py server.py ./
 COPY --from=frontend /app/dist dist
 EXPOSE 8018
 HEALTHCHECK --interval=15s --timeout=5s --start-period=45s CMD curl -fsS http://127.0.0.1:8018/api/status || exit 1

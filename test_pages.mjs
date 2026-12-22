@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { analyzeBrowser } from "./web/browser.ts";
 const catalog = readFileSync("pages/catalog.json");
 globalThis.fetch = async (path, opts) => {
-  assert.equal(path, "./catalog.json");
+  if(path==="./workflow.json")return new Response(readFileSync("pages/workflow.json"));
   assert.equal(opts, undefined);
   return new Response(catalog);
 };

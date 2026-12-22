@@ -1,27 +1,64 @@
-# TriageKit · Mobile QA with Langflow
+# TriageKit 1.0 · Mobile QA with Langflow
 
-[![Build and regression checks](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml)
+[Open the playground](https://dorofei23.github.io/langflow-triagekit/) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
-Describe a mobile bug in your own words. Find related issues, review a QA plan, download a Detox test and optionally file an issue in Linear. The React dashboard runs locally. The default configuration requires no accounts or API keys.
+[![Checks](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml)
+[![Pages](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml)
 
-## [Try TriageKit in your browser ↗](https://dorofei23.github.io/langflow-triagekit/)
+Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues, drafts a regression plan and shows how each stage reached its decision. A reviewer decides what to test or file.
 
-Type an English or Russian report, select **Analyze report**, then inspect **Plan**, **Matches** and **Detox**. The public playground runs a TypeScript port of the routing rules with generated Langflow playbooks and Detox templates. It processes input in the tab. GitHub Pages serves static assets only. Linear and OpenAI require the local dashboard.
+[![TriageKit playground](docs/playground.png)](https://dorofei23.github.io/langflow-triagekit/)
 
-Optional semantic search runs MiniLM via WebAssembly. The first model-enabled run downloads roughly 145 MB. On mobile, try the default lightweight mode first. [Third-party notices](docs/third-party.txt).
+## Try three cases in the browser
 
-The Pages workflow packages only the browser build and public model files. To reproduce after local setup, run `npm run build:pages`, `node test_pages.mjs` and `python -m http.server 8020 --bind 127.0.0.1 --directory pages`.
+| Mode | Paste a report | Inspect |
+| --- | --- | --- |
+| Quick | Tapping Save twice created two records on a slow connection. | Review SAVE-03 and download its Detox or Playwright template. |
+| Semantic | Cold launch from a URL sends me to the main screen. | Compare keyword results with MiniLM similarity to MOB-233. |
+| Qwen AI | On Android the app crashes when I select a large photo for my avatar. | A local language model drafts a custom manual test. A second pass proposes a pass criterion. |
 
-## Run the dashboard
+The default mode requires no account or weights. Semantic downloads about 145 MB on first use. Qwen downloads roughly 500 MB and can take minutes on a CPU. Use a modern desktop browser with enough memory. Select a mode before submitting. The model sees the first 900 characters of the report and a short excerpt from relevant playbooks and lexical matches. Its proposals need review.
 
-With Docker, from this directory
+Attach a PNG, JPEG or WebP up to 8 MB. Tesseract extracts English and Russian text locally. Review the text before submitting. OCR can miss layout bugs, so describe any important visual details. The public app does not upload reports or screenshots. Reports are held in tab memory until refresh. Avoid confidential data.
+
+## How execution works
+
+```mermaid
+flowchart TD
+    A[Report and optional screenshot] --> B[Review local OCR]
+    B --> C{Runtime}
+    C -->|Pages| D[TypeScript stages in Studio graph order]
+    C -->|Installed| E[FastAPI and Langflow Runtime]
+    D --> F[Triage and retrieve evidence]
+    E --> F
+    F --> G{Plan}
+    G -->|Known case| H[Playbook and test templates]
+    G -->|Model enabled| I[Draft and review a proposal]
+    G -->|Insufficient evidence| J[Ask for clarification]
+    H --> K[Validate and review]
+    I --> K
+    K --> L[Markdown or test export]
+    K -->|Installed only| M[Preview and confirm Linear issue]
+```
+
+- **Installed Studio** executes [Studio.json](Studio.json) via LFX on every analysis. Six nodes call [the installed Python operations](studio.py). Each returns a decision and measured duration. The API serializes local graph execution. The graph requires this repository on the Python path.
+- **Public playground** compiles the stage order from graph edges at build time. React executes [browser implementations](web/browser.ts), including an optional [Qwen planner and review pass](web/qwen.ts) using WebAssembly. GitHub Pages provides static files. It does not run Python or access your Linear workspace.
+- **Portable flow** runs independently. Review the embedded code and import [TriageKit.json](TriageKit.json) in Langflow 1.14.0 for the keyword router, BM25 and optional model selection. It needs no Studio modules.
+
+**Workflow** shows actual stage timings, excluding UI rendering, model-independent setup and transport. **Knowledge base** contains 12 synthetic incidents across navigation, sync, duplicate saves, deep links, keyboard overlap and offline edits. **Architecture** explains the runtime boundaries.
+
+The [vector index](vectors.py) caches two embeddings per ticket in SQLite and uses exact cosine similarity. MiniLM reads up to 128 tokens. When a report lacks an exact candidate, a semantic route must clear a minimum score and lead the next category by 0.055. A nearby ticket is only a suggestion. **Detox and Playwright** export reviewed templates for the six supported routes. Set your own test IDs, fixtures and URLs. Playwright targets the equivalent web flow. Custom proposals stay manual. No generated code executes automatically.
+
+## Run locally
+
+With Docker
 
 ```sh
 docker build -t triagekit .
 docker run --rm -p 127.0.0.1:8018:8018 triagekit
 ```
 
-Or use Python 3.13, Node 24 and curl on macOS or Linux
+Or with Python 3.13, Node 24 and curl
 
 ```sh
 python3.13 -m venv .venv
@@ -33,109 +70,30 @@ python fetch_model.py
 npm start
 ```
 
-Open [localhost:8018](http://127.0.0.1:8018/). Run **Analyze report** with the sample or paste `Дважды нажал сохранить и создалось две записи`. The latter should find MOB-192, suggest a delayed save test and produce a JavaScript file under **Detox**. Pick **Unclear** to see the clarification path. The last 15 runs stay in tab memory until refresh. Outputs are in English.
+Open [localhost:8018](http://127.0.0.1:8018/). This single-user service has no authentication. Keep it on loopback. Set optional server variables before startup or pass their names with Docker’s `-e` option.
 
-The first setup fetches about 130 MB of [multilingual MiniLM artifacts](https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2). The downloader verifies both SHA-256 hashes. Skip this step on a fresh manual install for BM25 only. The semantic tests require the model.
-
-## What runs where
-
-```mermaid
-flowchart TD
-    UI[React + TypeScript] --> API[FastAPI on localhost]
-    API --> P[Langflow playbook and history components]
-    P --> V[MiniLM and SQLite vector index]
-    V --> D[Langflow planner and evidence check]
-    D --> Q[QA draft and Detox compiler]
-    D -. optional .-> M[OpenAI]
-    Q -. optional .-> M
-    UI --> R[Review and confirm]
-    R --> L[Linear MCP]
-```
-
-- **Retrieval** — The web API calls the same Python component classes as the portable Langflow graph. It adds an ONNX encoder, normalized vectors cached in SQLite and exact cosine search in NumPy over 12 synthetic tickets with two descriptions each. User queries are embedded in memory. The encoder reads up to 128 tokens. See [vectors.py](vectors.py) for thresholds, margin and ticket mappings.
-- **Routing** — Keyword candidates take priority. On missing evidence, a sufficiently separated semantic match can propose a playbook. Heuristics can miss negation, especially across languages. Review the suggested route and similar issues. Unsupported cases can return a clarification.
-- **Detox** — Local mode compiles a template for each supported playbook. In AI mode the model can select ordered setup actions, a test name and repetition. [The compiler](detox.py) validates the selections and emits fixed Detox calls. Replace testIDs, configure fixture reset and adapt the deep link or network stubs before running in your app’s Detox suite. CI checks JS syntax. It has no mobile simulator.
-- **Scope** — This is a single-user localhost application. Keep the loopback binding. It has no user authentication. Avoid customer data, credentials and confidential logs.
-
-## Optional integrations
-
-Set variables in the server environment before starting. For Docker, pass the appropriate `-e VARIABLE_NAME` flags before the image name. Never put keys in the frontend, flow export or version control.
-
-| Setting | Behavior |
+| Variables | Effect |
 | --- | --- |
-| `OPENAI_API_KEY` | Enables the opt-in AI switch. Eligible reports, candidate playbooks and retrieved semantic references go to GPT-4.1 mini. A second call can tailor the Detox variant. Charges may apply. |
-| `LINEAR_API_KEY` and `LINEAR_TEAM` | Enables manual search and issue creation through [Linear MCP](https://linear.app/docs/mcp). Use a scoped key and a sandbox team identifier supported by your MCP server. |
+| `OPENAI_API_KEY` | Opt into GPT-4.1 mini planning. The report, context and any attached image can be sent to OpenAI. API fees may apply. |
+| `LINEAR_API_KEY` and `LINEAR_TEAM` | Enable [Linear MCP](https://linear.app/docs/mcp). Search sends the edited query on demand. Creation requires a preview and explicit confirmation. |
 
-Search sends the edited query only when you click **Search Linear**. Inspect the team, title and description under **Review issue** before **Confirm creation**. The preview token is single-use, expires in five minutes and lives in one server process. If a request times out, check Linear before retrying. The adapter checks the advertised search and creation tool schemas and fails closed on incompatibility.
+Use a sandbox team. Confirmation tokens are single-use and expire after five minutes. Check Linear before retrying a timeout. Keep credentials out of the frontend, flow export and version control.
 
-## Portable flow and reproducible evaluation
+## Evaluations
 
-The standalone JSON uses BM25 and the original Langflow execution path. The dashboard adds semantic search, test generation and Linear. The numbers below describe the portable graph only.
+[![Recorded comparisons](docs/evaluations.png)](evaluation/results.json)
 
-**[Download the interactive replay](https://github.com/Dorofei23/langflow-triagekit/raw/refs/heads/main/demo.html)** · **[Get the Langflow graph](https://github.com/Dorofei23/langflow-triagekit/raw/refs/heads/main/TriageKit.json)** · [Inspect all results](evaluation/results.json)
-
-Open the downloaded HTML locally. Filter 40 recorded runs by **Changed route** or **Missed cases**, compare the original and current decisions, and export a Markdown draft. No installation or API key required. To process a new report, use the graph below.
-
-![How a navigation complaint becomes a QA draft](workflow.svg)
-
-## Try three reports
-
-Review the embedded Python in [TriageKit.json](TriageKit.json), import it into Langflow 1.14.0 and open Playground. Leave the optional key blank.
-
-| Paste this report | What to inspect |
-| --- | --- |
-| On iOS, going back resets scroll to top. | NAV-01 suggests a scroll restoration test and retrieves MOB-118. |
-| On return the scroll jumps and data is stale. | Two playbooks match. The offline router requests a single failing action. |
-| The keyboard no longer covers Save. | A resolution cue suppresses the draft even though both keywords match. |
-
-For the first case, scroll to row 40, open an item and go back. Check that the same row remains visible. Then cold-start the list through a deep link and check its initial position. Row 40 is a proposed fixture. Confirm the expected behavior with the product team.
-
-## How the flow makes decisions
-
-```mermaid
-flowchart LR
-    A[Chat Input] --> B[Find playbooks]
-    B --> C[Rank similar issues]
-    C --> D[QA planner]
-    D --> E[Check evidence]
-    E --> F[Chat Output]
-```
-
-1. [Find playbooks](components/retrieve.py) looks for a trigger and a symptom in the same sentence. Six English playbooks cover navigation, refresh, duplicate saves, deep links, keyboard overlap and offline edits.
-2. [Rank similar issues](components/history.py) uses BM25 over 12 synthetic tickets with two descriptions each. It requires two shared terms, shows the overlapping words and returns up to two references. Similarity alone cannot authorize a draft.
-3. [QA planner](components/plan.py) skips the model for missing evidence and selected negation or resolution cues. Offline it requires one candidate. With a key, GPT-4.1 mini can choose a retrieved ID, request clarification and suggest an additional check.
-4. [Check evidence](components/review.py) rejects IDs outside the candidate set. The draft uses stored test steps and labels generated suggestions for review. A timeout or malformed selection leads to clarification. No tickets are created and no device tests are executed.
-
-**Data boundary** — Use synthetic reports. When enabled, the model receives the full report and candidate playbooks. In the standalone graph, ticket history stays local. Store the key as a secret in Langflow and keep it out of exports. API calls may incur charges.
-
-## What changed since the first version?
-
-| Offline check | Original | Current |
-| --- | ---: | ---: |
-| Exact routing decisions, including clarification | 15 / 40 | 38 / 40 |
-| Supported playbooks | 3 | 6 |
-| Expected issue among the first two suggestions | — | 15 / 15 |
-
-The [regression suite](evaluation/cases.json) contains 26 reports with a target playbook and 14 that should trigger clarification. The current flow drafted 24 correct plans, missed two and asked for clarification on all 14 ambiguous or unsupported inputs. Only 15 reports have a labeled reference.
-
-These examples were developed alongside the rules. The original [baseline](evaluation/baseline.py) lacks three categories. The comparison measures coverage on this fixture set. It cannot estimate real-world accuracy or the benefit of an LLM.
-
-**Inspect runs 37 and 38.** “Cold launch from a URL” misses the deep-link vocabulary. “The list starts over” misses scroll restoration. Both stop before the model. A useful next experiment would compare semantic candidate retrieval on independently written paraphrases while monitoring incorrect drafts.
-
-## Reproduce the results
-
-From the repository root with Node 24 and an activated Python 3.13 virtual environment, run
+On [40 curated reports](evaluation/cases.json), the original router matched 15 labels, the portable rules matched 38 and the [recorded Studio run with MiniLM](evaluation/semantic.json) matched 40. The last two examples recovered by MiniLM describe a cold link launch and lost scroll position. The dataset and aliases were developed together. These are coverage checks, not an independent accuracy estimate. Model outputs can vary across platforms. No generative or vision model is scored here.
 
 ```sh
-python -m pip install -r requirements.txt
-python fetch_model.py
-python -m unittest -v test_flow test_api
+python -m unittest -v test_flow test_api test_studio
 python evaluate.py
-git diff --exit-code -- evaluation/results.json demo.html
+python compare.py
+npm run build:pages
+node test_pages.mjs
+npm run e2e
 ```
 
-The tests exercise the JSON export via LFX, compare component source, check retrieval and simulate model responses and failures. The evaluation replays the current exported graph, runs the original routing rules on the same inputs and rebuilds the standalone demo. All reported scores are offline.
+The last command launches a local test server and uses installed Chrome. Run `python build.py` for the portable flow or `python build_studio.py` for Studio after editing components. The Pages build checks the committed catalog against Python playbooks and pins model checksums.
 
-After editing components, run `python build.py` before testing. Langflow assigns new node IDs on rebuild. The export includes built-in chat components under the [Langflow MIT license](LANGFLOW-LICENSE).
-
-Independent project inspired by Denys Linkov’s [Build AI Agents with Langflow](https://www.linkedin.com/learning/build-ai-agents-with-langflow).
+Independent project inspired by Denys Linkov’s [Build AI Agents with Langflow](https://www.linkedin.com/learning/build-ai-agents-with-langflow). [Langflow license](LANGFLOW-LICENSE) · [Third-party notices](docs/third-party.txt) · [MiniLM](https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2) · [Qwen 0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF)

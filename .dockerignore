@@ -6,3 +6,7 @@
 !tsconfig.json
 !requirements.txt
 **/__pycache__
+!assets.mjs
+!Studio.json
+!evaluation/results.json
+!evaluation/semantic.json

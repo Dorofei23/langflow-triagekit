@@ -1,11 +1,11 @@
-import type { Result } from "./main";
+import type { Result } from "./shared";
 type Book = Omit<NonNullable<Result["book"]>, "evidence"> & {
   trigger: string;
   symptom: string;
   test: Result["test"];
 };
 type Issue = { id: string; title: string; route: string };
-type Catalog = { books: Book[]; issues: Issue[] };
+export type Catalog = { books: Book[]; issues: Issue[] };
 let cached: Catalog | undefined;
 
 const stop = new Set(
@@ -63,55 +63,164 @@ function evidence(text: string, book: Book) {
 export async function analyzeBrowser(
   report: string,
   model: boolean,
+  generative = false,
+  notify: (s: string) => void = () => {},
+  signal = new AbortController().signal,
+  update: (trace: Result["trace"], id: string) => void = () => {},
 ): Promise<Result> {
   if (!cached)
     cached = (await (await fetch("./catalog.json")).json()) as Catalog;
   const { books, issues } = cached;
-  const similar = rank(report, issues);
-  const hits = model ? (await import("./minilm")).find(report, issues) : [];
-  const ranked = await hits;
-  const semantic = ranked.slice(0, 2);
-  const matches = books.flatMap((b) => {
-    const spans = evidence(report, b);
-    return spans ? [{ ...b, evidence: spans }] : [];
-  });
-  const blocked =
-    /больше не|исправлено|не перекрывает|\b(no longer|fixed|resolved|never|doesn['’]t|does not|works fine|no duplicates?|nothing|i want to|how can i)\b/i.test(
-      report,
-    );
-  const best = ranked[0];
-  if (!matches.length && best && report.trim().split(/\s+/).length >= 4) {
-    const next = ranked.find((x) => x.route !== best.route)?.score || 0;
-    const support = ranked
-      .slice(1)
-      .some((x) => x.route === best.route && x.score >= 0.4);
-    const candidate = books.find((x) => x.id === best.route);
-    if (
-      candidate &&
-      best.score >= (support ? 0.45 : 0.5) &&
-      best.score - next >= 0.055
-    )
-      matches.push({ ...candidate, evidence: ["Semantic match", best.id] });
+  const operations: string[] = await (await fetch("./workflow.json")).json();
+  const trace: Result["trace"] = [];
+  let similar: Result["similar"] = [],
+    ranked: (Issue & { score: number })[] = [];
+  let probe: string | undefined;
+  let book: Result["book"] = null,
+    test: Result["test"] = null,
+    draft = "",
+    blocked = false;
+  let matches: (Book & { evidence: string[] })[] = [];
+  const mode = generative ? "Qwen" : model ? "MiniLM + BM25" : "Browser";
+  for (const id of operations) {
+    update([...trace], id);
+    const start = performance.now();
+    signal.throwIfAborted();
+    let detail = "";
+    switch (id) {
+      case "intake":
+        if (!report.trim() || report.length > 2000)
+          throw Error("Enter 1–2000 characters.");
+        blocked =
+          /больше не|исправлено|не перекрывает|\b(no longer|fixed|resolved|never|doesn['’]t|does not|works fine|no duplicates?|nothing|i want to|how can i)\b/i.test(
+            report,
+          );
+        detail = blocked
+          ? "Potential negation or resolution"
+          : report.length + " characters";
+        break;
+      case "triage":
+        matches = books.flatMap((b) => {
+          const spans = evidence(report, b);
+          return spans ? [{ ...b, evidence: spans }] : [];
+        });
+        detail = matches.map((x) => x.id).join(", ") || "No exact match";
+        break;
+      case "retrieve": {
+        similar = rank(report, issues);
+        if (model) {
+          notify("Running MiniLM");
+          ranked = await (await import("./minilm")).find(report, issues);
+        }
+        const best = ranked[0];
+        if (!matches.length && best && report.trim().split(/\s+/).length >= 4) {
+          const next = ranked.find((x) => x.route !== best.route)?.score || 0;
+          const support = ranked
+            .slice(1)
+            .some((x) => x.route === best.route && x.score >= 0.4);
+          const candidate = books.find((x) => x.id === best.route);
+          if (
+            candidate &&
+            best.score >= (support ? 0.45 : 0.5) &&
+            best.score - next >= 0.055
+          )
+            matches.push({
+              ...candidate,
+              evidence: ["Semantic match", best.id],
+            });
+        }
+        detail =
+          [
+            ...new Set([...ranked.slice(0, 2), ...similar].map((x) => x.id)),
+          ].join(" · ") || "No similar tickets";
+        break;
+      }
+      case "plan": {
+        const selected = !blocked && matches.length === 1 ? matches[0] : null;
+        book = selected;
+        if (
+          generative &&
+          !blocked &&
+          matches.length <= 1 &&
+          report.trim().length >= 12
+        ) {
+          const context = [
+            selected?.title,
+            selected?.steps,
+            ...similar.map((x) => x.title),
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          const proposal = await (
+            await import("./qwen")
+          ).plan(report, context, notify, signal);
+          book = {
+            ...proposal,
+            id: selected?.id || "CUSTOM",
+            evidence: selected?.evidence || ["Model proposal"],
+          };
+        }
+        detail = book ? mode + " · " + book.title : "Clarification requested";
+        break;
+      }
+      case "tests":
+        test = book
+          ? (matches.find((x) => x.id === book?.id)?.test ?? null)
+          : null;
+        detail = test
+          ? "Detox template · " + book?.id
+          : book
+            ? "Manual check only"
+            : "Waiting for evidence";
+        break;
+      case "validate": {
+        if (
+          book &&
+          book.id !== "CUSTOM" &&
+          !matches.some((b) => b.id === book?.id)
+        )
+          throw Error("Unverified route");
+        if (generative && book && report.trim().length >= 12) {
+          probe = await (
+            await import("./qwen")
+          ).review(report, book.steps, notify, signal);
+        }
+        const reason = blocked
+          ? "Possible negation or resolved report."
+          : matches.length > 1
+            ? "Multiple issues detected."
+            : "No clear playbook match.";
+        draft = book
+          ? [
+              "## " + book.title,
+              "Evidence: " + book.evidence.join(" + "),
+              "**Reproduce** " + book.steps,
+              "**Regression check** " + book.check,
+              ...(ranked.length ? ranked.slice(0, 2) : similar).map(
+                (i) => i.id + " · " + i.title,
+              ),
+              ...(probe ? ["Additional pass criterion: " + probe] : []),
+              "Draft for human review.",
+            ].join("\n\n")
+          : reason +
+            " Describe one action, its expected result and what went wrong.";
+        detail = book ? "Draft ready for review" : "No test issued";
+        break;
+      }
+      default:
+        throw Error("Unexpected workflow step");
+    }
+    trace.push({ id, ms: performance.now() - start, detail });
   }
-  const book = !blocked && matches.length === 1 ? matches[0] : null;
-  const mode = model ? "MiniLM + BM25" : "Browser";
-  const reason = blocked
-    ? "Possible negation or resolved report."
-    : matches.length > 1
-      ? "Multiple issues detected."
-      : "No clear playbook match.";
-  const draft = book
-    ? [
-        "## " + book.title,
-        "Matched: " + book.evidence.join(" + "),
-        "**Reproduce** " + book.steps,
-        "**Regression check** " + book.check,
-        ...(semantic.length ? semantic : similar).map(
-          (i) => i.id + " · " + i.title,
-        ),
-        "Draft for human review.",
-      ].join("\n\n")
-    : reason +
-      " Describe one action, its expected result and what went wrong. Try a navigation, refresh, duplicate save, deep link, keyboard or offline issue.";
-  return { book, mode, draft, semantic, similar, test: book?.test ?? null };
+  signal.throwIfAborted();
+  return {
+    book,
+    mode,
+    draft,
+    semantic: ranked.slice(0, 2),
+    similar,
+    test,
+    trace,
+    probe,
+  };
 }

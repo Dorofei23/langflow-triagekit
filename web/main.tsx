@@ -1,538 +1,438 @@
-/// <reference types="vite/client" />
-import { useEffect, useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Layers,
-  ArrowRight,
-  Download,
-  FlaskConical,
-  ClipboardList,
-  Search,
-  Code2,
-  ChevronRight,
-  Activity,
-  CircleDot,
-  Radio,
-  Loader,
-  Settings2,
-  PanelLeft,
+  Sun,
+  Moon,
   ArrowUpRight,
+  ArrowRight,
+  Layers,
+  Waypoints,
+  BookOpen,
+  Activity,
+  Boxes,
+  SquareTerminal,
+  ImagePlus,
+  Check,
+  X,
+  LoaderCircle,
+  LockKeyhole,
   Plus,
+  History,
 } from "lucide-react";
+import {
+  api,
+  examples,
+  pages,
+  type Status,
+  type Run,
+  type Trace,
+  type Result,
+} from "./shared";
+import {
+  Architecture,
+  Evaluations,
+  Knowledge,
+  Output,
+  TracePanel,
+  repo,
+} from "./workspace";
+import "@fontsource-variable/inter";
 import "./style.css";
-
-type Match = { id: string; title: string; score: number };
-const pages = import.meta.env.MODE === "pages";
-export type Result = {
-  book: null | {
-    title: string;
-    id: string;
-    steps: string;
-    check: string;
-    evidence: string[];
-  };
-  mode: string;
-  draft: string;
-  test: null | { code: string; source: string; fixture: string };
-  semantic: Match[];
-  similar: Match[];
-  probe?: string;
-};
-type Status = { semantic: boolean; ai: boolean; team: string };
-type Run = { report: string; result: Result };
-type Preview = {
-  team: string;
-  token: string;
-  title: string;
-  description: string;
-};
-const examples = [
-  [
-    "Navigation",
-    "On iOS, going back from an item resets scroll to top in search results.",
-  ],
-  ["Sync", "Android shows stale data on resume until I refresh."],
-  ["Save", "Tapping Save twice created two records on a slow connection."],
-  ["Deep link", "Deep link opens the wrong tab after a cold start."],
-  ["Keyboard", "Клавиатура перекрывает кнопку сохранения"],
-  ["Offline", "Offline edits disappeared after restart and reconnect."],
-  ["Unclear", "The screen looks strange."],
+const sections = [
+  "Playground",
+  "Workflow",
+  "Knowledge base",
+  "Evaluations",
+  "Architecture",
 ];
-async function api<T>(path: string, body?: object): Promise<T> {
-  const res = await fetch(
-    "/api/" + path,
-    body
-      ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }
-      : {},
-  );
-  if (!res.ok) {
-    const err = await res.json().catch(() => null);
-    throw Error(
-      typeof err?.detail === "string"
-        ? err.detail
-        : "Request failed. Check the local server.",
-    );
-  }
-  return res.json();
-}
-function download(name: string, text: string) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    new Blob([text], { type: "text/plain;charset=utf-8" }),
-  );
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-function Linear({ run, team }: { run: Run; team: string }) {
-  const [title, setTitle] = useState(run.result.book?.title || "");
-  const [description, setDescription] = useState(
-    run.report + "\n\n" + run.result.draft,
-  );
-  const [query, setQuery] = useState(title || run.report);
-  const [preview, setPreview] = useState<Preview>();
-  const [message, setMessage] = useState(""),
-    [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
-  async function send(action: string, fields: object) {
-    setBusy(true);
-    setMessage("");
-    try {
-      if (action === "preview")
-        setPreview(await api<Preview>("linear/preview", fields));
-      else {
-        const response = await api<{ result: string }>(
-          "linear/" + action,
-          fields,
-        );
-        setMessage(response.result || "Request completed.");
-        if (action === "confirm") setSent(true);
-      }
-    } catch (e) {
-      setMessage(String(e));
-    } finally {
-      if (action === "confirm") setPreview(undefined);
-      setBusy(false);
-    }
-  }
-  if (!team)
-    return (
-      <>
-        <h3>Connect Linear MCP</h3>
-        <p>
-          Set LINEAR_API_KEY and LINEAR_TEAM in the server environment and
-          restart. Search and issue creation stay disabled until connected.
-        </p>
-      </>
-    );
-  return (
-    <fieldset disabled={busy}>
-      <h3>Linear · {team}</h3>
-      {preview ? (
-        <>
-          <p>Review exactly what will be sent to {preview.team}.</p>
-          <b>{preview.title}</b>
-          <pre>{preview.description}</pre>
-          <button onClick={() => setPreview(undefined)}>Cancel</button>{" "}
-          <button
-            className="primary"
-            onClick={() => send("confirm", { token: preview.token })}
-          >
-            Confirm creation
-          </button>
-        </>
-      ) : (
-        <>
-          <label>
-            Search this team
-            <input value={query} onChange={(e) => setQuery(e.target.value)} />
-          </label>
-          <button
-            disabled={!query.trim()}
-            onClick={() => send("search", { report: query })}
-          >
-            <Search />
-            Search Linear
-          </button>
-          {run.result.book && !sent && (
-            <>
-              <label>
-                Title
-                <input
-                  maxLength={180}
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                />
-              </label>
-              <label>
-                Description
-                <textarea
-                  rows={7}
-                  maxLength={6000}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                />
-              </label>
-              <button
-                disabled={!title.trim() || !description.trim()}
-                onClick={() => send("preview", { title, description })}
-              >
-                Review issue <ArrowRight />
-              </button>
-            </>
-          )}
-        </>
-      )}
-      {busy && <p>Working…</p>}
-      {message && <pre>{message}</pre>}
-    </fieldset>
-  );
-}
-const tabs = pages
-  ? ["Plan", "Matches", "Detox"]
-  : ["Plan", "Matches", "Detox", "Linear"];
-function Output({ run, status }: { run: Run; status: Status }) {
-  const [tab, setTab] = useState("Plan");
-  const r = run.result,
-    b = r.book;
-  return (
-    <section className="output">
-      <div className="tabs">
-        {tabs.map((t, i) => {
-          const Icon = [ClipboardList, Search, Code2, CircleDot][i];
-          return (
-            <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
-              <Icon />
-              {t}
-            </button>
-          );
-        })}
-      </div>
-      <div className="pad">
-        {tab === "Plan" && (
-          <>
-            <div className="row">
-              <span className="badge">
-                {b?.id || "ASK"} · {r.mode}
-              </span>
-              <button
-                title="Download Markdown"
-                onClick={() =>
-                  download("triage.md", run.report + "\n\n" + r.draft)
-                }
-              >
-                <Download /> .md
-              </button>
-            </div>
-            <h2>{b?.title || "Needs clarification"}</h2>
-            {b ? (
-              <>
-                <div className="chips">
-                  {b.evidence.map((t, i) => (
-                    <span key={i}>{t}</span>
-                  ))}
-                </div>
-                <div className="step">
-                  <i>1</i>
-                  <div>
-                    <h3>Reproduce</h3>
-                    <p>{b.steps}</p>
-                  </div>
-                </div>
-                <div className="step">
-                  <i>2</i>
-                  <div>
-                    <h3>Regression check</h3>
-                    <p>{b.check}</p>
-                  </div>
-                </div>
-                {r.probe && <p>Model suggestion · {r.probe}</p>}
-                {(r.semantic[0] || r.similar[0]) && (
-                  <button className="related" onClick={() => setTab("Matches")}>
-                    <Search />
-                    Similar issue · {(r.semantic[0] || r.similar[0]).id}
-                    <ChevronRight />
-                  </button>
-                )}
-                <small>
-                  Draft for review. Verify OS, build and expected behavior.
-                </small>
-              </>
-            ) : (
-              <p>{r.draft.replace(/^.*?— /, "")}</p>
-            )}
-          </>
-        )}
-        {tab === "Matches" && (
-          <>
-            {[r.semantic, r.similar].map((list, i) =>
-              pages && !i && r.mode === "Browser" ? null : (
-                <div key={i}>
-                  <h3>{i ? "Keyword · BM25" : "Semantic · MiniLM cosine"}</h3>
-                  {list.map((item) => (
-                    <div className="match" key={item.id}>
-                      <div className="row">
-                        <b>{item.id}</b>
-                        <code>{item.score}</code>
-                      </div>
-                      {item.title}
-                    </div>
-                  ))}
-                  {!list.length && <p>No matching issues.</p>}
-                </div>
-              ),
-            )}
-            <small>
-              12 synthetic tickets. Scores are ranking signals, not
-              probabilities.
-            </small>
-          </>
-        )}
-        {tab === "Detox" &&
-          (r.test ? (
-            <>
-              <div className="row">
-                <h3>{r.test.source}</h3>
-                <button
-                  onClick={() =>
-                    download((b?.id || "test") + ".e2e.js", r.test!.code)
-                  }
-                >
-                  <Download /> .e2e.js
-                </button>
-              </div>
-              <p>{r.test.fixture}</p>
-              <pre>{r.test.code}</pre>
-              <small>
-                Review selectors and fixture setup before running in a React
-                Native project.
-              </small>
-            </>
-          ) : (
-            <p>Clarify the failure to generate a test.</p>
-          ))}
-        {tab === "Linear" && <Linear run={run} team={status.team} />}
-      </div>
-    </section>
-  );
-}
+const subtitles = [
+  "From bug report to regression test.",
+  "Inspect each stage of your latest run.",
+  "Explore 12 synthetic incidents across six mobile playbooks.",
+  "Compare two offline routers on the same 40 reports.",
+  "See how the browser and installed runtimes work.",
+];
+const modes = pages ? ["Quick", "Semantic", "Qwen AI"] : ["Local", "OpenAI"];
 function App() {
+  const [page, go] = useState(0),
+    [dark, theme] = useState(false);
   const [status, setStatus] = useState<Status>({
     semantic: false,
     ai: false,
     team: "",
   });
-  const [report, setReport] = useState(examples[0][1]),
-    [ai, setAi] = useState(false);
-  const [runs, setRuns] = useState<Run[]>([]),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
-  const [show, setShow] = useState(false),
-    [selected, setSelected] = useState(-1);
-  const run = runs[selected];
+  const [text, write] = useState(examples[2][1]),
+    [mode, select] = useState(0);
+  const [history, save] = useState<Run[]>([]),
+    [run, setRun] = useState<Run>();
+  const [active, setActive] = useState(""),
+    [trace, setTrace] = useState<Trace[]>([]);
+  const [message, notify] = useState(""),
+    [error, fail] = useState("");
+  const [shot, setShot] = useState(""),
+    [ocr, setOcr] = useState(""),
+    [reading, read] = useState(false);
+  const cancel = useRef<AbortController | null>(null);
+  const busy = !!active || reading;
   useEffect(() => {
-    if (pages) return;
-    api<Status>("status")
-      .then(setStatus)
-      .catch((e) => setError(String(e)));
+    if (!pages)
+      api<Status>("status")
+        .then(setStatus)
+        .catch(() => fail("Start the local API to analyze a report."));
   }, []);
-  function edit(text: string) {
-    setReport(text);
-    setSelected(-1);
-    setError("");
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+  }, [dark]);
+  function reset() {
+    setRun(undefined);
+    setTrace([]);
+    fail("");
   }
+  function start(report: string) {
+    if (busy) {
+      go(0);
+      return;
+    }
+    reset();
+    write(report);
+    setOcr("");
+    setShot("");
+    go(0);
+  }
+  async function screenshot(file?: File) {
+    if (!file) return;
+    reset();
+    read(true);
+    notify("Reading screenshot");
+    setOcr("");
+    setShot("");
+    try {
+      const vision = await import("./vision");
+      const img = await vision.prepare(file);
+      setShot(img);
+      setOcr(await vision.readImage(img, notify));
+    } catch (e) {
+      fail(String(e));
+    } finally {
+      read(false);
+      notify("");
+    }
+  }
+  const report = [text.trim(), ocr.trim()].filter(Boolean).join("\n");
   async function analyze() {
-    if (!report.trim() || busy) return;
-    setBusy(true);
-    setError("");
+    if (busy || !report || report.length > 2000) return;
+    reset();
+    setActive("intake");
+    notify("Analyzing report");
+    const control = new AbortController();
+    cancel.current = control;
     try {
       const result = pages
-        ? await (await import("./browser")).analyzeBrowser(report, ai)
-        : await api<Result>("triage", { report, ai });
-      setRuns([{ report, result }, ...runs].slice(0, 15));
-      setSelected(0);
-      if (window.innerWidth <= 760)
+        ? await (
+            await import("./browser")
+          ).analyzeBrowser(
+            report,
+            mode === 1,
+            mode === 2,
+            notify,
+            control.signal,
+            (t, id) => {
+              setTrace(t);
+              setActive(id);
+            },
+          )
+        : await api<Result>("triage", {
+            report,
+            ai: mode === 1,
+            image: mode === 1 && shot ? shot : null,
+          });
+      control.signal.throwIfAborted();
+      const item = { report, result };
+      save((old) => [item, ...old].slice(0, 15));
+      setRun(item);
+      setTrace(result.trace);
+      if (page === 0)
         requestAnimationFrame(() =>
           document
-            .querySelector(".output")
-            ?.scrollIntoView({ behavior: "smooth" }),
+            .getElementById("result")
+            ?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
         );
     } catch (e) {
-      setError(String(e));
+      if (!control.signal.aborted) fail(String(e));
     } finally {
-      setBusy(false);
+      setActive("");
+      notify("");
+      cancel.current = null;
     }
   }
   return (
     <>
-      <aside className={show ? "open" : ""}>
-        <div className="brand">
-          <Layers />
-          TriageKit
+      <header>
+        <nav>
+          <a className="logo" href="./">
+            <i>
+              <Layers />
+            </i>
+            TriageKit <sup>1.0</sup>
+          </a>
+          <div className="navlinks">
+            {sections.map((name, i) => {
+              const Icon = [
+                SquareTerminal,
+                Waypoints,
+                BookOpen,
+                Activity,
+                Boxes,
+              ][i];
+              return (
+                <button
+                  key={name}
+                  aria-pressed={page === i}
+                  onClick={() => go(i)}
+                >
+                  <Icon />
+                  {name}
+                </button>
+              );
+            })}
+          </div>
+          <div className="tools">
+            <button aria-label="Toggle theme" onClick={() => theme(!dark)}>
+              {dark ? <Sun /> : <Moon />}
+            </button>
+            <a href={repo}>
+              GitHub <ArrowUpRight />
+            </a>
+          </div>
+        </nav>
+      </header>
+      <main>
+        <div className="between intro">
+          <div>
+            <div className="label">
+              <span className="dot" />
+              {pages ? "On-device · browser" : "Langflow Runtime"} / Mobile QA
+            </div>
+            <h1>{page ? sections[page] : "Bug triage"}</h1>
+            <p>{subtitles[page]}</p>
+          </div>
+          {page === 0 ? (
+            <button disabled={busy} onClick={() => start("")}>
+              <Plus />
+              New report
+            </button>
+          ) : (
+            <button onClick={() => go(0)}>
+              Playground <ArrowRight />
+            </button>
+          )}
         </div>
-        <button
-          disabled={busy}
-          onClick={() => {
-            edit("");
-            setShow(false);
-          }}
-        >
-          <Plus />
-          New report
-        </button>
-        <h4>Recent runs</h4>
-        {!runs.length && (
-          <small>Reports stay in this tab until you refresh.</small>
+        {page === 0 && (
+          <div className="grid">
+            <div className="column">
+              <section className="card report">
+                <div className="between">
+                  <h3>
+                    <SquareTerminal />
+                    Issue report
+                  </h3>
+                  <small>{report.length} / 2000</small>
+                </div>
+                <textarea
+                  aria-label="Issue report"
+                  disabled={busy}
+                  maxLength={2000}
+                  value={text}
+                  onChange={(e) => {
+                    reset();
+                    write(e.target.value);
+                  }}
+                  placeholder="Describe what you did, what happened and what you expected…"
+                />
+                <label className="upload">
+                  <ImagePlus />
+                  {reading
+                    ? message
+                    : shot
+                      ? "Replace screenshot"
+                      : "Attach screenshot"}
+                  <span>PNG, JPG, WebP · 8 MB</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    disabled={busy}
+                    onChange={(e) => {
+                      screenshot(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                {shot && (
+                  <div className="ocr">
+                    <img src={shot} alt="Attached screenshot" />
+                    <div>
+                      <b>Review extracted text</b>
+                      <textarea
+                        aria-label="Extracted text"
+                        disabled={busy}
+                        value={ocr}
+                        onChange={(e) => {
+                          reset();
+                          setOcr(e.target.value);
+                        }}
+                        placeholder="No readable text. Describe the image."
+                      />
+                    </div>
+                    <button
+                      aria-label="Remove screenshot"
+                      disabled={busy}
+                      onClick={() => {
+                        reset();
+                        setShot("");
+                        setOcr("");
+                      }}
+                    >
+                      <X />
+                    </button>
+                  </div>
+                )}
+                <div className="label">Try an example</div>
+                <div className="tags">
+                  {examples.map(([name, example]) => (
+                    <button
+                      key={name}
+                      disabled={busy}
+                      aria-pressed={text === example}
+                      onClick={() => start(example)}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+                <div className="label">Analysis mode</div>
+                <div className="modes">
+                  {modes.map((m, i) => (
+                    <button
+                      disabled={busy || (!pages && i === 1 && !status.ai)}
+                      key={m}
+                      onClick={() => {
+                        reset();
+                        select(i);
+                      }}
+                      aria-pressed={mode === i}
+                    >
+                      {mode === i && <Check />}
+                      {m}
+                    </button>
+                  ))}
+                </div>
+                <p className="note">
+                  {pages
+                    ? [
+                        "Rules and keyword search. Works instantly in English and Russian for supported cases.",
+                        "MiniLM finds paraphrases locally. First use downloads about 145 MB.",
+                        "Generate a custom QA plan with Qwen 0.5B on this device. First use downloads about 500 MB. Desktop recommended.",
+                      ][mode]
+                    : mode
+                      ? "Sends report, references and attached image to OpenAI. API charges may apply."
+                      : status.ai
+                        ? "Local retrieval and templates."
+                        : "Local retrieval. Set OPENAI_API_KEY on the server for vision and custom plans."}
+                </p>
+                <div className="actions">
+                  <button
+                    className="primary"
+                    disabled={busy || !report || report.length > 2000}
+                    onClick={analyze}
+                  >
+                    {active ? (
+                      <>
+                        <LoaderCircle className="spin" />
+                        {message}
+                      </>
+                    ) : (
+                      <>
+                        Analyze report <ArrowRight />
+                      </>
+                    )}
+                  </button>
+                  {active && pages && (
+                    <button
+                      onClick={() => {
+                        cancel.current?.abort();
+                        notify("Stopping…");
+                      }}
+                    >
+                      Stop
+                    </button>
+                  )}
+                </div>
+                {error && <p role="alert">{error}</p>}
+                {report.length > 2000 && (
+                  <p role="alert">Shorten the report or extracted text.</p>
+                )}
+                <small className="privacy">
+                  <LockKeyhole />
+                  {pages
+                    ? "Your report stays in this tab. Screenshots use local OCR."
+                    : "Local session · Review all generated steps."}
+                </small>
+              </section>
+              {run && (
+                <Output
+                  key={history.indexOf(run) + run.report + run.result.mode}
+                  run={run}
+                  status={status}
+                />
+              )}
+            </div>
+            <div className="column">
+              <TracePanel active={active} trace={trace} />
+              {history.length > 0 && (
+                <section className="card history">
+                  <h3>
+                    <History />
+                    Recent runs
+                  </h3>
+                  {history.map((h, i) => (
+                    <button
+                      key={i}
+                      disabled={busy}
+                      onClick={() => {
+                        start(h.report);
+                        setTrace(h.result.trace);
+                        setRun(h);
+                      }}
+                    >
+                      <span>{h.result.book?.id || "ASK"}</span>
+                      {h.report.slice(0, 48)}
+                    </button>
+                  ))}
+                </section>
+              )}
+            </div>
+          </div>
         )}
-        {runs.map((item, i) => (
-          <button
-            disabled={busy}
-            key={i}
-            className={i === selected ? "active" : ""}
-            onClick={() => {
-              setSelected(i);
-              setReport(item.report);
-              setShow(false);
-              setError("");
-            }}
-          >
-            <Activity />
-            <span>{item.result.book?.title || "Clarification"}</span>
-          </button>
-        ))}
+        {page === 1 && (
+          <>
+            <TracePanel full trace={trace} active={active} />
+            {!trace.length && (
+              <p>
+                Analyze a report in Playground to capture durations and
+                decisions.
+              </p>
+            )}
+          </>
+        )}
+        {page === 2 && <Knowledge use={start} />}
+        {page === 3 && <Evaluations use={start} />}
+        {page === 4 && <Architecture />}
         <footer>
-          <h4>Runtime</h4>
-          <div>
-            <Radio />{" "}
-            {(pages ? ai : status.semantic) ? "MiniLM + BM25" : "BM25 only"}
-          </div>
-          <div>
-            <CircleDot />{" "}
-            {pages
-              ? "In-browser analysis"
-              : status.team
-                ? "Linear · " + status.team
-                : "Linear disabled"}
-          </div>
-          <a href="https://github.com/Dorofei23/langflow-triagekit">
-            GitHub <ArrowUpRight />
+          TriageKit 1.0 · Synthetic knowledge base
+          <a href={repo + "/blob/main/README.md"}>
+            Documentation <ArrowUpRight />
           </a>
         </footer>
-      </aside>
-      <main>
-        <header>
-          <button className="toggle" onClick={() => setShow(!show)}>
-            <PanelLeft />
-            Menu
-          </button>
-          <span>
-            Workspace &nbsp; / &nbsp; <b>Mobile QA</b>
-          </span>
-          <span className="version">
-            {pages ? "BROWSER DEMO" : "LANGFLOW / 0.3"}
-          </span>
-        </header>
-        <div className="content">
-          <h1>Bug triage</h1>
-          <p>Turn a mobile report into a regression plan and a Detox test.</p>
-          <div className="grid">
-            <section className="pad">
-              <div className="row">
-                <h3>
-                  <ClipboardList /> Issue report
-                </h3>
-                <small>{report.length} / 2000</small>
-              </div>
-              <textarea
-                aria-label="Issue report"
-                disabled={busy}
-                rows={6}
-                maxLength={2000}
-                value={report}
-                placeholder="What happened? Include the device, trigger and observed behavior."
-                onChange={(e) => edit(e.target.value)}
-              />
-              <h4>Try an example</h4>
-              <div className="chips">
-                {examples.map(([name, text]) => (
-                  <button
-                    key={name}
-                    disabled={busy}
-                    aria-pressed={report === text}
-                    onClick={() => edit(text)}
-                  >
-                    {name}
-                  </button>
-                ))}
-              </div>
-              <label className="switch">
-                <Settings2 />
-                <span>
-                  {pages ? "Semantic search · MiniLM" : "AI planning & Detox"}
-                </span>
-                <input
-                  type="checkbox"
-                  disabled={(!pages && !status.ai) || busy}
-                  checked={ai}
-                  onChange={(e) => {
-                    setAi(e.target.checked);
-                    setSelected(-1);
-                  }}
-                />
-              </label>
-              <small>
-                {pages
-                  ? ai
-                    ? "First analysis downloads about 145 MB. Your report stays in this tab."
-                    : "English & Russian · No sign-in. Reports stay in your browser. Optional model download ~145 MB."
-                  : ai
-                    ? "Report and retrieved context go to OpenAI. API charges may apply."
-                    : status.ai
-                      ? "Local mode. Enable to use OpenAI."
-                      : "Local mode · Set OPENAI_API_KEY to enable AI."}
-              </small>
-              <button
-                className="primary"
-                disabled={busy || !report.trim()}
-                onClick={analyze}
-              >
-                {busy ? (
-                  <>
-                    <Loader />
-                    {pages && ai ? "Running MiniLM…" : "Analyzing…"}
-                  </>
-                ) : (
-                  <>
-                    Analyze report <ArrowRight />
-                  </>
-                )}
-              </button>
-              {error && <p role="alert">{error}</p>}
-            </section>
-            {run && !busy ? (
-              <Output
-                key={runs.length + "-" + selected + "-" + run.report}
-                run={run}
-                status={status}
-              />
-            ) : (
-              <section className="empty">
-                <div>
-                  <FlaskConical />
-                  <h2>{busy ? "Checking the report…" : "Ready to analyze"}</h2>
-                  <p>
-                    Review the plan, compare related issues and export a test
-                    for your app.
-                  </p>
-                </div>
-              </section>
-            )}
-          </div>
-        </div>
       </main>
     </>
   );

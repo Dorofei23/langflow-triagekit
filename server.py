@@ -1,4 +1,4 @@
-import json
+import asyncio
 import os
 import secrets
 import time
@@ -14,17 +14,16 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 import linear_client
-from components.history import History
-from components.plan import Planner
-from components.retrieve import Playbooks
-from components.review import Review
-from detox import generate
+import studio
 from vectors import Index
 
 
 @asynccontextmanager
 async def lifespan(app):
-    app.state.index = Index() if Path(".cache/model.onnx").is_file() else None
+    app.state.lock = asyncio.Lock()
+    studio.index = app.state.index = (
+        Index() if Path(".cache/model.onnx").is_file() else None
+    )
     yield
 
 
@@ -46,7 +45,7 @@ async def local_only(request: Request, next_handler):
     response = await next_handler(request)
     response.headers["Cache-Control"] = "no-store"
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
+        "default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
     )
     return response
 
@@ -55,6 +54,11 @@ class Text(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     report: str = Field(min_length=1, max_length=2000)
     ai: bool = False
+    image: str | None = Field(
+        default=None,
+        max_length=2100000,
+        pattern=r"^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$",
+    )
 
 
 class Issue(BaseModel):
@@ -80,33 +84,19 @@ def status():
 
 
 @app.post("/api/triage")
-def triage(body: Text):
-    key = os.getenv("OPENAI_API_KEY", "") if body.ai else ""
-    if body.ai and not key:
+async def triage(body: Text):
+    if body.ai and not os.getenv("OPENAI_API_KEY"):
         raise HTTPException(409, "OpenAI key is not configured.")
-    context = Playbooks(report=body.report).search().text
-    data = json.loads(History(context=context).rank().text)
-    if app.state.index:
-        app.state.index.enrich(data)
-    plan = Planner(context=json.dumps(data), key_value=key).choose().text
-    data = json.loads(plan)
-    draft = Review(plan=plan).render().text
-    book = next(
-        (b for b in data["books"] if data["choice"] == b["id"] and not data["reason"]),
-        None,
-    )
-    test = generate(book, body.report, key) if book else None
-    return dict(
-        book=book,
-        draft=draft,
-        mode=data["mode"],
-        test=test,
-        similar=data["similar"],
-        semantic=data.get("semantic", []),
-        probe=data.get("probe")
-        if book and isinstance(data.get("probe"), str) and len(data["probe"]) <= 320
-        else None,
-    )
+    if body.image and not body.ai:
+        raise HTTPException(422, "Image review requires explicit AI mode.")
+    # LFX captures process streams. Serialize executions in this local worker.
+    async with app.state.lock:
+        try:
+            return await studio.run_case(body.model_dump())
+        except Exception:
+            raise HTTPException(
+                500, "The installed Langflow graph failed. Check the Studio runtime."
+            ) from None
 
 
 async def invoke(action, fields):

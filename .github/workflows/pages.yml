@@ -27,6 +27,7 @@ jobs:
       - run: python fetch_model.py
       - run: npm run build:pages
       - run: node test_pages.mjs
+      - run: npm run e2e -- --grep "Analyze, export"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: pages
