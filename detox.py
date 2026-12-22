@@ -71,7 +71,7 @@ OPTIONS = {
 }
 
 
-def generate(book, report, key=""):
+def generate(book, report, key="", usage=None):
     fixture, statements = FLOWS[book["id"]]
     setup = []
     title = book["title"]
@@ -98,6 +98,8 @@ def generate(book, report, key=""):
                     },
                 ],
             )
+            if usage is not None:
+                record_usage(result, usage)
             variant = json.loads(result.choices[0].message.content)
             title = variant["title"]
             if (
@@ -134,3 +136,12 @@ describe('{book["id"]}', () => {{
 }});
 """
     return dict(code=code, source=source, fixture=fixture)
+
+
+def record_usage(response, totals):
+    usage = getattr(response, "usage", None)
+    if (
+        type(getattr(usage, "prompt_tokens", None)) is int
+        and type(getattr(usage, "completion_tokens", None)) is int
+    ):
+        totals.append(dict(input=usage.prompt_tokens, output=usage.completion_tokens))

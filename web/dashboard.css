@@ -1,0 +1,344 @@
+@media (max-width: 1270px) {
+  nav {
+    flex-wrap: wrap;
+    padding: 12px 3% 7px;
+  }
+  .navlinks {
+    order: 3;
+    width: 100%;
+    overflow: auto;
+  }
+  .navlinks button {
+    flex: 1;
+  }
+}
+.observe {
+  --violet: #7560eb;
+  --teal: #169d88;
+  --orange: #b14e1f;
+}
+.obsTabs,
+.obsTools,
+.seg,
+.legend,
+.runPanel,
+.runPanel > div:last-child,
+.rates {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.obsTabs {
+  border-bottom: 1px solid var(--edge);
+  margin-bottom: 18px;
+}
+.obsTabs button {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 10px 12px 13px;
+  color: var(--soft);
+}
+.obsTabs button[aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--accent);
+  color: var(--accent);
+}
+.obsTools {
+  margin: 12px 0 18px;
+}
+.obsTools input {
+  max-width: 190px;
+  padding: 9px 12px;
+}
+.seg {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  padding: 3px;
+  gap: 2px;
+  border-radius: 11px;
+}
+.seg button {
+  border: none;
+  padding: 7px 13px;
+}
+.obsTools .push {
+  margin-left: auto;
+}
+.obsStats,
+.obsCharts {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.observe .card {
+  padding: 21px;
+  margin-bottom: 16px;
+}
+.kpi strong,
+.usage strong {
+  display: block;
+  letter-spacing: -0.045em;
+  font-size: 31px;
+  line-height: 1.5;
+  margin: 3px 0;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+}
+.kpi small:first-child {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 13px;
+}
+.kpi:first-child {
+  background: var(--wash);
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--edge));
+}
+.kpi:first-child strong,
+.observe h3 svg {
+  color: var(--accent);
+}
+.obsCharts {
+  grid-template-columns: 1.3fr 1fr;
+}
+.obsCharts h3 {
+  margin: 0;
+}
+.legend {
+  font-size: 12px;
+  color: var(--soft);
+  gap: 14px;
+}
+.legend span:before {
+  content: "";
+  display: inline-block;
+  background: var(--teal);
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+.legend span:first-child:before {
+  background: var(--violet);
+}
+.observe .between {
+  flex-wrap: wrap;
+}
+.pair,
+.stageLine {
+  display: grid;
+  grid-template-columns: 130px minmax(50px, 1fr) 55px;
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+  margin: 12px 0;
+}
+.pair b,
+.stageLine b {
+  font-weight: 550;
+  font-size: 13px;
+}
+.pair small {
+  display: block;
+  text-align: right;
+  font-size: 12px;
+  line-height: 16px;
+}
+.meter {
+  height: 8px;
+  width: 100%;
+  border-radius: 4px;
+  background: var(--bg);
+  margin: 6px 0;
+  overflow: hidden;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.22s;
+}
+.keyword {
+  background: var(--violet);
+}
+.hybrid {
+  background: var(--teal);
+}
+.obsCharts .tag {
+  border-radius: 7px;
+}
+.observe p {
+  font-size: 13px;
+  color: var(--soft);
+  margin: 10px 0;
+  line-height: 1.6;
+}
+.cells {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  margin: 15px 0;
+}
+.cells button {
+  border: 1px solid transparent;
+  padding: 8px 0;
+  font:
+    600 12px ui-monospace,
+    monospace;
+}
+.observe .miss {
+  background: #fff0e6;
+  color: #a64216;
+}
+.dark .observe .miss {
+  background: #462f2c;
+  color: #ffbb92;
+}
+.observe .pass {
+  background: var(--mint);
+  color: var(--green);
+}
+.cells button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.errLink {
+  border: 0;
+  color: var(--danger);
+  padding: 5px;
+}
+.runPanel {
+  justify-content: space-between;
+  gap: 15px;
+}
+.runPanel > div:first-child {
+  flex: 1;
+  min-width: 200px;
+}
+.runPanel .primary {
+  width: auto;
+  white-space: nowrap;
+  margin: 0;
+}
+.runPanel p {
+  margin-bottom: 0;
+}
+.obsRow {
+  border-top: 1px solid var(--edge);
+}
+.rowBtn {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  border: none;
+  padding: 14px 5px;
+  gap: 12px;
+  font-weight: 500;
+}
+.rowBtn span {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rowBtn code,
+.rowBtn b {
+  white-space: nowrap;
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 11px;
+}
+.rowBtn small {
+  display: block;
+  margin-top: 3px;
+}
+.obsDetail {
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 5px 16px;
+  margin-bottom: 12px;
+}
+.stageLine {
+  grid-template-columns: 118px 1fr auto;
+}
+.stageLine small {
+  font-size: 11px;
+}
+.obsDetail .meter {
+  background: var(--edge);
+}
+.usage strong {
+  display: inline-block;
+  color: var(--accent);
+}
+.rates label {
+  flex: 1;
+  font-size: 12px;
+}
+.rates input {
+  margin-top: 4px;
+  padding: 8px;
+}
+@media (max-width: 850px) {
+  .obsCharts {
+    display: block;
+  }
+  .obsStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .obsStats .card {
+    margin: 0;
+  }
+}
+@media (max-width: 600px) {
+  .obsTools .push {
+    margin: 0;
+  }
+  .observe .card {
+    padding: 14px;
+  }
+  .pair,
+  .stageLine {
+    grid-template-columns: 83px 1fr auto;
+    gap: 8px;
+  }
+  .pair b,
+  .stageLine b {
+    font-size: 12px;
+  }
+  .seg button,
+  .obsTools button,
+  .obsTools select {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .obsTabs button {
+    padding: 10px 7px;
+  }
+  .kpi strong {
+    font-size: 26px;
+  }
+  .kpi small {
+    font-size: 11px;
+  }
+  .rowBtn {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .rowBtn span {
+    flex-basis: 100%;
+    order: -1;
+  }
+  .obsTools input {
+    max-width: 100%;
+  }
+  .obsCharts h3 {
+    width: 100%;
+  }
+  .stageLine small {
+    max-width: 86px;
+  }
+}

@@ -1,0 +1,397 @@
+[
+  {
+    "report": "Going back from product details resets my search results to the top.",
+    "lexical": {
+      "route": "NAV-01",
+      "ranked": [
+        "NAV-A",
+        "NAV-B"
+      ]
+    },
+    "hybrid": {
+      "route": "NAV-01",
+      "ranked": [
+        "NAV-A",
+        "NAV-B"
+      ]
+    }
+  },
+  {
+    "report": "Посмотрела товар и вернулась в поиск, а список снова в самом начале.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "NAV-01",
+      "ranked": []
+    }
+  },
+  {
+    "report": "Swiping back from a news story takes me to the first post again.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "ASK",
+      "ranked": []
+    }
+  },
+  {
+    "report": "После свайпа назад из статьи теряется место в ленте.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "ASK",
+      "ranked": [
+        "NAV-B"
+      ]
+    }
+  },
+  {
+    "report": "On resume the account balance stays stale until I tap manual refresh.",
+    "lexical": {
+      "route": "SYNC-02",
+      "ranked": [
+        "SYNC-A"
+      ]
+    },
+    "hybrid": {
+      "route": "SYNC-02",
+      "ranked": [
+        "SYNC-A"
+      ]
+    }
+  },
+  {
+    "report": "Когда переключаюсь обратно в приложение, баланс счёта не обновляется сам.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "SYNC-02",
+      "ranked": [
+        "SYNC-A"
+      ]
+    }
+  },
+  {
+    "report": "I have to pull down for new prices after switching apps.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": [
+        "SYNC-B"
+      ]
+    },
+    "hybrid": {
+      "route": "ASK",
+      "ranked": [
+        "SYNC-B"
+      ]
+    }
+  },
+  {
+    "report": "После возврата в приложение старые цены видны до ручного обновления.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "SYNC-02",
+      "ranked": [
+        "SYNC-B",
+        "SYNC-A"
+      ]
+    }
+  },
+  {
+    "report": "Pressed Save twice on my new address and it created two records.",
+    "lexical": {
+      "route": "SAVE-03",
+      "ranked": [
+        "SAVE-A"
+      ]
+    },
+    "hybrid": {
+      "route": "SAVE-03",
+      "ranked": [
+        "SAVE-A"
+      ]
+    }
+  },
+  {
+    "report": "Дважды нажал Сохранить и получилось две записи адреса.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "SAVE-03",
+      "ranked": []
+    }
+  },
+  {
+    "report": "Retrying the slow form submission left duplicate orders in the purchase history.",
+    "lexical": {
+      "route": "SAVE-03",
+      "ranked": [
+        "SAVE-B"
+      ]
+    },
+    "hybrid": {
+      "route": "SAVE-03",
+      "ranked": [
+        "SAVE-B"
+      ]
+    }
+  },
+  {
+    "report": "Повторил отправку формы после долгого ожидания, заказ задвоился.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "SAVE-03",
+      "ranked": []
+    }
+  },
+  {
+    "report": "An invitation deep link opens the wrong workspace on cold start.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": [
+        "LINK-A"
+      ]
+    },
+    "hybrid": {
+      "route": "LINK-04",
+      "ranked": [
+        "LINK-A"
+      ]
+    }
+  },
+  {
+    "report": "Перехожу по приглашению при закрытом приложении и попадаю на главную вместо рабочего пространства.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "ASK",
+      "ranked": []
+    }
+  },
+  {
+    "report": "A shared item URL loses its target after signing in and sends me home.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": [
+        "LINK-B"
+      ]
+    },
+    "hybrid": {
+      "route": "LINK-04",
+      "ranked": [
+        "LINK-B"
+      ]
+    }
+  },
+  {
+    "report": "После входа ссылка на товар открывает главную страницу.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "LINK-04",
+      "ranked": [
+        "LINK-B"
+      ]
+    }
+  },
+  {
+    "report": "The keyboard covers the Save button when I edit my profile picture on a small phone.",
+    "lexical": {
+      "route": "INPUT-05",
+      "ranked": [
+        "INPUT-A"
+      ]
+    },
+    "hybrid": {
+      "route": "INPUT-05",
+      "ranked": [
+        "INPUT-A"
+      ]
+    }
+  },
+  {
+    "report": "При редактировании профиля клавиатура закрывает кнопку сохранения на маленьком экране.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "INPUT-05",
+      "ranked": [
+        "INPUT-A"
+      ]
+    }
+  },
+  {
+    "report": "In portrait I cannot see the payment confirmation action under the number pad.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": [
+        "INPUT-B"
+      ]
+    },
+    "hybrid": {
+      "route": "ASK",
+      "ranked": [
+        "INPUT-B"
+      ]
+    }
+  },
+  {
+    "report": "Цифровая клавиатура перекрывает подтверждение оплаты в вертикальном режиме.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "INPUT-05",
+      "ranked": [
+        "INPUT-B"
+      ]
+    }
+  },
+  {
+    "report": "My offline draft edits vanished after a restart and reconnect.",
+    "lexical": {
+      "route": "QUEUE-06",
+      "ranked": [
+        "QUEUE-A"
+      ]
+    },
+    "hybrid": {
+      "route": "QUEUE-06",
+      "ranked": [
+        "QUEUE-A"
+      ]
+    }
+  },
+  {
+    "report": "Исправления черновика без интернета пропали после перезапуска и подключения к сети.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "QUEUE-06",
+      "ranked": []
+    }
+  },
+  {
+    "report": "I updated the shopping list in airplane mode and the changes disappeared when Wi-Fi came back.",
+    "lexical": {
+      "route": "QUEUE-06",
+      "ranked": [
+        "QUEUE-B"
+      ]
+    },
+    "hybrid": {
+      "route": "QUEUE-06",
+      "ranked": [
+        "QUEUE-B"
+      ]
+    }
+  },
+  {
+    "report": "Список покупок не сохранил изменения, внесённые в самолёте без связи, когда сеть вернулась.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "ASK",
+      "ranked": [
+        "QUEUE-B"
+      ]
+    }
+  },
+  {
+    "report": "The camera preview turns purple when scanning a QR code.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "ASK",
+      "ranked": []
+    }
+  },
+  {
+    "report": "Фотография в аватарке отображается вверх ногами.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "ASK",
+      "ranked": []
+    }
+  },
+  {
+    "report": "My account was charged a foreign currency fee.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "ASK",
+      "ranked": []
+    }
+  },
+  {
+    "report": "При смене часового пояса напоминания приходят ночью.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "ASK",
+      "ranked": []
+    }
+  },
+  {
+    "report": "I cannot change the profile phone number because verification texts never arrive.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": [
+        "INPUT-A"
+      ]
+    },
+    "hybrid": {
+      "route": "ASK",
+      "ranked": [
+        "INPUT-A"
+      ]
+    }
+  },
+  {
+    "report": "Звук пропадает при подключении беспроводных наушников.",
+    "lexical": {
+      "route": "ASK",
+      "ranked": []
+    },
+    "hybrid": {
+      "route": "ASK",
+      "ranked": []
+    }
+  }
+]

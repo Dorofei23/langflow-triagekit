@@ -8,7 +8,7 @@ from components.history import History
 from components.retrieve import Playbooks
 from components.plan import Planner
 from components.review import Review
-from detox import generate
+from detox import generate, record_usage
 from knowledge import search, citations
 
 STAGES = ["intake", "triage", "retrieve", "plan", "tests", "validate"]
@@ -48,6 +48,7 @@ def custom_plan(data, key):
             },
         ],
     )
+    record_usage(response, data.setdefault("usage", []))
     return json.loads(response.choices[0].message.content)
 
 
@@ -110,7 +111,7 @@ def process(step, d):
     book = d["book"]
     if step == "tests":
         d["test"] = (
-            generate(book, d["report"], key)
+            generate(book, d["report"], key, d.setdefault("usage", []))
             if book and book["id"] != "CUSTOM"
             else None
         )
@@ -154,6 +155,7 @@ async def run_case(body):
             "semantic",
             "test",
             "probe",
+            "usage",
             "trace",
         )
     }

@@ -1,3 +1,8 @@
+import { observe } from "./metrics";
+import { Dashboard } from "./dashboard";
+import { ChartNoAxesCombined } from "lucide-react";
+const metricsDemo =
+  new URLSearchParams(location.search).get("demo") === "metrics";
 import { TeamView } from "./teamview";
 import { Users } from "lucide-react";
 const agentDemo = new URLSearchParams(location.search).get("demo") === "agents";
@@ -59,6 +64,7 @@ const sections = [
   "Evaluations",
   "Architecture",
   "Agents",
+  "Observability",
 ];
 const subtitles = [
   "From bug report to regression test.",
@@ -67,10 +73,11 @@ const subtitles = [
   "Compare two offline routers on the same 40 reports.",
   "See how the browser and installed runtimes work.",
   "Inspect each handoff from the initial report to a reviewed QA plan.",
+  "Compare retrieval quality and inspect runs from this tab.",
 ];
 const modes = pages ? ["Quick", "Semantic", "Qwen AI"] : ["Local", "OpenAI"];
 function App() {
-  const [page, go] = useState(agentDemo ? 5 : 0),
+  const [page, go] = useState(metricsDemo ? 6 : agentDemo ? 5 : 0),
     [dark, theme] = useState(false);
   const [status, setStatus] = useState<Status>({
     semantic: false,
@@ -103,7 +110,7 @@ function App() {
     if (page !== 0 && page !== 5) choose([]);
   }, [page]);
   useEffect(() => {
-    if (demo || agentDemo) {
+    if (metricsDemo || demo || agentDemo) {
       wait(false);
       return;
     }
@@ -188,34 +195,48 @@ function App() {
     const control = new AbortController();
     cancel.current = control;
     try {
-      const execute = async (chunks: Chunk[]) =>
-        pages
-          ? await (
-              await import("./browser")
-            ).analyzeBrowser(
-              report,
-              mode === 1 || (mode === 2 && passages.length > 0),
-              mode === 2,
-              notify,
-              control.signal,
-              (t, id) => {
-                setTrace(t);
-                setActive(id);
-              },
-              chunks,
-            )
-          : await api<Result>("triage", {
-              report,
-              chunks,
-              ai: mode === 1,
-              image: mode === 1 && shot ? shot : null,
-            });
+      const execute = async (chunks: Chunk[], variant: string) => {
+        const measurement = observe("Playground", modes[mode], variant);
+        try {
+          const output = pages
+            ? await (
+                await import("./browser")
+              ).analyzeBrowser(
+                report,
+                mode === 1 || (mode === 2 && passages.length > 0),
+                mode === 2,
+                notify,
+                control.signal,
+                (t, id) => {
+                  setTrace(t);
+                  setActive(id);
+                },
+                chunks,
+                measurement.meter,
+              )
+            : await api<Result>("triage", {
+                report,
+                chunks,
+                ai: mode === 1,
+                image: mode === 1 && shot ? shot : null,
+              });
+          control.signal.throwIfAborted();
+          measurement.analysis(output);
+          return output;
+        } catch (err) {
+          measurement.end(control.signal.aborted ? "Stopped" : "Failed", "—");
+          throw err;
+        }
+      };
       const baseline =
         compare && useDocs && docs.length
-          ? await execute(chosen.map(asPassage))
+          ? await execute(chosen.map(asPassage), "Baseline")
           : undefined;
       control.signal.throwIfAborted();
-      const result = await execute(passages);
+      const result = await execute(
+        passages,
+        passages.length ? "With context" : "Standard",
+      );
       result.baseline = baseline;
       if (chosen.length) {
         result.evidence = chosen;
@@ -259,6 +280,7 @@ function App() {
                 Activity,
                 Boxes,
                 Users,
+                ChartNoAxesCombined,
               ][i];
               return (
                 <button
@@ -592,6 +614,7 @@ function App() {
               busy={busy}
               remember={remember}
               sandbox={
+                metricsDemo ||
                 agentDemo ||
                 demo ||
                 new URLSearchParams(window.location.search).get("demo") ===
@@ -616,6 +639,7 @@ function App() {
             lock={lock}
           />
         )}
+        {page === 6 && <Dashboard go={go} busy={busy} />}
         <footer>
           TriageKit {version} · Mobile QA
           <a href={repo + "/blob/main/README.md"}>

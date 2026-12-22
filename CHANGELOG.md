@@ -2,6 +2,15 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 1.4.0 · AI Observability & Evaluation
+
+[Open Observability](https://dorofei23.github.io/langflow-triagekit/?demo=metrics) · [Metric definitions](https://github.com/Dorofei23/langflow-triagekit/blob/v1.4.0/docs/observability.md)
+
+- Compare keyword and hybrid retrieval on 30 synthetic English and Russian reports. Inspect routing errors, source ranks and false positives, rerun the benchmark and export JSON.
+- Track run outcomes, median and P95 latency, individual agent turns and usefulness ratings in the current tab. Run four samples without a provider key.
+- Inspect reported Qwen and OpenAI token counts. Installed users can enter provider rates to estimate cost.
+- Reproduce the Studio snapshot in CI. Hybrid retrieved the labeled source in 18/24 cases at depth three, compared with 11/24 for keyword search. This benchmark covers routing and retrieval only.
+
 ## 1.3.0 · Agent team
 
 [Run the interactive demo](https://dorofei23.github.io/langflow-triagekit/?demo=agents) · [Architecture and limits](https://github.com/Dorofei23/langflow-triagekit/blob/v1.3.0/docs/agents.md)

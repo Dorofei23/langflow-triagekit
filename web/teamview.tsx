@@ -1,3 +1,4 @@
+import { observe, type Usage } from "./metrics";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -223,12 +224,18 @@ export function TeamView({
       signal = control.signal;
     controller.current = control;
     const docs = include ? chunks : [];
+    const measurement = observe(
+      "Agents",
+      engine,
+      step ? "Step mode" : "Automatic",
+    );
     try {
       const outcome = await runTeam({
         report: text.trim(),
         engine,
         signal,
         update: (turns) => {
+          measurement.turns(turns);
           update(turns);
           select(turns.length - 1);
           notify("");
@@ -280,19 +287,30 @@ export function TeamView({
               const value = pages
                 ? await (
                     await import("./qwen")
-                  ).agent(role, instruction, fields, data, notify, signal)
-                : await post(
+                  ).agent(
+                    role,
+                    instruction,
+                    fields,
+                    data,
+                    notify,
+                    signal,
+                    measurement.meter,
+                  )
+                : await post<{ _usage?: Usage }>(
                     "agent",
                     { role, payload: JSON.stringify(data) },
                     signal,
                   );
+              if (!pages && value._usage) measurement.meter(value._usage);
               return validate(fields, value);
             }
           : undefined,
       });
       signal.throwIfAborted();
+      measurement.end("Complete", outcome.verdict, outcome.sources.length);
       finish(outcome);
     } catch (err) {
+      measurement.end(signal.aborted ? "Stopped" : "Failed", "—");
       fail(
         signal.aborted
           ? "Run stopped. Partial events are shown below."

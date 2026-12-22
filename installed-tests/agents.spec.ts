@@ -23,7 +23,9 @@ test("Agents run the installed graph and revise an invalid proposal", async ({
         : { steps: "Tap Save twice", check: "2. Tap Save twice" },
       Critic: { decision: "accept", feedback: "Check one record" },
     };
-    return r.fulfill({ json: replies[role] });
+    return r.fulfill({
+      json: { ...replies[role], _usage: { input: 100, output: 10 } },
+    });
   });
   await page.goto("/?demo=agents");
   await page.getByRole("button", { name: "OpenAI" }).click();
@@ -42,4 +44,11 @@ test("Agents run the installed graph and revise an invalid proposal", async ({
     "QA Engineer",
     "Critic",
   ]);
+  await page
+    .getByRole("button", { name: "Observability", exact: true })
+    .click();
+  await expect(page.locator(".usage strong")).toHaveText("660");
+  await page.getByLabel("Input price").fill("1");
+  await page.getByLabel("Output price").fill("2");
+  await expect(page.getByText("Estimated USD 0.000720")).toBeVisible();
 });

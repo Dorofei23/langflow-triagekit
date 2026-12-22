@@ -57,7 +57,13 @@ async def respond(turn: Turn):
                 or (choices and obj[k] not in choices)
             ):
                 raise ValueError()
-        return {k: obj[k] for k in spec["fields"]}
+        answer = {k: obj[k] for k in spec["fields"]}
+        usage = getattr(response, "usage", None)
+        if usage:
+            answer["_usage"] = dict(
+                input=usage.prompt_tokens, output=usage.completion_tokens
+            )
+        return answer
     except Exception:
         raise HTTPException(
             502, "Agent response unavailable. Retry or use Rules."

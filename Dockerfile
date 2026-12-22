@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package*.json tsconfig.json ./
 RUN npm ci --ignore-scripts
 COPY web web
-COPY evaluation/results.json evaluation/semantic.json evaluation/
+COPY evaluation/holdout.json evaluation/benchmark.json evaluation/results.json evaluation/semantic.json evaluation/
 COPY Studio.json assets.mjs ./
 RUN npm run build
 

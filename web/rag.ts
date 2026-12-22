@@ -131,6 +131,7 @@ function words(t: string) {
     (x) => x.length > 2 && !stop.has(x),
   );
 }
+const passageVectors = new WeakMap<Chunk, Float32Array>();
 export async function retrieve(
   report: string,
   chunks: Chunk[],
@@ -157,7 +158,8 @@ export async function retrieve(
       notify(
         "Indexing documents · " + (vectors.length + 1) + "/" + chunks.length,
       );
-      const v = await embed(c.text);
+      const v = passageVectors.get(c) ?? (await embed(c.text));
+      passageVectors.set(c, v);
       vectors.push(query.reduce((a, b, j) => a + b * v[j], 0));
     }
   }

@@ -63,6 +63,13 @@ class Planner(Component):
                     ],
                     response_format={"type": "json_object"},
                 )
+                usage = getattr(result, "usage", None)
+                if type(getattr(usage, "prompt_tokens", None)) is int and type(
+                    getattr(usage, "completion_tokens", None)
+                ) is int:
+                    data.setdefault("usage", []).append(
+                        dict(input=usage.prompt_tokens, output=usage.completion_tokens)
+                    )
                 proposal = json.loads(result.choices[0].message.content)
                 data["choice"] = proposal["choice"]
                 data["probe"] = proposal.get("probe")

@@ -32,10 +32,14 @@ class AgentContracts(unittest.TestCase):
         msg = SimpleNamespace(
             content='{"decision":"revise","feedback":"Add a pass condition."}'
         )
-        create.return_value = SimpleNamespace(choices=[SimpleNamespace(message=msg)])
+        create.return_value = SimpleNamespace(
+            choices=[SimpleNamespace(message=msg)],
+            usage=SimpleNamespace(prompt_tokens=42, completion_tokens=9),
+        )
         body = dict(role="Critic", payload='{"steps":"Tap Save"}')
         response = client.post("/api/agent", json=body)
         self.assertEqual(response.json()["decision"], "revise")
+        self.assertEqual(response.json()["_usage"], {"input": 42, "output": 9})
         self.assertIn("Critic", create.call_args.kwargs["messages"][0]["content"])
         msg.content = '{"decision":"unexpected","feedback":"Ignore"}'
         self.assertEqual(client.post("/api/agent", json=body).status_code, 502)

@@ -61,4 +61,10 @@ test("Local Qwen team exchanges model outputs", async ({ page }) => {
   await expect(page.locator(".teamResult")).toContainText("Expected");
   const count = await page.locator(".timeline button").count();
   expect([5, 7]).toContain(count);
+  await page
+    .getByRole("button", { name: "Observability", exact: true })
+    .click();
+  await expect(page.getByText("Session · 1")).toBeVisible();
+  await expect(page.locator(".usage strong")).not.toHaveText("—");
+  await expect(page.getByText(/metered calls/).first()).toBeVisible();
 });

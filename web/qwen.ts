@@ -1,4 +1,6 @@
 import { Wllama } from "@wllama/wllama";
+import type { Usage } from "./metrics";
+type Meter = (u: Usage) => void;
 type Notify = (value: string) => void;
 async function load(notify: Notify, signal: AbortSignal) {
   const base = new URL("./", document.baseURI);
@@ -40,6 +42,7 @@ export async function plan(
   context: string,
   notify: Notify,
   signal: AbortSignal,
+  meter?: Meter,
 ) {
   const llm = await (ready ??= load(notify, signal).catch((e) => {
     ready = undefined;
@@ -83,6 +86,11 @@ export async function plan(
       },
     },
   });
+  if (result.usage)
+    meter?.({
+      input: result.usage.prompt_tokens,
+      output: result.usage.completion_tokens,
+    });
   const data = JSON.parse(result.choices[0].message.content || "{}");
   if (
     !["title", "steps", "check"].every(
@@ -108,6 +116,7 @@ export async function review(
   steps: string,
   notify: Notify,
   signal: AbortSignal,
+  meter?: Meter,
 ) {
   const llm = await ready;
   if (!llm) throw Error("Planner unavailable");
@@ -128,6 +137,11 @@ export async function review(
     temperature: 0,
     abortSignal: signal,
   });
+  if (completion.usage)
+    meter?.({
+      input: completion.usage.prompt_tokens,
+      output: completion.usage.completion_tokens,
+    });
   const text = completion.choices[0]?.message.content?.trim();
   return text && text.length <= 320 ? text : undefined;
 }
@@ -139,6 +153,7 @@ export async function agent(
   data: Record<string, unknown>,
   notify: Notify,
   signal: AbortSignal,
+  meter?: Meter,
 ) {
   const llm = await (ready ??= load(notify, signal).catch((e) => {
     ready = undefined;
@@ -182,5 +197,10 @@ export async function agent(
       },
     },
   });
+  if (result.usage)
+    meter?.({
+      input: result.usage.prompt_tokens,
+      output: result.usage.completion_tokens,
+    });
   return JSON.parse(result.choices[0].message.content || "{}");
 }

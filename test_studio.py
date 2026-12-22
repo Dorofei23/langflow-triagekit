@@ -35,6 +35,8 @@ class StudioTests(unittest.TestCase):
         }
         create = client.return_value.chat.completions.create
         create.return_value.choices[0].message.content = json.dumps(result)
+        create.return_value.usage.prompt_tokens = 81
+        create.return_value.usage.completion_tokens = 17
         with TestClient(app) as api:
             payload = {
                 "report": "App crashes while uploading an avatar",
@@ -49,6 +51,7 @@ class StudioTests(unittest.TestCase):
             self.assertEqual(data["book"]["id"], "CUSTOM")
             self.assertEqual(data["book"]["steps"], result["steps"])
             self.assertIsNone(data["test"])
+            self.assertEqual(data["usage"], [{"input": 81, "output": 17}])
             self.assertNotIn("base64", res.text)
             self.assertEqual(
                 create.call_args.kwargs["messages"][1]["content"][1]["image_url"][

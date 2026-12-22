@@ -1,4 +1,4 @@
-# TriageKit 1.3.0 · Mobile QA with Langflow
+# TriageKit 1.4.0 · Mobile QA with Langflow
 
 [Open the playground](https://dorofei23.github.io/langflow-triagekit/) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
@@ -6,6 +6,14 @@
 [![Pages](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml)
 
 Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues, drafts a regression plan and shows how each stage reached its decision. A reviewer decides what to test or file.
+
+## Observability & Evaluation
+
+[Explore the dashboard](https://dorofei23.github.io/langflow-triagekit/?demo=metrics) · [Metrics and reproducibility](docs/observability.md)
+
+On 30 new English and Russian reports, hybrid search found the expected source for **18 of 24** answerable cases. Keyword search found **11 of 24**. Both returned an unrelated source once on the six remaining reports. Select **RU**, inspect a missed case and compare the retrieved passages. Select **Session → Run 4 samples** to profile the pipeline on your device.
+
+[![Benchmark dashboard with routing, retrieval and individual case results](docs/metrics.png)](https://dorofei23.github.io/langflow-triagekit/?demo=metrics)
 
 ## Agent team
 
@@ -155,6 +163,8 @@ python evaluate.py
 python compare.py
 npm run build:pages
 node test_pages.mjs
+node test_metrics.mjs
+python benchmark.py --check
 npm run e2e
 ```
 

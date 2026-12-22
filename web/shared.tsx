@@ -6,6 +6,7 @@ export const pages = import.meta.env.MODE === "pages";
 export type Result = {
   sources?: import("./rag").Source[];
   baseline?: Result;
+  usage?: import("./metrics").Usage[] | null;
   evidence?: import("./investigate").Evidence[];
 
   book: null | {

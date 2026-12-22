@@ -69,6 +69,7 @@ export async function analyzeBrowser(
   signal = new AbortController().signal,
   update: (trace: Result["trace"], id: string) => void = () => {},
   chunks: Chunk[] = [],
+  meter?: (u: import("./metrics").Usage) => void,
 ): Promise<Result> {
   let sources: Source[] | undefined;
   if (!cached)
@@ -166,7 +167,7 @@ export async function analyzeBrowser(
             .join(" · ");
           const proposal = await (
             await import("./qwen")
-          ).plan(report, context, notify, signal);
+          ).plan(report, context, notify, signal, meter);
           book = {
             ...proposal,
             id: selected?.id || "CUSTOM",
@@ -196,7 +197,7 @@ export async function analyzeBrowser(
         if (generative && book && report.trim().length >= 12) {
           probe = await (
             await import("./qwen")
-          ).review(report, book.steps, notify, signal);
+          ).review(report, book.steps, notify, signal, meter);
         }
         const reason = blocked
           ? "Possible negation or resolved report."
