@@ -23,29 +23,24 @@ def digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
+def ensure_model(path, upstream, expected):
+    if path.exists() and digest(path) == expected:
+        return
+    temp = path.with_suffix(".part")
+    mirror = "https://github.com/Dorofei23/langflow-triagekit/releases/download/models-v1/"
+    for url in (mirror + path.name, upstream):
+        result = subprocess.run([
+            "curl", "-fsSL", "--retry", "3", "--max-time", "600",
+            url, "-o", str(temp),
+        ])
+        if result.returncode == 0 and digest(temp) == expected:
+            os.replace(temp, path)
+            return
+    raise RuntimeError(f"Could not download and verify {path.name}")
+
+
 if __name__ == "__main__":
     root = Path(".cache")
     root.mkdir(exist_ok=True)
     for filename, (remote, expected) in FILES.items():
-        path = root / filename
-        if path.exists() and digest(path) == expected:
-            continue
-        temp = path.with_suffix(".part")
-        subprocess.run(
-            [
-                "curl",
-                "--fail",
-                "--location",
-                "--retry",
-                "3",
-                "--max-time",
-                "600",
-                BASE + remote,
-                "-o",
-                str(temp),
-            ],
-            check=True,
-        )
-        if digest(temp) != expected:
-            raise SystemExit("Model checksum mismatch")
-        os.replace(temp, path)
+        ensure_model(root / filename, BASE + remote, expected)

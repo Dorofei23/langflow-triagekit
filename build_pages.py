@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 
 from detox import generate
-from fetch_model import digest
+from fetch_model import ensure_model
 from vectors import Index
 
 target = Path("pages")
@@ -33,25 +33,11 @@ shutil.copyfile(
     "node_modules/@wllama/wllama/esm/wasm/wllama.wasm", target / "wllama.wasm"
 )
 qwen = Path(".cache/qwen.gguf")
-if not qwen.exists():
-    import subprocess
-
-    subprocess.run(
-        [
-            "curl",
-            "-fsSL",
-            "--retry",
-            "3",
-            "--max-time",
-            "600",
-            "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf",
-            "-o",
-            str(qwen),
-        ],
-        check=True,
-    )
-if digest(qwen) != "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db":
-    raise ValueError("Invalid Qwen weights")
+ensure_model(
+    qwen,
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+)
 parts = []
 with qwen.open("rb") as f:
     while block := f.read(16 * 1024 * 1024):
