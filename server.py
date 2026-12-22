@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 import linear_client
 import studio
+from knowledge import Passage
 from vectors import Index
 
 
@@ -53,6 +54,7 @@ async def local_only(request: Request, next_handler):
 class Text(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     report: str = Field(min_length=1, max_length=2000)
+    chunks: list[Passage] = Field(default_factory=list, max_length=120)
     ai: bool = False
     image: str | None = Field(
         default=None,

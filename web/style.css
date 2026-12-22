@@ -784,3 +784,90 @@ footer {
 .column {
   min-width: 0;
 }
+.shelf .upload {
+  margin: 0;
+  padding: 11px 14px;
+  color: var(--accent);
+  background: var(--wash);
+  cursor: pointer;
+}
+.shelf .tags {
+  margin: 14px 0;
+  align-items: stretch;
+}
+.file {
+  border-bottom: 1px solid var(--edge);
+  padding: 12px 0;
+  gap: 10px;
+}
+.file details {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  padding: 0;
+}
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 550;
+  font-size: 14px;
+  margin: 15px 0 9px;
+  cursor: pointer;
+}
+.switch input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.quote {
+  background: var(--wash);
+  border-left: 3px solid var(--accent);
+  padding: 15px 17px;
+  border-radius: 4px 12px 12px 4px;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.quote b {
+  color: var(--accent);
+}
+.quote p,
+.comparison p {
+  color: var(--ink);
+  line-height: 1.55;
+  font-size: 14px;
+  margin: 10px 0;
+}
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+}
+.comparison article {
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 14px;
+  min-width: 0;
+}
+.doclink {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: var(--wash);
+  color: var(--accent);
+  width: 100%;
+  margin: 12px 0;
+  padding: 12px;
+}
+.doclink svg:last-child {
+  margin-left: auto;
+}
+
+.quote .unverified {
+  color: var(--danger);
+  font-weight: 550;
+}
+.comparison {
+  margin-top: 16px;
+}

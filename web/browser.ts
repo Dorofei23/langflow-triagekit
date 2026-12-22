@@ -1,3 +1,4 @@
+import { retrieve, cite, type Chunk, type Source } from "./rag.ts";
 import type { Result } from "./shared";
 type Book = Omit<NonNullable<Result["book"]>, "evidence"> & {
   trigger: string;
@@ -67,7 +68,9 @@ export async function analyzeBrowser(
   notify: (s: string) => void = () => {},
   signal = new AbortController().signal,
   update: (trace: Result["trace"], id: string) => void = () => {},
+  chunks: Chunk[] = [],
 ): Promise<Result> {
+  let sources: Source[] | undefined;
   if (!cached)
     cached = (await (await fetch("./catalog.json")).json()) as Catalog;
   const { books, issues } = cached;
@@ -133,6 +136,13 @@ export async function analyzeBrowser(
           [
             ...new Set([...ranked.slice(0, 2), ...similar].map((x) => x.id)),
           ].join(" · ") || "No similar tickets";
+        if (chunks.length) {
+          sources = await retrieve(report, chunks, model, notify, signal);
+          detail +=
+            " · " +
+            sources.length +
+            (sources.length === 1 ? " passage" : " passages");
+        }
         break;
       }
       case "plan": {
@@ -145,6 +155,9 @@ export async function analyzeBrowser(
           report.trim().length >= 12
         ) {
           const context = [
+            ...(sources || []).map(
+              (s, i) => "[" + (i + 1) + "] " + s.text.slice(0, 155),
+            ),
             selected?.title,
             selected?.steps,
             ...similar.map((x) => x.title),
@@ -213,7 +226,8 @@ export async function analyzeBrowser(
     trace.push({ id, ms: performance.now() - start, detail });
   }
   signal.throwIfAborted();
-  return {
+  const result: Result = {
+    sources,
     book,
     mode,
     draft,
@@ -223,4 +237,6 @@ export async function analyzeBrowser(
     trace,
     probe,
   };
+  cite(result);
+  return result;
 }

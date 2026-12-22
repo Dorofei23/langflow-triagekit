@@ -29,3 +29,13 @@ while (!node.id.startsWith("ChatOutput-")) {
 }
 if (operations.length !== 6) throw Error("Invalid Studio graph");
 writeFileSync(dir + "workflow.json", JSON.stringify(operations));
+
+const { version } = JSON.parse(readFileSync("package.json"));
+const html = dir + "index.html";
+writeFileSync(
+  html,
+  readFileSync(html, "utf8").replace(
+    "<title>TriageKit ·",
+    "<title>TriageKit " + version + " ·",
+  ),
+);

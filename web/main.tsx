@@ -1,3 +1,6 @@
+import { Library } from "./library";
+import { library, example, type Chunk } from "./rag";
+import { version } from "../package.json";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -48,7 +51,7 @@ const sections = [
 const subtitles = [
   "From bug report to regression test.",
   "Inspect each stage of your latest run.",
-  "Explore 12 synthetic incidents across six mobile playbooks.",
+  "Manage your documents and explore 12 sample incidents.",
   "Compare two offline routers on the same 40 reports.",
   "See how the browser and installed runtimes work.",
 ];
@@ -73,7 +76,36 @@ function App() {
     [ocr, setOcr] = useState(""),
     [reading, read] = useState(false);
   const cancel = useRef<AbortController | null>(null);
-  const busy = !!active || reading;
+  const [docs, setDocs] = useState<Chunk[]>([]),
+    [remember, persist] = useState(false),
+    [useDocs, enable] = useState(true),
+    [compare, pair] = useState(false),
+    [loading, wait] = useState(true);
+  const busy = !!active || reading || loading;
+  const passages = useDocs ? docs : [];
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("demo") === "rag") {
+      setDocs(example);
+      pair(true);
+      wait(false);
+      return;
+    }
+    library()
+      .then((d) => {
+        setDocs(d);
+        persist(!!d.length);
+      })
+      .catch(() => fail("Storage unavailable. Use session files."))
+      .finally(() => wait(false));
+  }, []);
+  async function change(next: Chunk[], keep: boolean) {
+    if (keep || remember) await library(keep ? next : []);
+    setDocs(next);
+    persist(keep && !!next.length);
+    enable(true);
+    reset();
+    save([]);
+  }
   useEffect(() => {
     if (!pages)
       api<Status>("status")
@@ -127,25 +159,33 @@ function App() {
     const control = new AbortController();
     cancel.current = control;
     try {
-      const result = pages
-        ? await (
-            await import("./browser")
-          ).analyzeBrowser(
-            report,
-            mode === 1,
-            mode === 2,
-            notify,
-            control.signal,
-            (t, id) => {
-              setTrace(t);
-              setActive(id);
-            },
-          )
-        : await api<Result>("triage", {
-            report,
-            ai: mode === 1,
-            image: mode === 1 && shot ? shot : null,
-          });
+      const execute = async (chunks: Chunk[]) =>
+        pages
+          ? await (
+              await import("./browser")
+            ).analyzeBrowser(
+              report,
+              mode === 1 || (mode === 2 && passages.length > 0),
+              mode === 2,
+              notify,
+              control.signal,
+              (t, id) => {
+                setTrace(t);
+                setActive(id);
+              },
+              chunks,
+            )
+          : await api<Result>("triage", {
+              report,
+              chunks,
+              ai: mode === 1,
+              image: mode === 1 && shot ? shot : null,
+            });
+      const baseline =
+        compare && passages.length ? await execute([]) : undefined;
+      control.signal.throwIfAborted();
+      const result = await execute(passages);
+      result.baseline = baseline;
       control.signal.throwIfAborted();
       const item = { report, result };
       save((old) => [item, ...old].slice(0, 15));
@@ -173,7 +213,7 @@ function App() {
             <i>
               <Layers />
             </i>
-            TriageKit <sup>1.0</sup>
+            TriageKit <sup>{version}</sup>
           </a>
           <div className="navlinks">
             {sections.map((name, i) => {
@@ -295,6 +335,58 @@ function App() {
                       <X />
                     </button>
                   </div>
+                )}
+                <button
+                  className="doclink"
+                  onClick={() => go(2)}
+                  disabled={busy}
+                >
+                  <BookOpen />
+                  {docs.length
+                    ? docs.length + " passages · Manage documents"
+                    : "Add documents or try a sample policy"}
+                  <ArrowRight />
+                </button>
+                {!!docs.length && (
+                  <>
+                    <label className="switch">
+                      <input
+                        type="checkbox"
+                        disabled={busy}
+                        checked={useDocs}
+                        onChange={() => {
+                          enable(!useDocs);
+                          reset();
+                        }}
+                      />
+                      Use my documents
+                    </label>
+                    {useDocs && (
+                      <>
+                        <label className="switch">
+                          <input
+                            type="checkbox"
+                            disabled={busy}
+                            checked={compare}
+                            onChange={() => {
+                              pair(!compare);
+                              reset();
+                            }}
+                          />
+                          Compare with and without documents
+                        </label>
+                        <small>
+                          {pages
+                            ? mode === 2
+                              ? "Documents add MiniLM (~145 MB) for hybrid retrieval."
+                              : "Matched passages are quoted alongside the plan. Select Qwen AI for generation."
+                            : "Passages go to your local runtime. OpenAI mode can send matches to OpenAI."}{" "}
+                          {compare &&
+                            "Runs twice. Allow extra time and, for OpenAI, additional API charges."}
+                        </small>
+                      </>
+                    )}
+                  </>
                 )}
                 <div className="label">Try an example</div>
                 <div className="tags">
@@ -424,11 +516,30 @@ function App() {
             )}
           </>
         )}
-        {page === 2 && <Knowledge use={start} />}
+        {page === 2 && (
+          <>
+            <Library
+              docs={docs}
+              change={change}
+              busy={busy}
+              remember={remember}
+              sandbox={
+                new URLSearchParams(window.location.search).get("demo") ===
+                "rag"
+              }
+              trySample={() => {
+                start(examples[2][1]);
+                select(0);
+                pair(true);
+              }}
+            />
+            <Knowledge use={start} />
+          </>
+        )}
         {page === 3 && <Evaluations use={start} />}
         {page === 4 && <Architecture />}
         <footer>
-          TriageKit 1.0 · Synthetic knowledge base
+          TriageKit {version} · Mobile QA
           <a href={repo + "/blob/main/README.md"}>
             Documentation <ArrowUpRight />
           </a>

@@ -4,6 +4,9 @@ import { Search, ArrowRight } from "lucide-react";
 export type Match = { id: string; title: string; score: number };
 export const pages = import.meta.env.MODE === "pages";
 export type Result = {
+  sources?: import("./rag").Source[];
+  baseline?: Result;
+
   book: null | {
     title: string;
     id: string;

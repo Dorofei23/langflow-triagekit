@@ -30,23 +30,11 @@ export async function find(
   issues: { id: string; route: string; title: string }[],
 ) {
   try {
-    const { session, tokenizer, vectors } = await (ready ??= load());
-    const ids = tokenizer.encode(text).ids;
-    if (ids.length > 128) ids.splice(127, ids.length - 128);
-    const tensor = (a: number[]) =>
-      new Tensor("int64", BigInt64Array.from(a, BigInt), [1, a.length]);
-    const output = await session.run({
-      input_ids: tensor(ids),
-      attention_mask: tensor(ids.map(() => 1)),
-      token_type_ids: tensor(ids.map(() => 0)),
-    });
-    const hidden = output[session.outputNames[0]].data as Float32Array;
-    const size = hidden.length / ids.length;
-    const query = new Float32Array(size);
-    hidden.forEach((v, i) => (query[i % size] += v));
-    const norm = Math.hypot(...query) || 1;
+    const query = await embed(text);
+    const { vectors } = await (ready ??= load());
+    const size = query.length;
     const score = (i: number) =>
-      query.reduce((sum, x, j) => sum + x * vectors[i * size + j], 0) / norm;
+      query.reduce((sum, x, j) => sum + x * vectors[i * size + j], 0);
     return issues
       .map((issue, i) => ({
         ...issue,
@@ -62,4 +50,24 @@ export async function find(
       "MiniLM could not load. Disable semantic search to continue in lightweight mode.",
     );
   }
+}
+
+export async function embed(text: string) {
+  const { session, tokenizer } = await (ready ??= load());
+  const ids = tokenizer.encode(text).ids;
+  if (ids.length > 128) ids.splice(127, ids.length - 128);
+  const tensor = (a: number[]) =>
+    new Tensor("int64", BigInt64Array.from(a, BigInt), [1, a.length]);
+  const output = await session.run({
+    input_ids: tensor(ids),
+    attention_mask: tensor(ids.map(() => 1)),
+    token_type_ids: tensor(ids.map(() => 0)),
+  });
+  const hidden = output[session.outputNames[0]].data as Float32Array;
+  const size = hidden.length / ids.length;
+  const query = new Float32Array(size);
+  hidden.forEach((v, i) => (query[i % size] += v));
+  const norm = Math.hypot(...query) || 1;
+
+  return query.map((v) => v / norm);
 }

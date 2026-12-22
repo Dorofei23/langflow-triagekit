@@ -1,3 +1,4 @@
+import { Sources, Reference, Compare } from "./library";
 import { playwrightSpec } from "./spec";
 import { useState } from "react";
 import {
@@ -154,6 +155,8 @@ export function Output({ run, status }: { run: Run; status: Status }) {
   const spec = playwrightSpec(b?.id || "");
   const tabs = [
     "Plan",
+    ...(r.sources ? ["Sources"] : []),
+    ...(r.baseline ? ["Compare"] : []),
     "Matches",
     "Detox",
     ...(spec ? ["Playwright"] : []),
@@ -215,6 +218,9 @@ export function Output({ run, status }: { run: Run; status: Status }) {
           )}
         </>
       )}
+      {tab === "Sources" && <Sources r={r} />}
+      {tab === "Compare" && <Compare r={r} />}
+      {tab === "Plan" && <Reference r={r} show={() => set("Sources")} />}
       {tab === "Matches" && (
         <>
           {[r.semantic, r.similar].map((items, i) => (
@@ -479,7 +485,7 @@ export function Architecture() {
         {[
           [
             "Public playground",
-            "Runs TypeScript operations in the order exported from Studio.json. Reports and OCR stay on device. MiniLM and Qwen download only when selected.",
+            "Runs TypeScript operations in the order exported from Studio.json. Reports and OCR stay on device. Qwen uses MiniLM when documents are enabled. Imported passages stay in the browser.",
           ],
           [
             "Local dashboard",
@@ -500,6 +506,13 @@ export function Architecture() {
         ))}
       </div>
       <div className="card">
+        <h3>Document retrieval</h3>
+        <p>
+          Documents are split into passages. Hybrid ranking combines BM25,
+          MiniLM similarity and term coverage. Studio uses a temporary Qdrant
+          collection. The local MCP server accepts supplied passages over stdio.
+          It has no access to the browser library.
+        </p>
         <h3>Retrieval and validation</h3>
         <p>
           BM25 compares keywords. MiniLM scores two descriptions per ticket by

@@ -1,4 +1,4 @@
-# TriageKit 1.0 · Mobile QA with Langflow
+# TriageKit 1.1.0 · Mobile QA with Langflow
 
 [Open the playground](https://dorofei23.github.io/langflow-triagekit/) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
@@ -9,6 +9,52 @@ Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues
 
 [![TriageKit playground](docs/playground.png)](https://dorofei23.github.io/langflow-triagekit/)
 
+## Knowledge & RAG
+
+[Open a preloaded example](https://dorofei23.github.io/langflow-triagekit/?demo=rag) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Releases](https://github.com/Dorofei23/langflow-triagekit/releases)
+
+Select **Analyze report** and open **Compare**. The Save example includes AC-17, which specifies a three-second confirmation window. The generic template uses a two-second simulated network delay. These numbers describe different events. The numeric check flags literals absent from the retrieved passages for human review. It does not detect contradictions or verify entailment.
+
+[![Side-by-side QA plans](docs/compare.png)](https://dorofei23.github.io/langflow-triagekit/?demo=rag)
+
+For your own data open the [main playground](https://dorofei23.github.io/langflow-triagekit/) and choose **Knowledge base → Import files**. Use Markdown, TXT, LOG, CSV with headers, JSON arrays or an object with an issues array, or PDFs with selectable text. Up to 8 MB per file, 80 PDF pages and 120 total passages. Paragraphs, records and pages retain their locations. Long passages split at 420 characters with 45 characters of overlap. Text is whitespace-normalized. Remove a file before replacing it. Changing the library clears run history.
+
+- **Quick** uses BM25 and query term coverage. **Semantic** adds cosine similarity. Each run ranks up to three passages and exposes scores under **Sources**. Scores are ranking signals. Empty results stay empty.
+- **Qwen AI** with documents loads both models (about 645 MB on first use). The generator receives up to 155 characters per selected passage. The inspector shows the fuller retrieved passages. Review suggestions against the originals. Comparison executes twice with the same model settings, changing document access only. A second generation can take time.
+- **Public demo** processes files in the browser. Saved text goes to origin-scoped IndexedDB only when explicitly enabled. Uncheck the option to erase saved passages. The sample URL bypasses saved documents. Avoid confidential data on shared devices and origins.
+- **Installed Studio** receives all enabled passages as JSON and creates an in-memory Qdrant collection per request with MiniLM. If embeddings are unavailable it uses lexical search. OpenAI mode can send matches to OpenAI and comparison can incur two charges. Review evidence before sharing exports or posting to Linear.
+
+## Local MCP server
+
+After installing the Python requirements and running `python fetch_model.py`, run `python triage_mcp.py` from the repository root. Configure your MCP client with the absolute Python executable in that environment and the project working directory. For clients without a working-directory field, launch a wrapper that changes to the repository first.
+
+```json
+{
+  "mcpServers": {
+    "triagekit": {
+      "command": "/absolute/path/to/.venv/bin/python",
+      "args": ["triage_mcp.py"],
+      "cwd": "/absolute/path/to/langflow-triagekit"
+    }
+  }
+}
+```
+
+| Tool | Input | Output |
+| --- | --- | --- |
+| triage_bug | report and optional chunks | Langflow plan, evidence and trace |
+| search_knowledge | query and chunks | Ranked excerpts and scores |
+| find_duplicates | report | Candidate synthetic tickets |
+| generate_test_cases | report | QA draft and supported Detox template |
+
+Example arguments for `search_knowledge`
+
+```json
+{"query":"Tapping Save twice created two records","chunks":[{"name":"policy.md","loc":"§1","text":"Tapping Save twice must create exactly one record."}]}
+```
+
+The stdio server accepts supplied passages only. It cannot read your browser storage or arbitrary paths, send tickets, call OpenAI or execute generated tests. Your MCP client controls how it handles tool inputs and outputs. Treat retrieved content as untrusted.
+
 ## Try three cases in the browser
 
 | Mode | Paste a report | Inspect |
@@ -17,7 +63,7 @@ Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues
 | Semantic | Cold launch from a URL sends me to the main screen. | Compare keyword results with MiniLM similarity to MOB-233. |
 | Qwen AI | On Android the app crashes when I select a large photo for my avatar. | A local language model drafts a custom manual test. A second pass proposes a pass criterion. |
 
-The default mode requires no account or weights. Semantic downloads about 145 MB on first use. Qwen downloads roughly 500 MB and can take minutes on a CPU. Use a modern desktop browser with enough memory. Select a mode before submitting. The model sees the first 900 characters of the report and a short excerpt from relevant playbooks and lexical matches. Its proposals need review.
+The default mode requires no account or weights. Semantic downloads about 145 MB on first use. Qwen downloads roughly 500 MB and can take minutes on a CPU. Use a modern desktop browser with enough memory. Select a mode before submitting. The model sees the first 900 characters of the report and a bounded context of selected sources, playbooks and matches. Its proposals need review.
 
 Attach a PNG, JPEG or WebP up to 8 MB. Tesseract extracts English and Russian text locally. Review the text before submitting. OCR can miss layout bugs, so describe any important visual details. The public app does not upload reports or screenshots. Reports are held in tab memory until refresh. Avoid confidential data.
 
@@ -86,7 +132,7 @@ Use a sandbox team. Confirmation tokens are single-use and expire after five min
 On [40 curated reports](evaluation/cases.json), the original router matched 15 labels, the portable rules matched 38 and the [recorded Studio run with MiniLM](evaluation/semantic.json) matched 40. The last two examples recovered by MiniLM describe a cold link launch and lost scroll position. The dataset and aliases were developed together. These are coverage checks, not an independent accuracy estimate. Model outputs can vary across platforms. No generative or vision model is scored here.
 
 ```sh
-python -m unittest -v test_flow test_api test_studio
+python -m unittest -v test_flow test_api test_studio test_knowledge
 python evaluate.py
 python compare.py
 npm run build:pages
