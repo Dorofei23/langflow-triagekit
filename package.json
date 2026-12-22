@@ -1,0 +1,22 @@
+{
+  "name": "triagekit",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build web --outDir ../dist --emptyOutDir",
+    "start": "python -m uvicorn server:app --host 127.0.0.1 --port 8018"
+  },
+  "dependencies": {
+    "lucide-react": "^1.95.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}

@@ -14,9 +14,10 @@ class Playbooks(Component):
     inputs = [MessageTextInput(name="report", display_name="Synthetic report")]
     outputs = [Output(name="context", display_name="Candidates", method="search")]
 
-    def search(self) -> Message:
+    @staticmethod
+    def catalog():
         # A pair of evidence groups is required. Keep the original matched spans.
-        books = [
+        return [
             (
                 "NAV-01",
                 "Lost scroll position",
@@ -66,6 +67,9 @@ class Playbooks(Component):
                 "The pending edit survives restart and syncs once. Repeat with an interrupted upload.",
             ),
         ]
+
+    def search(self) -> Message:
+        books = self.catalog()
         text = self.report.strip()
         matches = []
         for code, title, trigger, symptom, steps, check in books:
@@ -88,7 +92,7 @@ class Playbooks(Component):
         # Deliberately narrow English heuristics, not a general negation detector.
         reason = ""
         if re.search(
-            r"\b(no longer|fixed|resolved|never|doesn['’]t|does not|works fine|no duplicates?|nothing|i want to|how can i)\b",
+            r"\b(больше не|исправлено|не перекрывает|no longer|fixed|resolved|never|doesn['’]t|does not|works fine|no duplicates?|nothing|i want to|how can i)\b",
             text,
             re.I,
         ):

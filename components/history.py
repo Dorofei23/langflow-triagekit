@@ -16,8 +16,9 @@ class History(Component):
     inputs = [MessageTextInput(name="context", display_name="Candidates")]
     outputs = [Output(name="ranked", display_name="Evidence", method="rank")]
 
-    def rank(self) -> Message:
-        issues = {
+    @staticmethod
+    def catalog():
+        return {
             "MOB-118": "iOS swipe back resets scroll to top on the search results screen",
             "MOB-142": "Android back from item detail loses position in the list",
             "MOB-159": "Android shows stale data on resume until manual refresh",
@@ -31,6 +32,9 @@ class History(Component):
             "MOB-271": "Offline edits disappeared after restart and reconnect",
             "MOB-310": "Draft lost in airplane mode after app restart",
         }
+
+    def rank(self) -> Message:
+        issues = self.catalog()
 
         def tokens(value):
             stop = set(

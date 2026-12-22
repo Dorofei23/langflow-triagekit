@@ -53,7 +53,11 @@ class Planner(Component):
                         {
                             "role": "user",
                             "content": json.dumps(
-                                dict(report=data["report"], books=books)
+                                dict(
+                                    report=data["report"],
+                                    books=books,
+                                    references=data.get("semantic", []),
+                                )
                             ),
                         },
                     ],

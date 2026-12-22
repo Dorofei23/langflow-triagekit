@@ -1,0 +1,36 @@
+name: TriageKit checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: npm ci --ignore-scripts && npm run build
+      - run: pip install -r requirements.txt
+      - run: python fetch_model.py
+      - run: python -m unittest -v test_flow test_api
+      - run: python evaluate.py && git diff --exit-code -- demo.html evaluation/results.json
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t triagekit .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name app -p 127.0.0.1:8018:8018 triagekit
+          trap 'docker logs app' EXIT
+          curl --retry 20 --retry-delay 3 --retry-all-errors -fsS http://127.0.0.1:8018/api/status | grep '"semantic":true'
+          curl -fsS http://127.0.0.1:8018/ | grep TriageKit
+          curl -fsS -H 'Content-Type: application/json' -d '{"report":"Keyboard covers Save"}' http://127.0.0.1:8018/api/triage | grep INPUT-05
