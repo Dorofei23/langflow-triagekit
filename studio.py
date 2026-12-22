@@ -157,3 +157,10 @@ async def run_case(body):
             "trace",
         )
     }
+
+
+async def shutdown():
+    """Release LFX services, including the extension event database, at process shutdown."""
+    from lfx.services.manager import get_service_manager
+
+    await get_service_manager().teardown()

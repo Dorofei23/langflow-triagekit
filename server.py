@@ -25,7 +25,10 @@ async def lifespan(app):
     studio.index = app.state.index = (
         Index() if Path(".cache/model.onnx").is_file() else None
     )
-    yield
+    try:
+        yield
+    finally:
+        await studio.shutdown()
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)

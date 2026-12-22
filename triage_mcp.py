@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any
 from pydantic import Field
@@ -12,7 +13,16 @@ import studio
 from knowledge import Passage, search
 from vectors import Index
 
-server = FastMCP("TriageKit")
+
+@asynccontextmanager
+async def lifespan(_server):
+    try:
+        yield {}
+    finally:
+        await studio.shutdown()
+
+
+server = FastMCP("TriageKit", lifespan=lifespan)
 lock = asyncio.Lock()
 Report = Annotated[str, Field(min_length=1, max_length=2000)]
 Documents = Annotated[list[Passage], Field(max_length=120)]
