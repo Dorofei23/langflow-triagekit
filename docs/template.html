@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TriageKit · Run explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#192940;font:15px/1.5 system-ui,sans-serif}
+main,header div{max-width:1160px;margin:auto;padding:0 24px}header{background:#12223b;color:white}
+header div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header div{padding-block:17px}header strong{font-size:21px;letter-spacing:-.8px}header span{color:#aad9cf;font:13px monospace}
+h1{font-size:clamp(27px,4vw,41px);letter-spacing:-1.6px;margin:32px 0 0}p{margin:6px 0 18px}small,p{color:#51617b}
+.grid,.stats{display:grid;gap:16px;margin:22px 0}.grid{grid-template-columns:35% 1fr;align-items:start}.stats{grid-template-columns:repeat(4,1fr)}
+article,aside,.stats div{border:1px solid #dbe1ec;background:white;border-radius:14px;overflow:hidden}
+.stats div{padding:14px 20px;color:#50617b;font-size:13px}.stats b{display:block;font-size:26px;color:#182c48;font-variant-numeric:tabular-nums}
+.stats div:nth-child(2){background:#dcf6eb}.stats div:nth-child(2) b{color:#10634f}
+button,select{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid #dbe1ec;border-radius:8px;padding:8px 12px}
+button:hover{background:#e6effe}aside .row{padding:13px 16px}#list{max-height:530px;overflow:auto}#list button{text-align:left;border:0;border-radius:0;border-top:1px solid #ebeff4;width:100%;padding:15px 18px}
+#list button[aria-pressed=true]{background:#eaf1ff;box-shadow:inset 4px 0 #3068d7}
+small,h3{display:block;font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.5px;margin:0 0 6px;text-transform:uppercase}
+article{padding:26px}h2{font-size:23px;line-height:1.35;margin:8px 0 22px;letter-spacing:-.4px}h3{color:#27645e;margin-top:18px}
+#route{background:#f2f6fb;padding:14px 16px;border-radius:9px}#route b{color:#1754a8}
+#answer{white-space:pre-line}#answer p{color:inherit}#save{color:#fff;background:#174ea9;border:0;font-size:14px}#save:hover{background:#0d3b87}
+footer{margin:18px 0 36px;color:#53637b;font-size:13px}a{color:#194e9f}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;gap:8px}#list{max-height:185px}main{padding:0 14px}article{padding:18px}}
+</style>
+<header><div><strong>TriageKit</strong><span>● &nbsp; LANGFLOW / OFFLINE REPLAY</span></div></header>
+<main>
+<h1>Mobile triage runs</h1>
+<p>Inspect recorded Langflow outputs for synthetic reports. Compare both routers and review the missed cases.</p>
+<div class="stats" id="stats"></div>
+<div class="grid">
+<aside>
+<div class="row"><b id="count"></b><select aria-label="Filter runs" id="filter">
+<option value="all">All reports</option><option value="miss">Missed cases</option>
+<option value="draft">QA drafts</option><option value="ask">Clarifications</option><option value="changed">Changed route</option></select></div>
+<div id="list"></div>
+</aside>
+<article aria-live="polite">
+<div class="row"><small id="id"></small><button id="save">Export Markdown ↓</button></div>
+<h2 id="report"></h2><div id="route"></div>
+<section id="answer"></section>
+</article>
+</div>
+<footer>Curated regression suite · Rules were developed with these examples. BM25 ranks lexical overlap, not duplicate probability. <a href="https://github.com/Dorofei23/langflow-triagekit">View source ↗</a></footer>
+</main>
+<script>
+const {scores:s,rows}=/*RESULTS*/;
+const el=id=>document.getElementById(id);
+function add(parent,tag,text){
+  const node=document.createElement(tag);
+  node.textContent=text;
+  parent.append(node);
+  return node;
+}
+for(const [label,n,d] of [['Original routes correct',s.baseline_correct,s.cases],['Current routes correct',s.correct,s.cases],['Reference in top 2',s.hit_at_2,s.labeled],['Missed drafts',s.missed_drafts,null]]){
+  const card=add(el('stats'),'div',label);
+  add(card,'b',d?n+' / '+d:n);
+}
+function show(i){
+  const r=rows[i];
+  for(const item of el('list').children)item.setAttribute('aria-pressed',item.dataset.id===String(i));
+  el('id').textContent='Run '+String(i+1).padStart(2,'0')+'  /  '+(r.expected===r.actual?'Matched label':'Review mismatch');
+  el('report').textContent='“'+r.report+'”';
+  el('route').textContent='Original  '+r.baseline+'   →   ';
+  add(el('route'),'b','Current  '+r.actual);
+  add(el('route'),'span','   ·   Expected  '+r.expected);
+  el('answer').replaceChildren();
+  for(const part of r.answer.split('\n\n')){
+    const match=part.match(/^\*\*(.+?)\*\*\s*(.*)$/s);
+    if(match)add(el('answer'),'h3',match[1]);
+    const body=match?match[2]:part.replace(/^_|_$/g,'');
+    if(body)add(el('answer'),'p',body);
+  }
+  el('save').onclick=()=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['# TriageKit · Synthetic run '+(i+1)+'\n\n> '+r.report+'\n\n'+r.answer+'\n'],{type:'text/markdown'}));
+    a.download='triage-'+(i+1)+'.md';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+}
+function render(){
+  const list=el('list');
+  list.replaceChildren();
+  rows.forEach((r,i)=>{
+    if(!({all:true,miss:r.expected!==r.actual,draft:r.actual!=='ASK',ask:r.actual==='ASK',changed:r.actual!==r.baseline})[el('filter').value])return;
+    const item=add(list,'button','');
+    item.dataset.id=i;
+    add(item,'small',String(i+1).padStart(2,'0')+'  /  '+r.actual+(r.actual!==r.expected?' · MISMATCH':''));
+    add(item,'span',r.report);
+    item.onclick=()=>show(i);
+  });
+  el('count').textContent=list.children.length+' runs';
+  list.scrollTop=0;
+  if(list.firstChild)list.firstChild.click();
+  else el('report').textContent='No matching reports';
+}
+el('filter').onchange=render;
+render();
+</script>
+</html>

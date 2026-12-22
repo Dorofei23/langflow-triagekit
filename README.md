@@ -1,73 +1,70 @@
-# TriageKit
+# TriageKit · Mobile QA with Langflow
 
-Turn a mobile bug report into a reproducible test plan in Langflow. Try it offline, then give the planner an optional model to handle competing explanations.
+Turn a bug report into reproduction steps, a regression check and a shortlist of similar tickets. If the evidence is weak, the flow asks for clarification. A reviewer decides what to file.
 
-![TriageKit workflow from a navigation complaint to a QA draft](workflow.svg)
+**[Download the interactive replay](https://github.com/Dorofei23/langflow-triagekit/raw/refs/heads/main/demo.html)** · **[Get the Langflow graph](https://github.com/Dorofei23/langflow-triagekit/raw/refs/heads/main/TriageKit.json)** · [Inspect all results](evaluation/results.json)
 
-## Try it in a minute
+Open the downloaded HTML locally. Filter 40 recorded runs by **Changed route** or **Missed cases**, compare the original and current decisions, and export a Markdown draft. No installation or API key required. To process a new report, use the graph below.
 
-1. Download [TriageKit.json](https://raw.githubusercontent.com/Dorofei23/langflow-triagekit/main/TriageKit.json). Review the embedded Python before importing.
-2. In Langflow 1.14.0, import the flow into a project. Leave the optional key blank.
-3. Open Playground and send `On iOS, going back resets scroll to top.`
+![How a navigation complaint becomes a QA draft](workflow.svg)
 
-> **NAV-01 · Lost scroll position** — Offline
->
-> Matched terms: back + scroll
->
-> **Try** Scroll to row 40, open it, then navigate back.
->
-> **Regression check** The same row remains visible. Repeat with a cold deep link and expect row 1.
->
-> *Draft only. Confirm OS, build and actual behavior before filing.*
+## Try three reports
 
-The test distinguishes returning to a mounted list from starting a new navigation stack. Row 40 is a proposed fixture. Confirm the expected behavior with the product team.
+Review the embedded Python in [TriageKit.json](TriageKit.json), import it into Langflow 1.14.0 and open Playground. Leave the optional key blank.
 
-## What happens when two bugs look alike?
+| Paste this report | What to inspect |
+| --- | --- |
+| On iOS, going back resets scroll to top. | NAV-01 suggests a scroll restoration test and retrieves MOB-118. |
+| On return the scroll jumps and data is stale. | Two playbooks match. The offline router requests a single failing action. |
+| The keyboard no longer covers Save. | A resolution cue suppresses the draft even though both keywords match. |
 
-Send `On return the scroll jumps and data is stale.` Both navigation and synchronization match. The offline path asks for a single failing action. With a key, the planner can select one of the retrieved cases and suggest an extra manual test, or ask for clarification. Try adding `The main issue is that yesterday's data stays visible until I refresh.`
+For the first case, scroll to row 40, open an item and go back. Check that the same row remains visible. Then cold-start the list through a deep link and check its initial position. Row 40 is a proposed fixture. Confirm the expected behavior with the product team.
+
+## How the flow makes decisions
 
 ```mermaid
 flowchart LR
-  A[Chat Input] --> B[Find playbooks]
-  B --> C{QA planner}
-  C -->|No match| D[Ask for detail]
-  C -->|No key| E[Require one match]
-  C -->|Key and candidates| F[Model selects ID or ASK]
-  E --> G{Check evidence}
-  F --> G
-  G -->|Retrieved ID| H[QA draft]
-  G -->|Other or error| D
-  D --> I[Chat Output]
-  H --> I
+    A[Chat Input] --> B[Find playbooks]
+    B --> C[Rank similar issues]
+    C --> D[QA planner]
+    D --> E[Check evidence]
+    E --> F[Chat Output]
 ```
 
-| Synthetic report | Offline result |
-| --- | --- |
-| On iOS, going back resets scroll to top. | NAV-01 · Lost scroll position |
-| Android shows stale data on resume. | SYNC-02 · Stale data on resume |
-| Tapping Save twice created two records. | SAVE-03 · Duplicate submission |
-| The app is broken. | Needs clarification |
-| On return the scroll jumps and data is stale. | Needs clarification |
+1. [Find playbooks](components/retrieve.py) looks for a trigger and a symptom in the same sentence. Six English playbooks cover navigation, refresh, duplicate saves, deep links, keyboard overlap and offline edits.
+2. [Rank similar issues](components/history.py) uses BM25 over 12 synthetic tickets. It requires two shared terms, shows the overlapping words and returns up to two references. Similarity alone cannot authorize a draft.
+3. [QA planner](components/plan.py) skips the model for missing evidence and selected negation or resolution cues. Offline it requires one candidate. With a key, GPT-4.1 mini can choose a retrieved ID, request clarification and suggest an additional check.
+4. [Check evidence](components/review.py) rejects IDs outside the candidate set. The draft uses stored test steps and labels generated suggestions for review. A timeout or malformed selection leads to clarification. No tickets are created and no device tests are executed.
 
-## Design and limits
+**Data boundary** — Use synthetic reports. When enabled, the model receives the full report and candidate playbooks. Ticket history stays local to the workflow. Store the key as a secret in Langflow and keep it out of exports. API calls may incur charges.
 
-- [Retrieval](components/retrieve.py) requires a trigger and a symptom from a three-entry English playbook. Literal matching makes the evidence easy to inspect. It misses paraphrases and can match negated statements.
-- [Planning](components/plan.py) optionally sends the complete report and retrieved entries to [GPT-4.1 mini](https://developers.openai.com/api/docs/models/gpt-4.1-mini). Use synthetic inputs only. Set a secret via Langflow's global variables in **QA planner**. API usage may cost money. Keep keys out of exports.
-- [Review](components/review.py) checks candidate membership. It cannot verify the model's interpretation or extra suggestion. A person reviews the draft. The flow runs no mobile tests and creates no tickets.
+## What changed since the first version?
 
-## Reproduce locally
+| Offline check | Original | Current |
+| --- | ---: | ---: |
+| Exact routing decisions, including clarification | 15 / 40 | 38 / 40 |
+| Supported playbooks | 3 | 6 |
+| Expected issue among the first two suggestions | — | 15 / 15 |
 
-With Python 3.13 in a fresh virtual environment, run from the repository root.
+The [regression suite](evaluation/cases.json) contains 26 reports with a target playbook and 14 that should trigger clarification. The current flow drafted 24 correct plans, missed two and asked for clarification on all 14 ambiguous or unsupported inputs. Only 15 reports have a labeled reference.
+
+These examples were developed alongside the rules. The original [baseline](evaluation/baseline.py) lacks three categories. The comparison measures coverage on this fixture set. It cannot estimate real-world accuracy or the benefit of an LLM.
+
+**Inspect runs 37 and 38.** “Cold launch from a URL” misses the deep-link vocabulary. “The list starts over” misses scroll restoration. Both stop before the model. A useful next experiment would compare semantic candidate retrieval on independently written paraphrases while monitoring incorrect drafts.
+
+## Reproduce the results
+
+From the repository root with an activated Python 3.13 virtual environment, run
 
 ```sh
 python -m pip install -r requirements.txt
 python test_flow.py -v
+python evaluate.py
+git diff --exit-code -- evaluation/results.json demo.html
 ```
 
-The tests run the exported JSON through LFX for the five examples, check source consistency and simulate model selection, an out-of-set ID and a timeout. The model tests use a mock. No API key is needed.
+The tests exercise the JSON export via LFX, compare component source, check retrieval and simulate model responses and failures. The evaluation replays the current exported graph, runs the original routing rules on the same inputs and rebuilds the standalone demo. All reported scores are offline.
 
-After changing a component, run `python build.py` to regenerate the self-contained flow, then rerun the tests. Langflow assigns new node IDs on rebuild. The JSON includes built-in chat components under the [Langflow MIT license](LANGFLOW-LICENSE).
+After editing components, run `python build.py` before testing. Langflow assigns new node IDs on rebuild. The export includes built-in chat components under the [Langflow MIT license](LANGFLOW-LICENSE).
 
-## Background
-
-Independent project inspired by Denys Linkov’s [Build AI Agents with Langflow](https://www.linkedin.com/learning/build-ai-agents-with-langflow). I applied the course's support routing and retrieval ideas to mobile regression testing. All examples are synthetic.
+Independent project inspired by Denys Linkov’s [Build AI Agents with Langflow](https://www.linkedin.com/learning/build-ai-agents-with-langflow).
