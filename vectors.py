@@ -13,6 +13,23 @@ from components.history import History
 from components.retrieve import Playbooks
 
 
+# A second description per issue captures vocabulary absent from the short title.
+ALIASES = {
+    "MOB-118": "После возврата назад список прокручивается в начало",
+    "MOB-142": "After leaving the details page the list starts over from the beginning",
+    "MOB-159": "После возврата в приложение данные не обновились",
+    "MOB-181": "Old content visible when switching apps",
+    "MOB-192": "Нажал сохранить два раза и появилось две записи",
+    "MOB-208": "The same form is submitted more than once",
+    "MOB-219": "Ссылка открывает главный экран вместо нужной страницы",
+    "MOB-233": "Opening a URL on cold launch takes the user to the main screen instead of the target",
+    "MOB-249": "Экранная клавиатура закрывает кнопку сохранения формы",
+    "MOB-265": "Клавиатура перекрывает кнопку отправки",
+    "MOB-271": "После подключения к сети пропали изменения в черновике",
+    "MOB-310": "Unsynced draft data goes missing when connectivity returns",
+}
+
+
 class Index:
     def __init__(self, directory=Path(".cache")):
         options = ort.SessionOptions()
@@ -41,7 +58,10 @@ class Index:
                 "create table if not exists vectors (key text primary key, embedding blob)"
             )
             vectors = []
-            for _, title in self.items:
+            texts = [title for _, title in self.items] + [
+                ALIASES[key] for key, _ in self.items
+            ]
+            for title in texts:
                 key = hashlib.sha256(("minilm-2c4055b:" + title).encode()).hexdigest()
                 row = db.execute(
                     "select embedding from vectors where key=?", (key,)
@@ -72,7 +92,9 @@ class Index:
         return vector / max(float(np.linalg.norm(vector)), 1e-8)
 
     def find(self, text):
-        scores = self.matrix @ self.embed(text)
+        scores = (
+            (self.matrix @ self.embed(text)).reshape(2, len(self.items)).max(axis=0)
+        )
         return [
             dict(
                 id=self.items[i][0],

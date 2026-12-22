@@ -29,7 +29,9 @@ class Dashboard(unittest.TestCase):
         ]:
             with self.subTest(report=report):
                 output = self.client.post("/api/triage", json={"report": report}).json()
-                self.assertEqual((output["book"] or {}).get("id"), route)
+                self.assertEqual(
+                    (output["book"] or {}).get("id"), route, output["semantic"]
+                )
                 self.assertEqual(bool(output["test"]), bool(route))
 
     def test_validation(self):
@@ -78,3 +80,70 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(test["source"], "Model")
         self.assertIn("i <= 2", test["code"])
         self.assertIn("landscape", test["code"])
+
+
+class MCPTransport(unittest.IsolatedAsyncioTestCase):
+    @patch.dict(os.environ, {"LINEAR_API_KEY": "fake", "LINEAR_TEAM": "QA"})
+    async def test_protocol(self):
+        import httpx
+        import linear_client
+
+        calls = []
+
+        def handler(request):
+            self.assertEqual(request.headers["Authorization"], "Bearer fake")
+            self.assertEqual(request.url.host, "mcp.linear.app")
+            if request.method != "POST":
+                return httpx.Response(405)
+            packet = json.loads(request.content)
+            method = packet["method"]
+            if method.startswith("notifications/"):
+                return httpx.Response(202)
+            if method == "initialize":
+                result = {
+                    "protocolVersion": packet["params"]["protocolVersion"],
+                    "capabilities": {"tools": {}},
+                    "serverInfo": {"name": "fixture", "version": "1"},
+                }
+            elif method == "tools/list":
+                result = {
+                    "tools": [
+                        {
+                            "name": name,
+                            "inputSchema": {
+                                "type": "object",
+                                "properties": {key: {} for key in fields},
+                            },
+                        }
+                        for name, fields in [
+                            ("list_issues", ["query", "limit", "team"]),
+                            ("save_issue", ["title", "description", "team"]),
+                        ]
+                    ]
+                }
+            else:
+                self.assertEqual(method, "tools/call")
+                calls.append(packet["params"])
+                result = {"content": [{"type": "text", "text": "QA-7"}]}
+            return httpx.Response(
+                200, json={"jsonrpc": "2.0", "id": packet["id"], "result": result}
+            )
+
+        client = httpx.AsyncClient
+        with patch(
+            "linear_client.httpx.AsyncClient",
+            side_effect=lambda **kw: client(
+                transport=httpx.MockTransport(handler), **kw
+            ),
+        ):
+            for action, fields, tool in [
+                ("search", {"query": "scroll", "limit": 5}, "list_issues"),
+                (
+                    "create",
+                    {"title": "Example", "description": "Synthetic"},
+                    "save_issue",
+                ),
+            ]:
+                self.assertEqual(await linear_client.call(action, fields), "QA-7")
+                self.assertEqual(calls[-1]["name"], tool)
+                self.assertEqual(calls[-1]["arguments"], dict(team="QA", **fields))
