@@ -164,8 +164,10 @@ try {
     await click("Run test");
   };
   if (process.env.RECORD_TEST) {
+    let recordings = 0;
     page.on("response", async (r) => {
       if (r.url().endsWith("47731/record")) {
+        if (++recordings === 2) return; // Intentionally aborted stream
         const payload = await r.text();
         assert.doesNotMatch(
           payload,
@@ -175,10 +177,22 @@ try {
       }
     });
     await click("Record actions");
+    const started = Date.now();
     await click("Start recording");
     await expect(page.getByRole("alert")).toContainText("discarded", {
       timeout: 15000,
     });
+    assert(
+      Date.now() - started >= 3700,
+      "Discard completed before Chrome closed",
+    );
+    await click("Start recording");
+    await expect(page.getByRole("status")).toContainText(
+      "Recording in Chrome",
+      { timeout: 15000 },
+    );
+    await click("Stop");
+    await expect(page.getByRole("alert")).toContainText("Stopped");
     await click("Start recording");
     await heading("Review your recording");
     await expect(field("Expected visible text")).toHaveValue("1 item");

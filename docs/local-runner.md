@@ -1,6 +1,6 @@
 # Test your own web app
 
-[Open Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app) · [Get the CLI archive](https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.5.0/triagekit-runner-2.5.0.tgz)
+[Open Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app) · [Get the CLI archive](https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.5.1/triagekit-runner-2.5.1.tgz)
 
 Run a short, repeatable browser check against a web app you control. Use an isolated test account with synthetic data. For a tour without any installation, choose **Try live demo** on Home.
 
@@ -13,7 +13,7 @@ Run a short, repeatable browser check against a web app you control. Use an isol
 3. Select **Set up Local Runner** and run the displayed command in a terminal. For a development app at http://localhost:3000 the public site uses this command.
 
 ```sh
-npx https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.5.0/triagekit-runner-2.5.0.tgz http://localhost:3000
+npx https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.5.1/triagekit-runner-2.5.1.tgz http://localhost:3000
 ```
 
 4. Keep the terminal open. Paste the one-time code into TriageKit and select **Connect runner**. If Chrome prompts for local network access, allow it only for the trusted TriageKit page. Verify the origin on screen.

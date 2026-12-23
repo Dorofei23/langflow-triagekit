@@ -12,6 +12,15 @@ chromium.launch = async (options) => {
     headless: !interactive || !process.env.VISIBLE_RECORDER,
   });
   if (interactive) {
+    // Keep the first two sessions busy beyond the former 3 s overlap allowance.
+    if (started < 2) {
+      const close = chrome.close.bind(chrome);
+      let closing;
+      chrome.close = (...args) =>
+        (closing ??= new Promise((r) => setTimeout(r, 3700)).then(() =>
+          close(...args),
+        ));
+    }
     const newContext = chrome.newContext.bind(chrome);
     chrome.newContext = async (settings) => {
       const context = await newContext(settings);
@@ -27,12 +36,13 @@ chromium.launch = async (options) => {
   }
   return chrome;
 };
-let started = false;
+let started = 0;
 async function drive(page) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   await button("Pick result").waitFor({ timeout: 10000 });
-  if (!started) {
-    started = true;
+  started++;
+  if (started === 2) return; // Stop from the paired UI.
+  if (started === 1) {
     await button("Discard")
       .click()
       .catch((e) => {

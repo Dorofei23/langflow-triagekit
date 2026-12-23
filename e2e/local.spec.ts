@@ -19,7 +19,7 @@ test("Local Runner setup isolates the app origin and never probes before pairing
   await setup.click();
   const cmd = page.locator(".pair24 code");
   await expect(cmd).toContainText(
-    "triagekit-runner-2.5.0.tgz https://staging.example.org",
+    "triagekit-runner-2.5.1.tgz https://staging.example.org",
   );
   await expect(cmd).not.toContainText("hidden");
   expect(

@@ -2,6 +2,13 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 2.5.1 · Reliable recording restart
+
+- [Record a browser test](https://dorofei23.github.io/langflow-triagekit/?demo=app) or [try the sample store](https://dorofei23.github.io/langflow-triagekit/?demo=record).
+- Wait for Chrome to close before reporting a finished or discarded recording. The UI waits for the response to finish before enabling the next recording.
+- Added a regression test that delays shutdown beyond the previous grace period and immediately starts a second recording.
+- Restart with the attached 2.5.1 runner for the updated session lifecycle. [Recording guide](https://github.com/Dorofei23/langflow-triagekit/blob/v2.5.1/docs/local-runner.md#record-a-test).
+
 ## 2.5.0 · Record actions and export a Playwright test
 
 - [Try recording in the sample store](https://dorofei23.github.io/langflow-triagekit/?demo=record). Replay your clicks from an empty bag and export a runnable test. No installation is needed for the demo. A short captioned walkthrough is attached as MP4 and GIF.

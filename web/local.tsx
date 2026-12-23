@@ -95,7 +95,7 @@ export function Local({ back }: { back: () => void }) {
   const command =
     "npx " +
     repo +
-    "/releases/download/v2.5.0/triagekit-runner-2.5.0.tgz " +
+    "/releases/download/v2.5.1/triagekit-runner-2.5.1.tgz " +
     origin +
     local;
   const last = events.at(-1),
@@ -179,7 +179,8 @@ export function Local({ back }: { back: () => void }) {
         .body!.pipeThrough(new TextDecoderStream())
         .getReader();
       let rest = "",
-        complete = false;
+        failure = "";
+      let recorded: Tape | undefined;
       while (true) {
         const packet = await reader.read();
         if (packet.done) break;
@@ -187,21 +188,23 @@ export function Local({ back }: { back: () => void }) {
         rest = lines.pop()!;
         for (const line of lines) {
           const evt = JSON.parse(line);
-          if (evt.error) throw Error(evt.error);
+          if (evt.error) {
+            failure = evt.error;
+            note("Closing Chrome");
+          }
           if (evt.title) note(evt.title);
           if (evt.recording) {
             edit(evt.recording);
             note("Recording in Chrome · choose Pick result, then Finish");
           }
-          if (evt.draft) {
-            allow(false);
-            edit(evt.draft);
-            finish(true);
-            complete = true;
-          }
+          if (evt.draft) recorded = evt.draft;
         }
       }
-      if (!complete) throw Error("Window closed. Start a new recording.");
+      if (failure) throw Error(failure);
+      if (!recorded) throw Error("Window closed. Start a new recording.");
+      allow(false);
+      edit(recorded);
+      finish(true);
     }).finally(() => allow(false));
   }
   function prepare() {

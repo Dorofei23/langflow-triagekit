@@ -46,7 +46,7 @@ let pairing = randomBytes(18).toString("base64url"),
   session,
   active = false;
 const expires = Date.now() + 10 * 60_000;
-let endSession;
+let endSession, draining;
 const server = createServer(async (req, res) => {
   const reply = (status, body) => {
     res.writeHead(status, { "Content-Type": "application/json" });
@@ -110,7 +110,9 @@ const server = createServer(async (req, res) => {
     return reply(400, { error: e.message });
   }
   // A stopped client can reconnect before Chrome finishes closing.
-  for (let i = 0; active && i < 50 && !res.destroyed; i++) await delay(60);
+  for (let i = 0; active && !draining && i < 50 && !res.destroyed; i++)
+    await delay(60);
+  if (draining) await draining;
   if (res.destroyed) return;
   if (active) return reply(409, { error: "A test is already running." });
   if (flags.login && !plan.writes)
@@ -121,6 +123,7 @@ const server = createServer(async (req, res) => {
     if (!res.destroyed && !res.writableEnded)
       res.write(JSON.stringify(event) + "\n");
   };
+  let outcome;
   let browser,
     stopped = false,
     terminal;
@@ -132,7 +135,13 @@ const server = createServer(async (req, res) => {
     return browser?.close().catch(() => {});
   };
   endSession = close;
-  res.on("close", close);
+  const lifecycle = Promise.withResolvers();
+  res.once("close", () => {
+    if (endSession === close) {
+      draining = lifecycle.promise;
+      void close();
+    }
+  });
   const timer = setTimeout(
     () => {
       emit({ error: "Run timed out." });
@@ -172,22 +181,25 @@ const server = createServer(async (req, res) => {
         : undefined,
       recording ? record : undefined,
     );
-    if (recording) emit({ draft: found });
-    else emit({ found, spec: spec(plan) });
+    outcome = recording ? { draft: found } : { found, spec: spec(plan) };
   } catch (e) {
     const reason = e.message.split("\n")[0];
-    emit({
+    outcome = {
       error: !browser
         ? "Chrome could not start. Install Google Chrome and retry."
         : /timeout|waiting for|strict mode/i.test(reason)
           ? "Could not locate one unique control or the app timed out. Check labels and try again."
           : reason.slice(0, 200),
-    });
+    };
   } finally {
     clearTimeout(timer);
     await close();
     active = false;
     endSession = undefined;
+    draining = undefined;
+    lifecycle.resolve();
+    // A terminal event must mean a new session can start immediately.
+    if (outcome) emit(outcome);
     res.end();
   }
 });

@@ -1,4 +1,4 @@
-# TriageKit 2.5.0 · Web and mobile QA with Langflow
+# TriageKit 2.5.1 · Web and mobile QA with Langflow
 
 [Open TriageKit](https://dorofei23.github.io/langflow-triagekit/) · [Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app) · [Open Workspace](https://dorofei23.github.io/langflow-triagekit/?demo=workspace) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
