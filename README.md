@@ -1,13 +1,17 @@
-# TriageKit 2.2.0 · Mobile QA with Langflow
+# TriageKit 2.3.0 · Mobile QA with Langflow
 
-[Run a live browser test](https://dorofei23.github.io/langflow-triagekit/?demo=browser) · [Open Workspace](https://dorofei23.github.io/langflow-triagekit/) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
+[Open TriageKit](https://dorofei23.github.io/langflow-triagekit/) · [Open Workspace](https://dorofei23.github.io/langflow-triagekit/?demo=workspace) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
 [![Checks](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml)
 [![Pages](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml)
 
 Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues, drafts a regression plan and shows how each stage reached its decision. The [Browser Agent](docs/browser.md) can run six supported scenarios in an isolated demo app. A reviewer decides what to test or file.
 
-[![TriageKit workspace with a single report field](docs/playground.png)](https://dorofei23.github.io/langflow-triagekit/)
+Choose **Try live demo** to run the same double save on two builds of Fieldnotes. Compare the screenshots and record counts, then export the evidence or try your own report.
+
+[Watch the 38-second walkthrough (MP4)](https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.3.0/walkthrough.mp4) · [First run and examples](docs/experience.md)
+
+[![One click runs a browser test before and after the fix. Two saved records become one.](docs/triagekit.gif)](https://dorofei23.github.io/langflow-triagekit/)
 
 [Try the payment example](https://dorofei23.github.io/langflow-triagekit/?demo=auto) · [How Auto and plan versions work](docs/adaptive.md)
 
@@ -43,7 +47,7 @@ Every deployment checks six scenarios on two layouts against buggy and fixed bui
 
 ## Human review
 
-Open **More → Review → Open sample** or use `?demo=review` on this build. Replace the invented delay with a slow connection, explain your decision and approve the plan. For your own report choose **More → Agents → Run team → Review plan**. [Workflow, checks and limits](docs/review.md)
+Open **Developer tools → Review → Open sample** or use `?demo=review` on this build. Replace the invented delay with a slow connection, explain your decision and approve the plan. For your own report choose **Developer tools → Agents → Run team → Review plan**. [Workflow, checks and limits](docs/review.md)
 
 ![Review desk flags an unsupported delay despite a perfect judge score](docs/review.png)
 
@@ -89,7 +93,7 @@ Select **Generate test plan** and open **Compare**. The Save example includes AC
 
 [![Side-by-side QA plans](docs/compare.png)](https://dorofei23.github.io/langflow-triagekit/?demo=rag)
 
-For your own data open the [main playground](https://dorofei23.github.io/langflow-triagekit/) and choose **More → Knowledge base → Import files**. Use Markdown, TXT, LOG, CSV with headers, JSON arrays or an object with an issues array, or PDFs with selectable text. Up to 8 MB per file, 80 PDF pages and 120 total passages. Paragraphs, records and pages retain their locations. Long passages split at 420 characters with 45 characters of overlap. Text is whitespace-normalized. Remove a file before replacing it. Changing the library clears run history.
+For your own data open the [main playground](https://dorofei23.github.io/langflow-triagekit/) and choose **Developer tools → Knowledge base → Import files**. Use Markdown, TXT, LOG, CSV with headers, JSON arrays or an object with an issues array, or PDFs with selectable text. Up to 8 MB per file, 80 PDF pages and 120 total passages. Paragraphs, records and pages retain their locations. Long passages split at 420 characters with 45 characters of overlap. Text is whitespace-normalized. Remove a file before replacing it. Changing the library clears run history.
 
 - **Quick** uses BM25 and query term coverage. **Semantic** adds cosine similarity. Each run ranks up to three passages and exposes scores under **Sources**. Scores are ranking signals. Empty results stay empty.
 - **Qwen AI** with documents loads both models (about 645 MB on first use). The generator receives up to 155 characters per selected passage. The inspector shows the fuller retrieved passages. Review suggestions against the originals. Comparison executes twice with the same model settings, changing document access only. A second generation can take time.
@@ -136,7 +140,7 @@ The stdio server uses supplied documents and can send search keywords to selecte
 | Semantic | Cold launch from a URL sends me to the main screen. | Compare keyword results with MiniLM similarity to MOB-233. |
 | Qwen AI | On Android the app crashes when I select a large photo for my avatar. | A local language model drafts a custom manual test. A second pass proposes a pass criterion. |
 
-The default mode requires no account or weights. Semantic downloads about 145 MB on first use. Qwen downloads roughly 500 MB and can take minutes on a CPU. Use a modern desktop browser with enough memory. Open Options to change the mode before submitting. The model sees the first 900 characters of the report and a bounded context of selected sources, playbooks and matches. Its proposals need review.
+The default mode requires no account or weights. Semantic downloads about 145 MB on first use. Qwen downloads roughly 500 MB and can take minutes on a CPU. Use a modern desktop browser with enough memory. Open Advanced options to change the mode before submitting. The model sees the first 900 characters of the report and a bounded context of selected sources, playbooks and matches. Its proposals need review.
 
 Attach a PNG, JPEG or WebP up to 8 MB. Tesseract extracts English and Russian text locally. Review the text before submitting. OCR can miss layout bugs, so describe any important visual details. The public app does not upload reports or screenshots. Reports are held in tab memory until refresh. Avoid confidential data.
 

@@ -23,7 +23,11 @@ test("Manual regression tracks retests, snapshots and revoked approval", async (
   await btn("Record failed").click();
   await expect(btn("1 Failed")).toBeVisible();
   if (process.env.RUN_CAPTURE)
-    await page.screenshot({ path: "docs/regression.png", fullPage: true });
+    await page.screenshot({
+      animations: "disabled",
+      path: "docs/regression.png",
+      fullPage: true,
+    });
   await actual.fill("Sample retest · One record");
   await btn("Record passed").click();
   await expect(btn("1 Passed")).toBeVisible();

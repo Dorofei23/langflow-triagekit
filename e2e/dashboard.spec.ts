@@ -4,13 +4,17 @@ test.beforeEach(async ({ page }) => {
   page.on("console", (m) => {
     if (m.type() === "error") console.log("Error", m.text().slice(-400));
   });
-  await page.goto("/");
+  await page.goto("/?demo=workspace");
 });
 test("Analyze, export, inspect, filter and reuse", async ({ page }) => {
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   if (process.env.CAPTURE)
-    await page.screenshot({ path: "docs/playground.png", fullPage: true });
+    await page.screenshot({
+      animations: "disabled",
+      path: "docs/playground.png",
+      fullPage: true,
+    });
   await click("Duplicate save");
   await click("Generate test plan");
   await expect(
@@ -24,19 +28,22 @@ test("Analyze, export, inspect, filter and reuse", async ({ page }) => {
   expect((await download).suggestedFilename()).toBe("SAVE-03.e2e.js");
   await click("Playwright");
   await expect(page.locator("pre")).toContainText("dblclick");
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^(More|Developer tools)$/ }).click();
   await click("Workflow");
   await expect(page.locator(".node.done")).toHaveCount(6);
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^(More|Developer tools)$/ }).click();
   await click("Evaluations");
   if (process.env.CAPTURE)
-    await page.screenshot({ path: "docs/evaluations.png" });
+    await page.screenshot({
+      animations: "disabled",
+      path: "docs/evaluations.png",
+    });
   await page.getByLabel("Filter runs").selectOption("Misses");
   await expect(page.locator("details")).toHaveCount(2);
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^(More|Developer tools)$/ }).click();
   await click("Architecture");
   await expect(page.getByText("Execution paths")).toBeVisible();
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^(More|Developer tools)$/ }).click();
   await click("Knowledge base");
   await page.getByLabel("Search tickets").fill("MOB-118");
   await expect(page.locator(".ticket")).toHaveCount(1);
@@ -56,14 +63,14 @@ test("Analyze, export, inspect, filter and reuse", async ({ page }) => {
 });
 test("Read screenshot locally", async ({ page }) => {
   const image = await page
-    .getByRole("heading", { name: /Turn bugs/ })
-    .screenshot();
+    .getByRole("heading", { name: /Describe the bug/ })
+    .screenshot({ animations: "disabled" });
   await page.locator("input[accept^=image]").setInputFiles({
     name: "report.png",
     mimeType: "image/png",
     buffer: image,
   });
-  await expect(page.getByLabel("Extracted text")).toHaveValue(/bugs|plans/i, {
+  await expect(page.getByLabel("Extracted text")).toHaveValue(/bug|describe/i, {
     timeout: 25000,
   });
 });

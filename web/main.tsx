@@ -1,3 +1,4 @@
+import { Home, LiveDemo } from "./home";
 import { CiView, ciDemo } from "./ciView";
 import { Runner } from "./runner";
 import { fixtureFor } from "./execution";
@@ -84,6 +85,7 @@ import {
 import "@fontsource-variable/inter";
 import "./style.css";
 import "./simplify.css";
+import "./experience.css";
 const subtitles = [
   "From bug report to regression test.",
   "Inspect each stage of your latest run.",
@@ -118,7 +120,15 @@ function App() {
   );
   const [current, setCurrent] = useState(1);
   const [page, go] = useState(
-      reviewDemo ? 7 : metricsDemo ? 6 : agentDemo ? 5 : 0,
+      reviewDemo
+        ? 7
+        : metricsDemo
+          ? 6
+          : agentDemo
+            ? 5
+            : new URLSearchParams(location.search).has("demo")
+              ? 0
+              : 9,
     ),
     [dark, theme] = useState(false);
   const [status, setStatus] = useState<Status>({
@@ -402,7 +412,8 @@ function App() {
       if (page === 0)
         requestAnimationFrame(() =>
           (
-            document.querySelector(".lab") || document.getElementById("result")
+            (sandbox && !reportOverride && document.querySelector(".lab")) ||
+            document.getElementById("result")
           )?.scrollIntoView({ block: "start" }),
         );
     } catch (e) {
@@ -412,6 +423,17 @@ function App() {
       notify("");
       cancel.current = null;
     }
+  }
+  function openWorkspace() {
+    if (run) start("");
+    enableSandbox(false);
+    go(0);
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => prompt.current?.focus({ preventScroll: true }));
+  }
+  function visit(i: number) {
+    go(i);
+    window.scrollTo(0, 0);
   }
   return (
     <>
@@ -423,8 +445,35 @@ function App() {
         locked={teamBusy || editing}
         busy={busy}
       />
-      <main className={page === 0 ? "workspace" : ""}>
-        {page !== 0 && (
+      <main
+        className={
+          page === 9
+            ? "landing23"
+            : page === 10
+              ? "tour23"
+              : page === 0
+                ? "workspace"
+                : ""
+        }
+      >
+        {page === 9 && (
+          <Home
+            busy={busy}
+            own={openWorkspace}
+            launch={() => visit(10)}
+            example={(i) => {
+              start(examples[i][1]);
+              select(-1);
+              configure(false);
+              enableSandbox(i !== 0);
+              requestAnimationFrame(() =>
+                prompt.current?.focus({ preventScroll: true }),
+              );
+            }}
+          />
+        )}
+        {page === 10 && <LiveDemo own={openWorkspace} back={() => visit(9)} />}
+        {page !== 0 && page < 9 && (
           <div className="between intro">
             <div>
               <div className="label">
@@ -533,7 +582,8 @@ function App() {
                       onClick={() => configure(!options)}
                     >
                       <SlidersHorizontal />
-                      Options{(mode !== -1 || passages.length > 0) && " •"}
+                      Advanced options
+                      {(mode !== -1 || passages.length > 0) && " •"}
                     </button>
                   </div>{" "}
                   <div className="actions">
@@ -844,7 +894,7 @@ function App() {
                 </div>
                 <p className="originalReport">{run.report}</p>
                 <Signal run={run} />
-                {fixtureFor(run.result.book?.id) ? (
+                {launch && fixtureFor(run.result.book?.id) ? (
                   <Runner
                     key={run.report}
                     id={run.result.book!.id}
@@ -853,7 +903,8 @@ function App() {
                     updated={healingDemo}
                   />
                 ) : (
-                  launch && (
+                  launch &&
+                  !fixtureFor(run.result.book?.id) && (
                     <p role="status">
                       No matching sandbox scenario. Nothing was executed.
                     </p>
@@ -884,6 +935,15 @@ function App() {
                   )}
                 </Output>
 
+                {!launch && fixtureFor(run.result.book?.id) ? (
+                  <Runner
+                    key={run.report}
+                    id={run.result.book!.id}
+                    session={run.versions?.[0].result || run.result}
+                    auto={launch}
+                    updated={healingDemo}
+                  />
+                ) : null}
                 {run.result.book && (
                   <Refine
                     key={history.indexOf(run) + run.report}

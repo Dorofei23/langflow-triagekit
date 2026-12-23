@@ -15,7 +15,11 @@ test("Agent network exposes a revision and export", async ({ page }) => {
     "Remove unsupported numbers",
   );
   if (process.env.CAPTURE)
-    await page.screenshot({ path: "docs/agents.png", fullPage: true });
+    await page.screenshot({
+      animations: "disabled",
+      path: "docs/agents.png",
+      fullPage: true,
+    });
   await page.getByRole("button", { name: "Replay", exact: true }).click();
   await expect(page.getByText("Turn 1 / 7")).toBeVisible();
   await page.getByRole("button", { name: "Stop replay" }).click();
@@ -64,7 +68,7 @@ test("Local Qwen team exchanges model outputs", async ({ page }) => {
   await expect(page.locator(".judgeLine")).toHaveCount(3);
   const count = await page.locator(".timeline button").count();
   expect([5, 7]).toContain(count);
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^(More|Developer tools)$/ }).click();
   await page
     .getByRole("button", { name: "Observability", exact: true })
     .click();

@@ -32,7 +32,11 @@ test("Adaptive payment questions, versioned edits and handoff", async ({
   await click("Loading never ends");
   await click("Payment confirmation appears");
   if (process.env.CAPTURE)
-    await page.screenshot({ path: "docs/clarify.png", fullPage: true });
+    await page.screenshot({
+      animations: "disabled",
+      path: "docs/clarify.png",
+      fullPage: true,
+    });
   await click("Build plan from answers");
   const output = page.locator("#result");
   await expect(output).toContainText("Payment regression");
@@ -52,7 +56,11 @@ test("Adaptive payment questions, versioned edits and handoff", async ({
   await expect(output).toContainText("rejected request");
   await expect(output).not.toContainText("iOS");
   if (process.env.CAPTURE)
-    await page.screenshot({ path: "docs/refine.png", fullPage: true });
+    await page.screenshot({
+      animations: "disabled",
+      path: "docs/refine.png",
+      fullPage: true,
+    });
   await click("History");
   await page.locator(".history button").first().click();
   await expect(page.getByLabel("Plan version")).toHaveValue("1");
@@ -69,7 +77,7 @@ test("Adaptive payment questions, versioned edits and handoff", async ({
 });
 test("Adaptive evidence and Russian mobile questions", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
+  await page.goto("/?demo=workspace");
   const click = (s: string) => button(page, s).click();
   await page
     .getByLabel("Issue report", { exact: true })
@@ -106,7 +114,7 @@ test("Auto MiniLM fallback waits for opt-in", async ({ page }) => {
   page.on("request", (r) => {
     if (r.url().endsWith("model.onnx")) loads++;
   });
-  await page.goto("/");
+  await page.goto("/?demo=workspace");
   await page
     .getByLabel("Issue report", { exact: true })
     .fill("Cold launch from a URL sends me to the main screen.");
@@ -125,7 +133,7 @@ test("Auto MiniLM fallback waits for opt-in", async ({ page }) => {
 });
 test("Qwen refines a plan on explicit request", async ({ page }) => {
   test.setTimeout(240000);
-  await page.goto("/");
+  await page.goto("/?demo=workspace");
   await button(page, "Offline edits").click();
   await button(page, "Generate test plan").click();
   await page

@@ -29,6 +29,7 @@ export const sections = [
   "Observability",
   "Review",
   "History",
+  "Home",
 ];
 export function Navigation({
   page,
@@ -100,13 +101,14 @@ export function Navigation({
   return (
     <header className="shell">
       <nav>
-        <button className="logo" onClick={() => visit(0)} disabled={locked}>
+        <button className="logo" onClick={() => visit(9)} disabled={locked}>
           <i>
             <Layers />
           </i>
           TriageKit <sup>{version}</sup>
         </button>
         <div className="mainNav">
+          {item(9)}
           {item(0)}
           {item(8)}
           <div ref={menu} className="moreWrap">
@@ -115,10 +117,11 @@ export function Navigation({
               disabled={locked}
               aria-expanded={open}
               aria-controls="more-tools"
-              aria-pressed={page !== 0 && page !== 8}
+              aria-pressed={page > 0 && page < 8}
               onClick={() => toggle(!open)}
             >
-              More <ChevronDown />
+              <span className="devLabel">Developer tools</span>
+              <span className="moreLabel">More</span> <ChevronDown />
             </button>
             {open && (
               <div id="more-tools" className="moreMenu">
@@ -153,25 +156,12 @@ export function Navigation({
 export function Hero() {
   return (
     <div className="welcome">
-      <div className="story" aria-hidden="true">
-        <span>
-          <Bug />
-        </span>
-        <i />
-        <span>
-          <Sparkles />
-        </span>
-        <i />
-        <span>
-          <ListChecks />
-        </span>
+      <div className="kicker23">
+        <span />
+        Workspace
       </div>
-      <h1>
-        Turn bugs into <em>test plans</em>
-      </h1>
-      <p>
-        Describe a mobile bug. Get a test plan or watch it run in a demo app.
-      </p>
+      <h1>Describe the bug</h1>
+      <p>Tell us what you did, what went wrong and what you expected.</p>
     </div>
   );
 }

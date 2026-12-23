@@ -8,7 +8,8 @@ test("Observability benchmark filters, rerun and export", async ({ page }) => {
     page.getByRole("button", { name, exact: true }).click();
   await expect(page.locator(".kpi").first()).toContainText("80%");
   await expect(page.locator(".cells button")).toHaveCount(30);
-  if (process.env.CAPTURE) await page.screenshot({ path: "docs/metrics.png" });
+  if (process.env.CAPTURE)
+    await page.screenshot({ animations: "disabled", path: "docs/metrics.png" });
   await click("RU");
   await expect(page.locator(".cells button")).toHaveCount(15);
   await page.getByLabel("Retrieval depth").selectOption("1");
@@ -45,7 +46,8 @@ test("Observability records real runs, ratings and sanitized session data", asyn
   await page.locator(".rowBtn:visible").first().click();
   await click("Useful");
   await expect(page.locator(".kpi").last()).toContainText("100%");
-  if (process.env.CAPTURE) await page.screenshot({ path: "docs/session.png" });
+  if (process.env.CAPTURE)
+    await page.screenshot({ animations: "disabled", path: "docs/session.png" });
   await page.getByLabel("Filter engine").selectOption("Rules");
   await expect(page.locator(".rowBtn:visible")).toHaveCount(1);
   const pending = page.waitForEvent("download");
@@ -65,7 +67,7 @@ test("Observability records real runs, ratings and sanitized session data", asyn
     .fill("Save twice created two records for PRIVATE123");
   await click("Generate test plan");
   await expect(page.locator("#result")).toBeVisible();
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^(More|Developer tools)$/ }).click();
   await click("Observability");
   await expect(page.getByText("Session · 1")).toBeVisible();
   const file = page.waitForEvent("download");

@@ -13,7 +13,7 @@ test("Review desk records a revision and invalidates approval", async ({
   await note.fill("Unsupported timing");
   await expect(button("Approve for testing")).toBeDisabled();
   if (process.env.REVIEW_CAPTURE)
-    await page.screenshot({ path: "docs/review.png" });
+    await page.screenshot({ animations: "disabled", path: "docs/review.png" });
   await button("Request changes").click();
   await button("Reopen review").click();
   await page
@@ -21,9 +21,9 @@ test("Review desk records a revision and invalidates approval", async ({
     .fill("Tap Save twice over slow Wi-Fi.");
   await note.fill("Verified the pass condition.");
   await button("Approve for testing").click();
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^(More|Developer tools)$/ }).click();
   await button("Observability").click();
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^(More|Developer tools)$/ }).click();
   await button("Review").click();
   const file = page.waitForEvent("download");
   await button("Approved plan").click();

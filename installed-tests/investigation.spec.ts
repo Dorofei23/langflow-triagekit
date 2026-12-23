@@ -39,7 +39,7 @@ test("Installed dashboard sends only selected records to Langflow", async ({
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/?demo=workspace");
   await page.getByRole("button", { name: "Duplicate save" }).click();
   await page.getByRole("button", { name: "Options" }).click();
   await page.getByRole("button", { name: /MCP investigation/ }).click();

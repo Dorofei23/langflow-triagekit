@@ -13,7 +13,11 @@ test("Browser agent captures real actions, evidence and a clean rerun", async ({
   await expect(lab).toContainText("2 records");
   await expect(lab.locator("img")).toHaveCount(2);
   if (process.env.CAPTURE)
-    await page.screenshot({ path: "docs/browser.png", fullPage: true });
+    await page.screenshot({
+      animations: "disabled",
+      path: "docs/browser.png",
+      fullPage: true,
+    });
   const get = async (name: string) => {
     const d = page.waitForEvent("download");
     await click(name);
@@ -48,7 +52,7 @@ test("Browser agent rejects unknown scenarios and respects manual launch", async
   await page.getByRole("button", { name: "Analyze & test" }).click();
   await expect(page.getByText(/Nothing was executed/)).toBeVisible();
   await expect(page.locator("iframe")).toHaveCount(0);
-  await page.goto("/");
+  await page.goto("/?demo=workspace");
   await page.getByRole("button", { name: "Duplicate save" }).click();
   await page.getByRole("button", { name: "Generate test plan" }).click();
   await expect(

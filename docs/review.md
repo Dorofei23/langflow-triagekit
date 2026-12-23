@@ -2,11 +2,11 @@
 
 The recorded judge gave an unsupported two-second delay full marks. Review lets a person correct that plan without changing the original model response.
 
-1. Open **More → Review → Open sample** on an empty queue or append `?demo=review` to this build's address.
+1. Open **Developer tools → Review → Open sample** on an empty queue or append `?demo=review` to this build's address.
 2. Enter a note and request changes. Reopen the review. Replace the timing with “Simulate a slow connection and tap Save twice.”
 3. Check the expected outcome, explain the decision and select **Approve for testing**. The approved Markdown is available while the decision stands.
 4. Reopen to edit. The previous approval stays in the decision history but cannot authorize the next revision.
-5. To review another case, choose **More → Agents → Run team → Review plan**. Only a completed plan can enter the queue. A clarification has no test to approve.
+5. To review another case, choose **Developer tools → Agents → Run team → Review plan**. Only a completed plan can enter the queue. A clarification has no test to approve.
 
 ## Boundaries
 

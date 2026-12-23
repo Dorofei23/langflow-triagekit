@@ -2,8 +2,8 @@ import { test, expect, type Page } from "@playwright/test";
 const click = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true }).click();
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.goto("/?demo=workspace");
+  await page.getByRole("button", { name: /^(More|Developer tools)$/ }).click();
   await click(page, "Knowledge base");
 });
 test("RAG compare, export and forget", async ({ page }) => {
@@ -17,7 +17,11 @@ test("RAG compare, export and forget", async ({ page }) => {
   await expect(cards.first()).not.toContainText("AC-17");
   await expect(cards.last()).toContainText("AC-17");
   if (process.env.CAPTURE)
-    await page.screenshot({ path: "docs/compare.png", fullPage: true });
+    await page.screenshot({
+      animations: "disabled",
+      path: "docs/compare.png",
+      fullPage: true,
+    });
   const pending = page.waitForEvent("download");
   await click(page, "Download QA report");
   const file = await pending;
@@ -25,12 +29,12 @@ test("RAG compare, export and forget", async ({ page }) => {
   expect(await fs.readFile(await file.path(), "utf8")).toContain(
     "Save policy.md · §1",
   );
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^(More|Developer tools)$/ }).click();
   await click(page, "Knowledge base");
   await page.getByLabel("Remember in this browser").click();
   await expect(page.getByText(/Saved in IndexedDB/)).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^(More|Developer tools)$/ }).click();
   await click(page, "Knowledge base");
   await click(page, "Remove Save policy.md");
   await expect(page.getByText("0 / 120 passages")).toBeVisible();
@@ -107,7 +111,7 @@ test("RAG compare from a shareable sample", async ({ page }) => {
   await expect(page.locator("#result")).toContainText("Check separately");
   await click(page, "Compare");
   await expect(page.locator(".comparison article")).toHaveCount(2);
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^(More|Developer tools)$/ }).click();
   await click(page, "Knowledge base");
   await expect(page.getByLabel("Remember in this browser")).toBeDisabled();
 });

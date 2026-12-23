@@ -1,3 +1,4 @@
+import { CopyReport } from "./home";
 import { hypothesis } from "./investigate";
 import { Sources, Reference, Compare } from "./library";
 import { playwrightSpec } from "./spec";
@@ -247,22 +248,22 @@ export function Output({
               <div className="instruction">
                 <ScanSearch />
                 <div>
-                  <b>Reproduce</b>
+                  <b>How to reproduce</b>
                   <p>{b.steps}</p>
                 </div>
               </div>
               <div className="instruction">
                 <ClipboardCheck />
                 <div>
-                  <b>Regression check</b>
+                  <b>Expected result</b>
                   <p>{b.check}</p>
                 </div>
               </div>
               {r.probe && <p>Additional check · {r.probe}</p>}
-              <small>
-                No device tests have run. Verify the OS, build and expected
-                behavior.
-              </small>
+              <div className="copy23">
+                <CopyReport text={run.report + "\n\n" + r.draft} />
+                <small>Draft for review. No device tests have run.</small>
+              </div>
             </>
           ) : (
             children || <p>{r.draft.replace(/^.*?— /, "")}</p>

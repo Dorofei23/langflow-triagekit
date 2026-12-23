@@ -12,7 +12,7 @@ The guided draft uses the action, symptom and expected result supplied by the us
 
 ## Understand Auto
 
-On Pages, Auto tries Quick first and searches enabled documents. A sufficiently detailed unmatched report can offer MiniLM, a first download of about 145 MB. Accepting enables semantic fallback for this tab. Disable it in Options. The fallback only runs on eligible reports. Payment questions use a local template. Direct model buttons reanalyze the report without pending answers.
+On Pages, Auto tries Quick first and searches enabled documents. A sufficiently detailed unmatched report can offer MiniLM, a first download of about 145 MB. Accepting enables semantic fallback for this tab. Disable it in Advanced options. The fallback only runs on eligible reports. Payment questions use a local template. Direct model buttons reanalyze the report without pending answers.
 
 Qwen runs locally on request (about 500 MB, plus MiniLM for document search). Screenshot OCR has its own assets. Installed Studio starts with the local backend and can use a preinstalled semantic index. OpenAI requires server configuration and an explicit paid action. Comparing with and without documents can run the analysis twice.
 

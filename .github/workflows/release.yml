@@ -26,4 +26,4 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           awk -v v="$version" '/^## / {printSection=($2==v); next} printSection' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           grep -q '[[:alnum:]]' "$RUNNER_TEMP/notes.md"
-          gh release create "v$version" --target "$GITHUB_SHA" --title "TriageKit $version" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" --target "$GITHUB_SHA" --title "TriageKit $version" --notes-file "$RUNNER_TEMP/notes.md" docs/triagekit.gif web/public/walkthrough.mp4 web/public/cover.png

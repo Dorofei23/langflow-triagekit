@@ -28,7 +28,7 @@ type Sample = {
   errors: string[];
   error?: string;
 };
-type RecordOfRun = {
+export type RecordOfRun = {
   series?: { requested: number; outcomes: string[] };
   layout: Layout;
   bindings: Binding[];
@@ -84,11 +84,13 @@ export function Runner({
   id,
   auto,
   updated,
+  tour,
   session,
 }: {
   id: string;
   auto: boolean;
   updated: boolean;
+  tour?: (records: RecordOfRun[]) => void;
   session: object;
 }) {
   const fixture = fixtureFor(id);
@@ -118,9 +120,11 @@ export function Runner({
     control.current = controller;
     const { signal } = controller;
     const outcomes: string[] = [];
+    const results: RecordOfRun[] = [];
     busy(true);
     try {
       for (let attempt = 1; attempt <= count; attempt++) {
+        if (tour) build = attempt === 1 ? "buggy" : "fixed";
         const channel = new MessageChannel();
         progress(count > 1 ? attempt + " / " + count : "");
         let controls: Control[] = [];
@@ -156,7 +160,9 @@ export function Runner({
           });
           view.contentWindow!.postMessage("connect", "*", [channel.port2]);
           for (const [key, step, precondition] of fixture.steps) {
-            await waitFor<void>(signal, (ok) => setTimeout(ok, 650));
+            await waitFor<void>(signal, (ok) =>
+              setTimeout(ok, tour ? 1450 : 650),
+            );
             let request: Binding | { key: string } = { key };
             if (key !== "inspect") {
               const options = candidates(id, key, controls);
@@ -210,6 +216,7 @@ export function Runner({
           channel.port1.close();
           view.onload = null;
           if (control.current === controller) {
+            results.push(current);
             outcomes.push(current.outcome);
             if (count > 1)
               current.series = { requested: count, outcomes: [...outcomes] };
@@ -227,12 +234,13 @@ export function Runner({
         control.current = null;
         busy(false);
         view.removeAttribute("src");
+        tour?.(results);
         progress("");
       }
     }
   }
   useEffect(() => {
-    if (auto && !record) void run("buggy");
+    if (auto && !record) void run("buggy", layout, tour ? 2 : 1);
     return () => {
       control.current?.abort();
       control.current = null;
@@ -245,7 +253,9 @@ export function Runner({
   return (
     <section className="lab card">
       <div className="between">
-        <div className="label">Browser agent · Sandbox</div>
+        <div className="label">
+          {tour ? "Testing in the sample app" : "Browser agent · Sandbox"}
+        </div>
         {running ? (
           <button onClick={() => control.current?.abort()}>
             <Square />
@@ -278,12 +288,24 @@ export function Runner({
         </small>
       ) : (
         <>
-          <h2 aria-live="polite">{record.outcome}</h2>
-          <p>
-            Fieldnotes · Build {fixed ? "B (fixed)" : "A (buggy)"} ·{" "}
-            {fixture.title}
-            {record.layout !== "classic" ? " · Updated UI" : ""} {batch}
-          </p>
+          <h2 aria-live="polite">
+            {tour
+              ? fixed
+                ? "2 of 2 · Verify the fix"
+                : "1 of 2 · Reproduce the bug"
+              : record.outcome}
+          </h2>
+          {tour ? (
+            fixed && other ? (
+              <p>Before fix · {other.frames.at(-1)?.actual}</p>
+            ) : null
+          ) : (
+            <p>
+              Fieldnotes · Build {fixed ? "B (fixed)" : "A (buggy)"} ·{" "}
+              {fixture.title}
+              {record.layout !== "classic" ? " · Updated UI" : ""} {batch}
+            </p>
+          )}
         </>
       )}
       <div className="labGrid" hidden={!running}>

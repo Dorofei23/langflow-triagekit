@@ -10,7 +10,11 @@ test("CI snapshot shows the verified matrix and starts an opt-in retest", async 
   const save = page.getByRole("button", { name: "Try Duplicate submission" });
   await expect(save).toContainText("2 records");
   if (process.env.CAPTURE)
-    await page.screenshot({ path: "docs/ci.png", fullPage: true });
+    await page.screenshot({
+      animations: "disabled",
+      path: "docs/ci.png",
+      fullPage: true,
+    });
   const pending = page.waitForEvent("download");
   await view.getByText("Report JSON").click();
   const report = JSON.parse(
@@ -45,7 +49,7 @@ test("CI snapshot shows the verified matrix and starts an opt-in retest", async 
 test("CI snapshot stays collapsed and never shows stale or missing data as passed", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?demo=workspace");
   await expect(page.locator(".ciView summary")).toBeVisible();
   await expect(page.locator(".ciBody")).toBeHidden();
   await page.route("**/regression.json", (route) =>

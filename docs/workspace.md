@@ -1,8 +1,10 @@
-# Workspace guide · 2.2
+# Workspace guide · 2.3
 
-[Open TriageKit](https://dorofei23.github.io/langflow-triagekit/)
+[Open Workspace](https://dorofei23.github.io/langflow-triagekit/?demo=workspace) · [Try the guided demo](experience.md)
 
-Describe one mobile issue with an action, expected behavior and actual result. Select **Generate test plan** or press Ctrl+Enter or ⌘+Enter. [Auto](adaptive.md) starts with rules and keyword retrieval on Pages and uses the local index in Studio. Choose a different mode under Options if you need semantic search or local AI generation.
+On small screens **More** opens the **Developer tools** menu.
+
+Describe one mobile issue with an action, expected behavior and actual result. Select **Generate test plan** or press Ctrl+Enter or ⌘+Enter. [Auto](adaptive.md) starts with rules and keyword retrieval on Pages and uses the local index in Studio. Choose a different mode under Advanced options if you need semantic search or local AI generation.
 
 ## Find a feature
 
@@ -13,15 +15,15 @@ Describe one mobile issue with an action, expected behavior and actual result. S
 | Run a browser test | Check **Test in demo app** or choose **Run in sandbox** on a supported plan. [Browser Agent guide](browser.md) |
 | Import a single report | Workspace → Import report. A non-empty .txt or .md file up to 2,000 characters replaces the report, screenshot and selected records. |
 | Extract text from a screenshot | Workspace → Screenshot. Review the extracted text before submitting. |
-| Select a model or add evidence | Workspace → Options. Select analysis mode, add documents or expand MCP investigation. |
-| Run multiple agents | Options → Run with agents or More → Agents. Enable the LLM judge there. |
+| Select a model or add evidence | Workspace → Advanced options. Select analysis mode, add documents or expand MCP investigation. |
+| Run multiple agents | Advanced options → Run with agents or Developer tools → Agents. Enable the LLM judge there. |
 | Inspect a plan | Plan → Tools & code for ticket matches, templates and installed Linear. Evidence, Sources and Compare appear when available. |
-| Inspect timings | How it worked under the plan or More → Workflow. |
+| Inspect timings | How it worked under the plan or Developer tools → Workflow. |
 | Edit a proposed test | Edit & review plan → add a review note → Approve for testing. Clarifications require additional details. |
-| Record observed results | Continue to manual runs after approval or More → Review → Manual runs. |
+| Record observed results | Continue to manual runs after approval or Developer tools → Review → Manual runs. |
 | Return to an earlier result | History stores the last 15 workspace reports in memory. It reopens the report text and result without rerunning models. It does not restore original attachments or the previous configuration. |
-| Find tickets and documents | More → Knowledge base. Changing the library clears report history. |
-| Inspect model quality and usage | More → AI Lab → Observability. Evaluations shows the original regression cases. Architecture explains the runtimes. |
+| Find tickets and documents | Developer tools → Knowledge base. Changing the library clears report history. |
+| Inspect model quality and usage | Developer tools → AI Lab → Observability. Evaluations shows the original regression cases. Architecture explains the runtimes. |
 
 ![Plan with actions and expected result](plan.png)
 

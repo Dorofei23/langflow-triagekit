@@ -33,7 +33,11 @@ test("Self-healing preserves assertions, exports and three independent retries",
   expect(spec).toContain('toHaveText("1 record")');
   await page.locator(".repeatLab summary").click();
   if (process.env.CAPTURE)
-    await page.screenshot({ path: "docs/healing.png", fullPage: true });
+    await page.screenshot({
+      animations: "disabled",
+      path: "docs/healing.png",
+      fullPage: true,
+    });
   await click(page, "Run 3 times");
   await expect(page.locator(".pastRun")).toHaveCount(4, { timeout: 22000 });
   await expect(

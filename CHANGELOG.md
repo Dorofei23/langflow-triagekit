@@ -2,6 +2,15 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 2.3.0 · From a bug report to a verified example
+
+- [Open TriageKit](https://dorofei23.github.io/langflow-triagekit/) and choose **Try live demo**. A single click runs the double-save scenario on two sandbox builds. Compare the observed counts and screenshots, replay or export the evidence.
+- Watch the four-step animated preview, pause it or step through it with reduced motion. The optional captioned video shows both the demo and a custom report.
+- Start with a developer, QA or product example, or [go straight to Workspace](https://dorofei23.github.io/langflow-triagekit/?demo=workspace). Copy a plan for your team. Existing deep links and advanced tools remain available.
+- Added desktop and mobile coverage for the guided flow, cancellation, downloads, reduced motion and video playback. The release includes the GIF, MP4 and share image.
+
+The demo verifies Fieldnotes only. A plan for your own product still needs testing on that product.
+
 ## 2.2.0 · GitHub Actions and automated regression
 
 [Explore the build report](https://dorofei23.github.io/langflow-triagekit/?demo=ci) · [Regression guide](https://github.com/Dorofei23/langflow-triagekit/blob/v2.2.0/docs/ci.md)

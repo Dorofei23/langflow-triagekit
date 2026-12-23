@@ -39,7 +39,8 @@ test("Qwen judge grades both drafts and exports private metrics", async ({
   console.log(await page.locator(".judgeCard").innerText());
   await expect(page.locator(".judgeLine")).toHaveCount(3);
   await expect(page.locator(".judgeTabs button")).toHaveCount(2);
-  if (process.env.CAPTURE) await page.screenshot({ path: "docs/judge.png" });
+  if (process.env.CAPTURE)
+    await page.screenshot({ animations: "disabled", path: "docs/judge.png" });
   await page.getByRole("button", { name: /First draft/ }).click();
   await expect(page.locator(".judgeRule")).toContainText(
     "Remove unsupported numbers",
@@ -54,7 +55,7 @@ test("Qwen judge grades both drafts and exports private metrics", async ({
   expect(
     await page.locator("body").evaluate((e) => e.scrollWidth),
   ).toBeLessThanOrEqual(375);
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^(More|Developer tools)$/ }).click();
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Observability" })
