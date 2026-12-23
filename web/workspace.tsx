@@ -149,7 +149,15 @@ export function TracePanel({
   );
 }
 
-export function Output({ run, status }: { run: Run; status: Status }) {
+export function Output({
+  run,
+  status,
+  children,
+}: {
+  run: Run;
+  status: Status;
+  children?: React.ReactNode;
+}) {
   const [tab, set] = useState("Plan");
   const [tools, toggle] = useState(false);
   const r = run.result,
@@ -257,7 +265,7 @@ export function Output({ run, status }: { run: Run; status: Status }) {
               </small>
             </>
           ) : (
-            <p>{r.draft.replace(/^.*?— /, "")}</p>
+            children || <p>{r.draft.replace(/^.*?— /, "")}</p>
           )}
         </>
       )}

@@ -1,6 +1,6 @@
 import type { Result } from "./shared";
 import type contracts from "./roles.json";
-export type Role = Exclude<keyof typeof contracts, "Judge">;
+export type Role = Exclude<keyof typeof contracts, "Judge" | "Refiner">;
 export type Turn = {
   role: Role;
   round: number;

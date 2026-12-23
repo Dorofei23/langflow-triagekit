@@ -30,7 +30,14 @@ export type Status = {
   team: string;
   integrations?: Record<string, string>;
 };
-export type Run = { report: string; result: Result };
+export type Run = {
+  report: string;
+  result: Result;
+  auto?: boolean;
+  path?: string;
+  versions?: import("./adaptive").Version[];
+  cursor?: number;
+};
 export type Trace = { id: string; ms: number; detail: string };
 type Preview = {
   team: string;

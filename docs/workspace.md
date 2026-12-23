@@ -1,8 +1,8 @@
-# Workspace guide · 1.8
+# Workspace guide · 1.9
 
 [Open TriageKit](https://dorofei23.github.io/langflow-triagekit/)
 
-Describe one mobile issue with an action, expected behavior and actual result. Select **Generate test plan** or press Ctrl+Enter or ⌘+Enter. The default Quick path uses rules and keyword retrieval. Choose a different mode under Options if you need semantic search or local AI generation.
+Describe one mobile issue with an action, expected behavior and actual result. Select **Generate test plan** or press Ctrl+Enter or ⌘+Enter. [Auto](adaptive.md) starts with rules and keyword retrieval on Pages and uses the local index in Studio. Choose a different mode under Options if you need semantic search or local AI generation.
 
 ## Find a feature
 

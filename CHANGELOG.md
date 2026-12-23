@@ -2,6 +2,17 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 1.9.0 · Adaptive triage
+
+[Try the payment example](https://dorofei23.github.io/langflow-triagekit/?demo=auto) · [Guide](https://github.com/Dorofei23/langflow-triagekit/blob/v1.9.0/docs/adaptive.md)
+
+- Answer up to three questions inline in English or Russian to turn a vague report into a reviewable plan.
+- Start in Auto with local matching and optional document retrieval. Opt into semantic fallback or request a model explicitly.
+- Refine a plan in plain language, restore earlier versions and export or review the selected revision.
+- Expand the evidence label to see the routing decision, direct matches and review warnings.
+
+All four changes live in Workspace. Versions stay in tab memory. Evidence labels are heuristic and device testing remains manual.
+
 ## 1.8.0 · Simpler workspace
 
 [Open Workspace](https://dorofei23.github.io/langflow-triagekit/) · [Feature guide](https://github.com/Dorofei23/langflow-triagekit/blob/v1.8.0/docs/workspace.md)

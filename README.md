@@ -1,4 +1,4 @@
-# TriageKit 1.8.0 · Mobile QA with Langflow
+# TriageKit 1.9.0 · Mobile QA with Langflow
 
 [Open Workspace](https://dorofei23.github.io/langflow-triagekit/) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
@@ -9,10 +9,12 @@ Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues
 
 [![TriageKit workspace with a single report field](docs/playground.png)](https://dorofei23.github.io/langflow-triagekit/)
 
+[Try the payment example](https://dorofei23.github.io/langflow-triagekit/?demo=auto) · [How Auto and plan versions work](docs/adaptive.md)
+
 ## First run
 
 1. Choose **Duplicate save** or describe your own issue. You can attach a screenshot or import a plain text or Markdown report.
-2. Select **Generate test plan** or press Ctrl+Enter or ⌘+Enter. Quick mode works without model downloads. If the report lacks detail, select **Add details** and try again.
+2. Select **Generate test plan** or press Ctrl+Enter or ⌘+Enter. Auto starts with a local check. Answer any follow-up questions in the plan or select **Add details** to change the report. Expand the evidence label to see why the plan needs review.
 3. Select **Edit & review plan**. For Duplicate save, replace the unsupported delay with “Simulate a slow connection and tap Save twice.” Add a note, approve the plan and select **Continue to manual runs**.
 
 [Result preview](docs/plan.png) · [Mobile preview](docs/workspace-mobile.png) · [Find a feature](docs/workspace.md)
@@ -197,6 +199,7 @@ node test_metrics.mjs
 node test_judge.mjs
 node test_review.mjs
 node test_regression.mjs
+node test_adaptive.mjs
 python benchmark.py --check
 npm run e2e
 ```

@@ -1,0 +1,132 @@
+.signal {
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+.signal summary,
+.signal span,
+.revisionBar,
+.refine form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.signal summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--soft);
+}
+.signal summary::-webkit-details-marker {
+  display: none;
+}
+.signal span {
+  padding: 5px 10px;
+  border-radius: 16px;
+  background: var(--wash);
+  color: var(--accent);
+  font-weight: 600;
+}
+.signal [data-label="Strong evidence"] {
+  color: var(--green);
+  background: var(--mint);
+}
+.signal [data-label="Needs verification"] {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, var(--paper));
+}
+.signal[open] summary > svg {
+  transform: rotate(180deg);
+}
+.signal p,
+.guide p {
+  margin: 12px 0;
+}
+.answerField {
+  margin: 17px 0;
+}
+.answerField label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.answerField .tags {
+  margin: 6px 0;
+}
+.guide small,
+.refine small {
+  display: block;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.guide .primary {
+  width: 100%;
+}
+.planView:has(.guide) > button.primary {
+  width: 100%;
+  margin-bottom: 12px;
+  background: var(--paper);
+  color: var(--accent);
+  border: 1px solid var(--edge);
+  box-shadow: none;
+}
+.tryModel {
+  border-top: 1px solid var(--edge);
+  margin-top: 16px;
+  padding-top: 12px;
+}
+.tryModel summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+.tryModel button {
+  display: inline-flex;
+  margin: 4px 6px 4px 0;
+}
+.refine {
+  margin-bottom: 14px;
+}
+.refine input,
+.guide input {
+  background: var(--paper);
+  padding: 11px 14px;
+  font-size: 14px;
+}
+.refine input {
+  flex: 1;
+  min-width: 160px;
+}
+.refine form,
+.revisionBar {
+  flex-wrap: wrap;
+}
+.refine button {
+  min-height: 44px;
+}
+.revisionBar {
+  margin-bottom: 8px;
+}
+.revisionBar select {
+  flex: 1;
+  min-width: 145px;
+  max-width: 100%;
+}
+.refineActions {
+  padding: 8px 0;
+}
+.planView > .primary {
+  flex: none;
+}
+@media (max-width: 520px) {
+  .refine input,
+  .guide input {
+    font-size: 16px;
+  }
+  .refine form button,
+  .revisionBar button {
+    width: 100%;
+  }
+  .settings .modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -1,3 +1,12 @@
+import { Guidance, Signal, Refine } from "./guidance";
+import {
+  blocked,
+  paymentExample,
+  canSuggestSearch,
+  guidedPlan,
+  withPlan,
+  type Followup,
+} from "./adaptive";
 import { Navigation, Hero, sections } from "./shell";
 import {
   SlidersHorizontal,
@@ -23,6 +32,7 @@ const metricsDemo =
 import { TeamView } from "./teamview";
 import { Users } from "lucide-react";
 const judgeDemo = new URLSearchParams(location.search).get("demo") === "judge";
+const smartDemo = new URLSearchParams(location.search).get("demo") === "auto";
 const agentDemo =
   judgeDemo || new URLSearchParams(location.search).get("demo") === "agents";
 import {
@@ -115,9 +125,15 @@ function App() {
   const [allExamples, expand] = useState(false);
   const prompt = useRef<HTMLTextAreaElement>(null);
   const [text, write] = useState(
-      demo || ragDemo || agentDemo ? examples[2][1] : "",
+      smartDemo
+        ? paymentExample
+        : demo || ragDemo || agentDemo
+          ? examples[2][1]
+          : "",
     ),
-    [mode, select] = useState(0);
+    [mode, select] = useState(-1);
+  const [semanticConsent, consent] = useState(false);
+  const [editing, editLock] = useState(false);
   const [history, save] = useState<Run[]>([]),
     [run, setRun] = useState<Run>();
   const [active, setActive] = useState(""),
@@ -134,13 +150,13 @@ function App() {
     [compare, pair] = useState(false),
     [loading, wait] = useState(true);
   const [teamBusy, lock] = useState(false);
-  const busy = teamBusy || !!active || reading || loading;
+  const busy = editing || teamBusy || !!active || reading || loading;
   const [chosen, choose] = useState<Evidence[]>(initialRecords);
   const [panelKey, restart] = useState(0);
   const passages = [...(useDocs ? docs : []), ...chosen.map(asPassage)];
 
   useEffect(() => {
-    if (reviewDemo || metricsDemo || demo || agentDemo) {
+    if (smartDemo || reviewDemo || metricsDemo || demo || agentDemo) {
       wait(false);
       return;
     }
@@ -247,7 +263,20 @@ function App() {
     }
   }
   const report = [text.trim(), ocr.trim()].filter(Boolean).join("\n");
-  async function analyze() {
+  function updateRun(next: Run) {
+    setRun(next);
+    save((old) => old.map((h) => (h === run ? next : h)));
+  }
+  async function analyze(
+    requested = mode,
+    reportOverride?: string,
+    answers?: Followup,
+    useSemantic = semanticConsent,
+  ) {
+    const report =
+      reportOverride ?? [text.trim(), ocr.trim()].filter(Boolean).join("\n");
+    const automatic = requested === -1;
+    let engine = automatic ? 0 : requested;
     if (busy || !report || report.length > 2000) return;
     reset();
     if (passages.length > 120) {
@@ -260,15 +289,19 @@ function App() {
     cancel.current = control;
     try {
       const execute = async (chunks: Chunk[], variant: string) => {
-        const measurement = observe("Playground", modes[mode], variant);
+        const measurement = observe(
+          "Playground",
+          modes[engine],
+          automatic ? "Auto · " + variant : variant,
+        );
         try {
-          const output = pages
+          let output = pages
             ? await (
                 await import("./browser")
               ).analyzeBrowser(
                 report,
-                mode === 1 || (mode === 2 && passages.length > 0),
-                mode === 2,
+                engine === 1 || (engine === 2 && passages.length > 0),
+                engine === 2,
                 notify,
                 control.signal,
                 (t, id) => {
@@ -281,10 +314,21 @@ function App() {
             : await api<Result>("triage", {
                 report,
                 chunks,
-                ai: mode === 1,
-                image: mode === 1 && shot ? shot : null,
+                ai: engine === 1,
+                image: engine === 1 && shot ? shot : null,
               });
           control.signal.throwIfAborted();
+          // The initial report passed the guard before questions were shown.
+          // An explicit symptom (e.g. "Loading never ends") can contain negation.
+          if (
+            answers &&
+            variant !== "Baseline" &&
+            run &&
+            !blocked(run.result)
+          ) {
+            const plan = guidedPlan(report, answers);
+            output = withPlan(output, plan, "Guided", plan.title);
+          }
           measurement.analysis(output);
           return output;
         } catch (err) {
@@ -292,22 +336,47 @@ function App() {
           throw err;
         }
       };
-      const baseline =
+      let baseline =
         compare && useDocs && docs.length
           ? await execute(chosen.map(asPassage), "Baseline")
           : undefined;
       control.signal.throwIfAborted();
-      const result = await execute(
+      let result = await execute(
         passages,
         passages.length ? "With context" : "Standard",
       );
+      if (
+        automatic &&
+        pages &&
+        useSemantic &&
+        !answers &&
+        canSuggestSearch(report, result)
+      ) {
+        engine = 1;
+        if (baseline)
+          baseline = await execute(chosen.map(asPassage), "Semantic baseline");
+        result = await execute(passages, "Semantic fallback");
+      }
       result.baseline = baseline;
       if (chosen.length) {
         result.evidence = chosen;
         result.draft += evidenceText(chosen);
       }
       control.signal.throwIfAborted();
-      const item = { report, result };
+      const path =
+        (automatic ? "Auto → " : "") +
+        modes[engine] +
+        (result.book?.evidence.includes("Semantic match")
+          ? " · Semantic match"
+          : "") +
+        (passages.length ? " + document retrieval" : "") +
+        (result.mode === "Guided" ? " → your answers" : "") +
+        ".";
+      const item: Run = { report, result, path, auto: automatic && !answers };
+      if (reportOverride) {
+        write(report);
+        setOcr("");
+      }
       save((old) => [item, ...old].slice(0, 15));
       setRun(item);
       setTrace(result.trace);
@@ -330,7 +399,7 @@ function App() {
         go={go}
         dark={dark}
         theme={theme}
-        locked={teamBusy}
+        locked={teamBusy || editing}
         busy={busy}
       />
       <main className={page === 0 ? "workspace" : ""}>
@@ -443,14 +512,14 @@ function App() {
                       onClick={() => configure(!options)}
                     >
                       <SlidersHorizontal />
-                      Options{(mode !== 0 || passages.length > 0) && " •"}
+                      Options{(mode !== -1 || passages.length > 0) && " •"}
                     </button>
                   </div>{" "}
                   <div className="actions">
                     <button
                       className="primary"
                       disabled={busy || !report || report.length > 2000}
-                      onClick={analyze}
+                      onClick={() => void analyze()}
                     >
                       {active ? (
                         <>
@@ -482,9 +551,10 @@ function App() {
               )}
 
               {!options &&
-                (mode !== 0 || docs.length > 0 || chosen.length > 0) && (
+                (mode !== -1 || docs.length > 0 || chosen.length > 0) && (
                   <div className="modeNotice">
-                    {modes[mode]} · {passages.length} passages{" "}
+                    {mode === -1 ? "Auto" : modes[mode]} · {passages.length}{" "}
+                    passages{" "}
                     {compare && useDocs && docs.length > 0
                       ? " · Comparison on"
                       : ""}
@@ -510,6 +580,13 @@ function App() {
               >
                 <div className="label">Analysis mode</div>
                 <div className="modes">
+                  <button
+                    disabled={busy}
+                    onClick={() => select(-1)}
+                    aria-pressed={mode === -1}
+                  >
+                    {mode === -1 && <Check />}Auto
+                  </button>
                   {modes.map((m, i) => (
                     <button
                       disabled={busy || (!pages && i === 1 && !status.ai)}
@@ -526,19 +603,32 @@ function App() {
                   ))}
                 </div>
                 <p className="note">
-                  {pages
-                    ? [
-                        "Rules and keyword search. Works instantly in English and Russian for supported cases.",
-                        "MiniLM finds paraphrases locally. First use downloads about 145 MB.",
-                        "Generate a custom QA plan with Qwen 0.5B on this device. First use downloads about 500 MB. Desktop recommended.",
-                      ][mode]
-                    : mode
-                      ? "Sends report, references and attached image to OpenAI. API charges may apply."
-                      : status.ai
-                        ? "Local retrieval and templates."
-                        : "Local retrieval. Set OPENAI_API_KEY on the server for vision and custom plans."}
+                  {mode === -1
+                    ? "Start locally with rules and available documents. Ask for details when needed. No paid calls."
+                    : pages
+                      ? [
+                          "Rules and keyword search. Works instantly in English and Russian for supported cases.",
+                          "MiniLM finds paraphrases locally. First use downloads about 145 MB.",
+                          "Generate a custom QA plan with Qwen 0.5B on this device. First use downloads about 500 MB. Desktop recommended.",
+                        ][mode]
+                      : mode
+                        ? "Sends report, references and attached image to OpenAI. API charges may apply."
+                        : status.ai
+                          ? "Local retrieval and templates."
+                          : "Local retrieval. Set OPENAI_API_KEY on the server for vision and custom plans."}
                 </p>
 
+                {pages && mode === -1 && (
+                  <label className="switch">
+                    <input
+                      type="checkbox"
+                      checked={semanticConsent}
+                      disabled={busy}
+                      onChange={(e) => consent(e.target.checked)}
+                    />
+                    Allow MiniLM for unmatched reports in this tab (~145 MB)
+                  </label>
+                )}
                 <button
                   className="agentsLink"
                   disabled={busy}
@@ -626,7 +716,7 @@ function App() {
                   <div className="samples">
                     <span>Try an example</span>
                     {(allExamples
-                      ? examples
+                      ? [...examples, ["Payment", paymentExample]]
                       : [examples[2], examples[0], examples[5]]
                     ).map(([name, example]) => (
                       <button
@@ -691,6 +781,7 @@ function App() {
               <div className="planView">
                 <div className="between planHead">
                   <button
+                    disabled={editing}
                     onClick={() => {
                       reset();
                       requestAnimationFrame(() => prompt.current?.focus());
@@ -699,21 +790,52 @@ function App() {
                     <ArrowLeft />
                     Edit report
                   </button>
-                  <button onClick={() => start("")}>
+                  <button disabled={editing} onClick={() => start("")}>
                     <Plus />
                     New report
                   </button>
                 </div>
                 <p className="originalReport">{run.report}</p>
+                <Signal run={run} />
                 <Output
                   key={history.indexOf(run) + run.report + run.result.mode}
                   run={run}
                   status={status}
-                />
+                >
+                  {" "}
+                  {run.auto && !run.result.book && !blocked(run.result) && (
+                    <Guidance
+                      key={run.report}
+                      run={run}
+                      available={pages || status.ai}
+                      context={!!passages.length}
+                      compare={compare && useDocs && docs.length > 0}
+                      hasShot={!!shot}
+                      allowSemantic={!semanticConsent}
+                      retry={(i) => {
+                        if (pages && i === 1) consent(true);
+                        if (pages && i === 1)
+                          void analyze(-1, run.report, undefined, true);
+                        else void analyze(i, run.report);
+                      }}
+                      complete={(next, f) => void analyze(-1, next, f)}
+                    />
+                  )}
+                </Output>
 
+                {run.result.book && (
+                  <Refine
+                    key={history.indexOf(run) + run.report}
+                    run={run}
+                    available={pages || status.ai}
+                    update={updateRun}
+                    lock={editLock}
+                  />
+                )}
                 {run.result.book ? (
                   <div className="nextStep">
                     <button
+                      disabled={editing}
                       className="primary"
                       onClick={() => {
                         const { book, mode, sources, probe } = run.result;
@@ -750,7 +872,9 @@ function App() {
                 <details className="planDetails">
                   <summary>How it worked</summary>
                   <TracePanel active={active} trace={trace} />
-                  <button onClick={() => go(6)}>Open AI Lab</button>
+                  <button disabled={editing} onClick={() => go(6)}>
+                    Open AI Lab
+                  </button>
                 </details>
               </div>
             )}
@@ -814,6 +938,7 @@ function App() {
               busy={busy}
               remember={remember}
               sandbox={
+                smartDemo ||
                 reviewDemo ||
                 metricsDemo ||
                 agentDemo ||
@@ -823,7 +948,7 @@ function App() {
               }
               trySample={() => {
                 start(examples[2][1]);
-                select(0);
+                select(-1);
                 pair(true);
               }}
             />
