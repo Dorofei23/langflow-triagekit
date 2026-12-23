@@ -2,6 +2,17 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 2.2.0 · GitHub Actions and automated regression
+
+[Explore the build report](https://dorofei23.github.io/langflow-triagekit/?demo=ci) · [Regression guide](https://github.com/Dorofei23/langflow-triagekit/blob/v2.2.0/docs/ci.md)
+
+- Run 24 Playwright checks on pushes and pull requests, weekly or on demand. Pages requires all checks to pass.
+- Verify known defects on A and corrected behavior on B across original and updated layouts.
+- Inspect the Actions summary, JUnit results and evidence bundle. Download artifacts within seven days.
+- Open the deployed commit's report in Workspace and select a scenario to retest in the sandbox.
+
+The matrix covers six bundled Fieldnotes scenarios. Manual and scheduled checks leave the deployed snapshot unchanged.
+
 ## 2.1.0 · Self-healing and replay
 
 [Try the changed UI](https://dorofei23.github.io/langflow-triagekit/?demo=heal) · [Execution guide](https://github.com/Dorofei23/langflow-triagekit/blob/v2.1.0/docs/browser.md#self-healing-and-replay)

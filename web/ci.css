@@ -1,0 +1,94 @@
+.ciView,
+.ciEmpty {
+  margin: 16px auto 0;
+  max-width: 680px;
+  color: var(--soft);
+  font-size: 13px;
+  text-align: center;
+}
+.ciView summary {
+  cursor: pointer;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  font-weight: 600;
+}
+.ciView summary::-webkit-details-marker {
+  display: none;
+}
+.ciView summary svg:first-child {
+  color: var(--green);
+}
+.ciView[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.ciBody {
+  border-radius: 18px;
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  padding: 18px 22px;
+  margin-top: 12px;
+  text-align: left;
+}
+.ciBody p {
+  margin: 10px 0 14px;
+  line-height: 1.5;
+  font-size: 13px;
+}
+.ciMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ciMeta strong {
+  color: var(--ink);
+  font-size: 16px;
+}
+.ciMeta a {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--accent);
+  font-size: 13px;
+}
+.ciMeta:last-child {
+  margin-top: 14px;
+}
+.ciView .ciGrid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 1px solid var(--edge);
+  padding: 10px 2px;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ciGrid span:first-child {
+  color: var(--accent);
+  font-weight: 600;
+}
+.ciGrid span:last-child {
+  color: var(--green);
+}
+.ciGrid:hover span:first-child {
+  text-decoration: underline;
+}
+@media (max-width: 520px) {
+  .ciBody {
+    padding: 12px;
+  }
+  .ciView .ciGrid {
+    grid-template-columns: 1.25fr 1fr 1fr;
+    font-size: 12px;
+  }
+}

@@ -1,4 +1,4 @@
-# TriageKit 2.1.0 · Mobile QA with Langflow
+# TriageKit 2.2.0 · Mobile QA with Langflow
 
 [Run a live browser test](https://dorofei23.github.io/langflow-triagekit/?demo=browser) · [Open Workspace](https://dorofei23.github.io/langflow-triagekit/) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
@@ -10,6 +10,12 @@ Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues
 [![TriageKit workspace with a single report field](docs/playground.png)](https://dorofei23.github.io/langflow-triagekit/)
 
 [Try the payment example](https://dorofei23.github.io/langflow-triagekit/?demo=auto) · [How Auto and plan versions work](docs/adaptive.md)
+
+## Automated regression
+
+[Inspect the deployed build](https://dorofei23.github.io/langflow-triagekit/?demo=ci) · [Run locally or in GitHub Actions](docs/ci.md)
+
+Every deployment checks six scenarios on two layouts against buggy and fixed builds. The Workspace summary shows the observations for the deployed commit. Choose a row to try the scenario yourself. For failures, the Actions run includes JUnit, screenshots, video and traces.
 
 ## Try self-healing and replay
 
@@ -211,6 +217,9 @@ node test_review.mjs
 node test_regression.mjs
 node test_adaptive.mjs
 node test_execution.mjs
+node test_ci.mjs
+npx playwright install ffmpeg
+npm run regression -- --pages
 python benchmark.py --check
 npm run e2e
 ```

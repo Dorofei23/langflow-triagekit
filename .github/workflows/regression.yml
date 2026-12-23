@@ -1,0 +1,44 @@
+name: Fieldnotes regression
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches-ignore: [main] # main runs this job inside the Pages workflow
+  schedule:
+    - cron: '17 5 * * 1'
+permissions:
+  contents: read
+jobs:
+  fieldnotes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install ffmpeg
+      - run: node test_execution.mjs && node test_ci.mjs
+      - id: suite
+        name: Verify both builds on original and updated UI
+        run: npm run regression
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.suite.outputs.root != ''
+        with:
+          name: fieldnotes-evidence
+          path: ${{ steps.suite.outputs.root }}/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fieldnotes-snapshot
+          path: ${{ steps.suite.outputs.root }}/regression.json
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error

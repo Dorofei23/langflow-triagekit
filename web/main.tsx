@@ -1,3 +1,4 @@
+import { CiView, ciDemo } from "./ciView";
 import { Runner } from "./runner";
 import { fixtureFor } from "./execution";
 const healingDemo = new URLSearchParams(location.search).get("demo") === "heal";
@@ -164,6 +165,7 @@ function App() {
 
   useEffect(() => {
     if (
+      ciDemo ||
       browserDemo ||
       smartDemo ||
       reviewDemo ||
@@ -810,6 +812,17 @@ function App() {
                   ? "Processed in this browser. Screenshots use local OCR."
                   : "Local Studio session · Check your model settings before sharing data."}
               </small>
+              {pages && (
+                <CiView
+                  busy={busy}
+                  select={(report) => {
+                    start(report);
+                    select(-1);
+                    enableSandbox(true);
+                    prompt.current?.focus();
+                  }}
+                />
+              )}
             </div>
             {run && (
               <div className="planView">
@@ -986,6 +999,7 @@ function App() {
               busy={busy}
               remember={remember}
               sandbox={
+                ciDemo ||
                 browserDemo ||
                 smartDemo ||
                 reviewDemo ||

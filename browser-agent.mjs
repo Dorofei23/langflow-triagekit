@@ -18,7 +18,9 @@ for (const id of ids) for (const variant of builds) target(id, variant, layout);
 const host = "http://127.0.0.1:8018/";
 const html = await readFile(new URL("./web/public/lab.html", import.meta.url));
 await mkdir(".cache/browser", { recursive: true });
-const root = await mkdtemp(".cache/browser/run-");
+const root =
+  process.env.TRIAGEKIT_RUN_DIR || (await mkdtemp(".cache/browser/run-"));
+if (process.env.TRIAGEKIT_RUN_DIR) await mkdir(root);
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   for (const id of ids)
@@ -91,14 +93,12 @@ try {
                 );
               const selected = bind(id, key, controls);
               log.bindings.push(selected);
-              const control = page
-                .getByTestId(selected.id)
-                .and(
-                  page.getByRole(selected.role, {
-                    name: selected.name,
-                    exact: true,
-                  }),
-                );
+              const control = page.getByTestId(selected.id).and(
+                page.getByRole(selected.role, {
+                  name: selected.name,
+                  exact: true,
+                }),
+              );
               if (id === "SAVE-03") {
                 await control.dblclick();
                 await page.locator("output[data-settled=true]").waitFor();
