@@ -1,15 +1,21 @@
-# TriageKit 1.9.0 · Mobile QA with Langflow
+# TriageKit 2.0.0 · Mobile QA with Langflow
 
-[Open Workspace](https://dorofei23.github.io/langflow-triagekit/) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
+[Run a live browser test](https://dorofei23.github.io/langflow-triagekit/?demo=browser) · [Open Workspace](https://dorofei23.github.io/langflow-triagekit/) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
 [![Checks](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml)
 [![Pages](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml)
 
-Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues, drafts a regression plan and shows how each stage reached its decision. A reviewer decides what to test or file.
+Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues, drafts a regression plan and shows how each stage reached its decision. The [Browser Agent](docs/browser.md) can run six supported scenarios in an isolated demo app. A reviewer decides what to test or file.
 
 [![TriageKit workspace with a single report field](docs/playground.png)](https://dorofei23.github.io/langflow-triagekit/)
 
 [Try the payment example](https://dorofei23.github.io/langflow-triagekit/?demo=auto) · [How Auto and plan versions work](docs/adaptive.md)
+
+## Reproduce a bug in the browser
+
+[Open Fieldnotes](https://dorofei23.github.io/langflow-triagekit/?demo=browser) and choose **Analyze & test**. Watch Save create two notes, inspect the evidence, then choose **Test fixed build**. Export the Playwright test to run the assertion independently. The [local runner](docs/browser.md) also records video and traces. No account or model download is required for the public example.
+
+[![Browser Agent with observed results and step snapshots](docs/browser.png)](https://dorofei23.github.io/langflow-triagekit/?demo=browser)
 
 ## First run
 
@@ -200,6 +206,7 @@ node test_judge.mjs
 node test_review.mjs
 node test_regression.mjs
 node test_adaptive.mjs
+node test_execution.mjs
 python benchmark.py --check
 npm run e2e
 ```

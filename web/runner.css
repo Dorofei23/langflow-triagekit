@@ -1,0 +1,109 @@
+.lab {
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+.lab h2 {
+  margin: 10px 0 4px;
+}
+.lab .label {
+  margin: 0;
+}
+.lab .between,
+.labGrid,
+.labStep,
+.observed {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.labGrid[hidden] {
+  display: none;
+}
+.labGrid {
+  margin-top: 12px;
+}
+.lab iframe {
+  width: 100%;
+  max-width: 360px;
+  height: 290px;
+  border: none;
+  border-radius: 14px;
+  pointer-events: none;
+}
+.labStep {
+  padding: 8px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.labStep svg {
+  color: var(--green);
+}
+.observed {
+  background: var(--wash);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  font-size: 13px;
+}
+.observed div {
+  flex: 1;
+}
+.observed strong {
+  display: block;
+  font-size: 20px;
+  margin-top: 4px;
+}
+.lab summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+.lab details {
+  margin: 16px 0;
+}
+.lab details button {
+  margin: 4px 8px 4px 0;
+}
+.captures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 12px;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.captures img {
+  width: 100%;
+  border-radius: 10px;
+  display: block;
+  margin-bottom: 8px;
+}
+.captures small,
+.lab > small {
+  display: block;
+  margin-top: 6px;
+}
+.lab button.contrastTest {
+  width: 100%;
+  color: var(--accent);
+  margin-top: 8px;
+}
+.labToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 20px auto 8px;
+}
+.labToggle input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+.labToggle small {
+  font-weight: 400;
+}

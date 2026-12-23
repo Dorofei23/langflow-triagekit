@@ -1,4 +1,4 @@
-# Workspace guide · 1.9
+# Workspace guide · 2.0
 
 [Open TriageKit](https://dorofei23.github.io/langflow-triagekit/)
 
@@ -8,6 +8,7 @@ Describe one mobile issue with an action, expected behavior and actual result. S
 
 | Task | Where to go |
 | --- | --- |
+| Run a browser test | Check **Test in demo app** or choose **Run in sandbox** on a supported plan. [Browser Agent guide](browser.md) |
 | Import a single report | Workspace → Import report. A non-empty .txt or .md file up to 2,000 characters replaces the report, screenshot and selected records. |
 | Extract text from a screenshot | Workspace → Screenshot. Review the extracted text before submitting. |
 | Select a model or add evidence | Workspace → Options. Select analysis mode, add documents or expand MCP investigation. |

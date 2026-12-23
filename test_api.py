@@ -18,6 +18,17 @@ class Dashboard(unittest.TestCase):
     def tearDownClass(cls):
         cls.client.__exit__(None, None, None)
 
+    def test_lab_isolation(self):
+        lab = self.client.get("/lab.html?route=SAVE-03&build=buggy")
+        self.assertEqual(lab.status_code, 200)
+        policy = lab.headers["content-security-policy"]
+        self.assertIn("frame-ancestors 'self'", policy)
+        self.assertIn("sandbox allow-scripts", policy)
+        self.assertIn("default-src 'none'", policy)
+        self.assertNotIn("allow-same-origin", policy)
+        main = self.client.get("/").headers["content-security-policy"]
+        self.assertIn("frame-ancestors 'none'", main)
+
     def test_reports(self):
         for report, route in [
             ("Клавиатура перекрывает кнопку сохранения", "INPUT-05"),

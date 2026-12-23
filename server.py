@@ -50,6 +50,13 @@ async def local_only(request: Request, next_handler):
         return JSONResponse({"detail": "JSON required"}, 415)
     response = await next_handler(request)
     response.headers["Cache-Control"] = "no-store"
+    if request.url.path == "/lab.html" and response.status_code == 200:
+        # Only the bundled demo document may be framed by Studio.
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+            "base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts"
+        )
+        return response
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
     )

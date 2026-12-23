@@ -2,6 +2,17 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 2.0.0 · Browser Agent
+
+[Run the demo](https://dorofei23.github.io/langflow-triagekit/?demo=browser) · [Execution guide](https://github.com/Dorofei23/langflow-triagekit/blob/v2.0.0/docs/browser.md)
+
+- Run six predefined scenarios from Workspace against buggy and fixed builds of Fieldnotes.
+- Inspect observed DOM states and step snapshots, stop a run, compare outcomes and reopen evidence from History.
+- Download a JSON report and standalone Playwright test. Use the local Chrome runner for native screenshots, video and traces.
+- Keep planning as the default. The demo runs in an isolated browser frame. Unrecognized or edited instructions never execute as code.
+
+Results apply to the bundled web fixtures only. Existing plans, agent workflows, reviews and manual runs remain available.
+
 ## 1.9.0 · Adaptive triage
 
 [Try the payment example](https://dorofei23.github.io/langflow-triagekit/?demo=auto) · [Guide](https://github.com/Dorofei23/langflow-triagekit/blob/v1.9.0/docs/adaptive.md)

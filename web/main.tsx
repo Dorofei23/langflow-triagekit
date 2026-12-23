@@ -1,3 +1,7 @@
+import { Runner } from "./runner";
+import { fixtureFor } from "./execution";
+const browserDemo =
+  new URLSearchParams(location.search).get("demo") === "browser";
 import { Guidance, Signal, Refine } from "./guidance";
 import {
   blocked,
@@ -121,13 +125,15 @@ function App() {
     team: "",
   });
   const ragDemo = new URLSearchParams(location.search).get("demo") === "rag";
+  const [sandbox, enableSandbox] = useState(browserDemo);
+  const [launch, setLaunch] = useState(false);
   const [options, configure] = useState(demo || ragDemo);
   const [allExamples, expand] = useState(false);
   const prompt = useRef<HTMLTextAreaElement>(null);
   const [text, write] = useState(
       smartDemo
         ? paymentExample
-        : demo || ragDemo || agentDemo
+        : browserDemo || demo || ragDemo || agentDemo
           ? examples[2][1]
           : "",
     ),
@@ -156,7 +162,14 @@ function App() {
   const passages = [...(useDocs ? docs : []), ...chosen.map(asPassage)];
 
   useEffect(() => {
-    if (smartDemo || reviewDemo || metricsDemo || demo || agentDemo) {
+    if (
+      browserDemo ||
+      smartDemo ||
+      reviewDemo ||
+      metricsDemo ||
+      demo ||
+      agentDemo
+    ) {
       wait(false);
       return;
     }
@@ -193,6 +206,7 @@ function App() {
   }, [dark]);
   function reset() {
     setRun(undefined);
+    setLaunch(false);
     setTrace([]);
     fail("");
   }
@@ -202,6 +216,7 @@ function App() {
       return;
     }
     reset();
+    if (!report) enableSandbox(false);
     expand(false);
     choose([]);
     restart((k) => k + 1);
@@ -378,11 +393,14 @@ function App() {
         setOcr("");
       }
       save((old) => [item, ...old].slice(0, 15));
+      setLaunch(sandbox && !reportOverride);
       setRun(item);
       setTrace(result.trace);
       if (page === 0)
         requestAnimationFrame(() =>
-          document.getElementById("result")?.scrollIntoView({ block: "start" }),
+          (
+            document.querySelector(".lab") || document.getElementById("result")
+          )?.scrollIntoView({ block: "start" }),
         );
     } catch (e) {
       if (!control.signal.aborted) fail(String(e));
@@ -528,7 +546,8 @@ function App() {
                         </>
                       ) : (
                         <>
-                          Generate test plan <ArrowRight />
+                          {sandbox ? "Analyze & test" : "Generate test plan"}{" "}
+                          <ArrowRight />
                         </>
                       )}
                     </button>
@@ -770,6 +789,20 @@ function App() {
                   </div>
                 </>
               )}
+              <label className="labToggle">
+                <input
+                  type="checkbox"
+                  checked={sandbox}
+                  disabled={busy}
+                  onChange={(e) => enableSandbox(e.target.checked)}
+                />
+                Test in demo app{" "}
+                {sandbox && (
+                  <small>
+                    · Fieldnotes, build A · supported scenarios only
+                  </small>
+                )}
+              </label>
               <small className="privacy">
                 <LockKeyhole />
                 {pages
@@ -797,12 +830,25 @@ function App() {
                 </div>
                 <p className="originalReport">{run.report}</p>
                 <Signal run={run} />
+                {fixtureFor(run.result.book?.id) ? (
+                  <Runner
+                    key={run.report}
+                    id={run.result.book!.id}
+                    session={run.versions?.[0].result || run.result}
+                    auto={launch}
+                  />
+                ) : (
+                  launch && (
+                    <p role="status">
+                      No matching sandbox scenario. Nothing was executed.
+                    </p>
+                  )
+                )}
                 <Output
                   key={history.indexOf(run) + run.report + run.result.mode}
                   run={run}
                   status={status}
                 >
-                  {" "}
                   {run.auto && !run.result.book && !blocked(run.result) && (
                     <Guidance
                       key={run.report}
@@ -938,6 +984,7 @@ function App() {
               busy={busy}
               remember={remember}
               sandbox={
+                browserDemo ||
                 smartDemo ||
                 reviewDemo ||
                 metricsDemo ||

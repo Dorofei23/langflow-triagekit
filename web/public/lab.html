@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  />
+  <title>Fieldnotes · Test application</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eef3f2;
+      color: #173d39;
+      font:
+        14px Arial,
+        sans-serif;
+    }
+    main {
+      height: 290px;
+      overflow: hidden;
+      position: relative;
+      padding: 18px;
+      background: linear-gradient(145deg, #f1f6f4, #e2eeeb);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: bold;
+      letter-spacing: -0.5px;
+      font-size: 17px;
+    }
+    small {
+      font: 11px Arial;
+      color: #41736a;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    h2 {
+      margin: 21px 0 10px;
+      font-size: 21px;
+    }
+    .snapshot,
+    input,
+    button,
+    output,
+    li {
+      font: 14px Arial;
+      display: block;
+      border: 1px solid #bed6cd;
+      border-radius: 9px;
+      width: 100%;
+      padding: 10px;
+      background: white;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      background: #166356;
+      color: white;
+      border: none;
+      margin: 8px 0;
+      font-weight: bold;
+    }
+    button:disabled {
+      background: #719a91;
+    }
+    output {
+      margin: 12px 0;
+      background: #ffffffb3;
+      font-weight: bold;
+    }
+    ul {
+      margin: 0;
+      padding: 0;
+      max-height: 54px;
+      overflow: hidden;
+    }
+    li {
+      font-size: 12px;
+      padding: 5px 9px;
+      border: none;
+      margin: 1px;
+    }
+    #keyboard {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 148px;
+      background: #b8ccca;
+      padding: 14px;
+      font: bold 15px/2.6 monospace;
+      text-align: center;
+      word-spacing: 6px;
+    }
+    .compact {
+      padding-top: 4px;
+    }
+    .compact h2 {
+      display: none;
+    }
+  </style>
+  <main>
+    <header>◈ Fieldnotes <small id="build"></small></header>
+    <h2></h2>
+    <section></section>
+    <output data-testid="observation"></output>
+    <ul></ul>
+  </main>
+  <script>
+    "use strict";
+    const params = new URLSearchParams(location.search),
+      route = params.get("route"),
+      fixed = params.get("build") === "fixed";
+    const $ = (s) => document.querySelector(s),
+      area = $("section"),
+      out = $("output"),
+      list = $("ul");
+    $("#build").textContent = fixed ? "Build B" : "Build A";
+    const errors = [];
+    addEventListener("error", (e) => errors.push(e.message));
+    function action(id, label, fn) {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.dataset.testid = id;
+      b.onclick = fn;
+      area.append(b);
+      return b;
+    }
+    function show(title) {
+      $("h2").textContent = title;
+      area.replaceChildren();
+    }
+    function field(text) {
+      const input = document.createElement("input");
+      input.value = text;
+      input.setAttribute("aria-label", "Note");
+      area.append(input);
+      return input;
+    }
+    function row(value) {
+      const li = document.createElement("li");
+      li.textContent = value;
+      list.append(li);
+    }
+    switch (route) {
+      case "SAVE-03": {
+        show("New note");
+        const note = field("Plan the spring release");
+        out.textContent = "0 records";
+        let pending = 0;
+        const save = action("save", "Save", () => {
+          pending++;
+          out.dataset.settled = "false";
+          if (fixed) save.disabled = true;
+          setTimeout(() => {
+            row(note.value);
+            if (!--pending) out.dataset.settled = "true";
+            out.textContent =
+              list.children.length +
+              (list.children.length === 1 ? " record" : " records");
+          }, 240);
+        });
+        break;
+      }
+      case "NAV-01": {
+        let position = 1;
+        function feed() {
+          show("Reading list");
+          out.textContent = "Row " + position;
+          action("scroll", "Jump to row 40", () => {
+            position = 40;
+            feed();
+          });
+          if (position === 40)
+            action("open", "Open note 40", () => {
+              show("Note 40");
+              out.textContent = "Reading note";
+              action("back", "Back to list", () => {
+                if (!fixed) position = 1;
+                feed();
+              });
+            });
+        }
+        feed();
+        break;
+      }
+      case "SYNC-02": {
+        let published = "Original";
+        show("Shared note");
+        out.textContent = published;
+        action("publish", "Edit from another session", () => {
+          published = "Updated";
+          show("Away from notes");
+          out.textContent = "Paused";
+          const cached = "Original";
+          action("resume", "Resume", () => {
+            show("Shared note");
+            out.textContent = fixed ? published : cached;
+          });
+        });
+        break;
+      }
+      case "LINK-04": {
+        show("Shared link");
+        out.textContent = "App closed";
+        const routes = { home: "All notes", 42: "Note 42" };
+        action("launch", "Open fieldnotes://note/42", () => {
+          const url = new URL("fieldnotes://note/42");
+          show("Library");
+          out.textContent = routes[fixed ? url.pathname.slice(1) : "home"];
+        });
+        break;
+      }
+      case "QUEUE-06": {
+        let disk = "",
+          pending = "";
+        show("Offline draft");
+        const draft = field("Meet at noon");
+        out.textContent = "Offline";
+        action("save", "Save offline", () => {
+          pending = draft.value;
+          if (fixed) disk = pending;
+          show("Waiting to sync");
+          out.textContent = "Pending";
+          action("restart", "Restart editor", () => {
+            pending = disk;
+            show("Editor restarted");
+            out.textContent = "Offline";
+            action("connect", "Reconnect", () => {
+              show("Synced notes");
+              out.textContent = pending || "No drafts";
+            });
+          });
+        });
+        break;
+      }
+      case "INPUT-05": {
+        show("Edit note");
+        const input = field("New title");
+        const button = action("submit", "Save", () => {
+          out.textContent = "Saved";
+        });
+        out.textContent = "Ready";
+        input.dataset.testid = "keyboard";
+        input.onclick = () => {
+          if ($("#keyboard")) return;
+          const keys = document.createElement("div");
+          keys.id = "keyboard";
+          keys.textContent =
+            "Q W E R T Y U I O P  A S D F G H J K L  Z X C V B N M";
+          $("main").append(keys);
+          if (fixed) $("main").className = "compact";
+          const check = () => {
+            const r = button.getBoundingClientRect();
+            out.textContent =
+              document.elementFromPoint(
+                r.x + r.width / 2,
+                r.y + r.height / 2,
+              ) === button
+                ? "Reachable"
+                : "Covered";
+          };
+          check();
+          addEventListener("resize", check);
+        };
+        break;
+      }
+      default:
+        show("Select a fixture");
+        out.textContent = "Unavailable";
+    }
+    function snapshot() {
+      const root = $("main").cloneNode(true);
+      root.querySelectorAll("input").forEach((el, i) => {
+        const copy = document.createElement("div");
+        copy.className = "snapshot";
+        copy.textContent = document.querySelectorAll("input")[i].value;
+        el.replaceWith(copy);
+      });
+      root.prepend($("style").cloneNode(true));
+      return new XMLSerializer().serializeToString(root);
+    }
+    addEventListener(
+      "message",
+      (e) => {
+        if (e.source !== parent || e.data !== "connect" || !e.ports[0]) return;
+        const port = e.ports[0];
+        port.onmessage = async ({ data: id }) => {
+          try {
+            if (id !== "inspect") {
+              const el = Array.from(
+                document.querySelectorAll("[data-testid]"),
+              ).find((n) => n.dataset.testid === id);
+              if (!el || el.disabled) throw Error("Control unavailable");
+              el.click();
+              if (id === "save" && route === "SAVE-03") {
+                el.click();
+                await new Promise((resolve) => setTimeout(resolve, 360));
+              }
+            }
+            port.postMessage({
+              html: snapshot(),
+              width: innerWidth,
+              actual: out.textContent,
+              errors,
+              route,
+              build: fixed ? "fixed" : "buggy",
+            });
+          } catch (err) {
+            port.postMessage({ error: String(err) });
+          }
+        };
+      },
+      { once: true },
+    );
+  </script>
+</html>

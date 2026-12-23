@@ -14,7 +14,7 @@ The roadmap records intent. Only tagged releases are shipped.
 | 1.7.0 | Released | Manual regression runs, retest history and review import |
 | 1.8.0 | Released | Simplified workspace, report import, history and direct handoff to review and manual runs |
 | 1.9.0 | Released | Adaptive routing, inline questions, evidence explanations and reversible plan edits |
-| 2.0 | Exploration | Isolated test execution with human approval and reproducible evidence |
+| 2.0.0 | Released | Opt-in Browser Agent, six isolated demo scenarios, observable outcomes and local Playwright replay |
 
 ## Release procedure
 

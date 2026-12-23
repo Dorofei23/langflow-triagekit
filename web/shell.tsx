@@ -170,8 +170,7 @@ export function Hero() {
         Turn bugs into <em>test plans</em>
       </h1>
       <p>
-        Describe a mobile issue to get steps to reproduce it and a regression
-        check.
+        Describe a mobile bug. Get a test plan or watch it run in a demo app.
       </p>
     </div>
   );
