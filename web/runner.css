@@ -107,3 +107,41 @@
 .labToggle small {
   font-weight: 400;
 }
+.repair,
+.healPrompt {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--wash);
+  font-size: 14px;
+  margin: 10px 0;
+}
+.repair b {
+  color: var(--accent);
+}
+.replayBar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.replayBar select {
+  max-width: 100%;
+  width: auto;
+  flex: 1;
+  min-width: 170px;
+}
+.lab .pastRun {
+  display: block;
+  text-align: left;
+  font-size: 13px;
+  width: 100%;
+  white-space: normal;
+}
+.repeatLab small {
+  display: block;
+  margin: 10px 0;
+}
+.healPrompt button {
+  margin-right: 6px;
+}

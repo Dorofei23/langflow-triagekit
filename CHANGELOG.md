@@ -2,6 +2,17 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 2.1.0 · Self-healing and replay
+
+[Try the changed UI](https://dorofei23.github.io/langflow-triagekit/?demo=heal) · [Execution guide](https://github.com/Dorofei23/langflow-triagekit/blob/v2.1.0/docs/browser.md#self-healing-and-replay)
+
+- Recover a missing control by role and known label across six Fieldnotes scenarios. Inspect the replacement alongside the result.
+- Confirm ambiguous matches before a click. Stop on unknown targets or unexpected observations.
+- Replay a scenario once or three times in clean sandboxes and inspect the last eight attempts in Workspace.
+- Export resolved Playwright locators and JSON evidence. Run repeated comparisons in Chrome with `npm run agent -- all both updated 2`.
+
+Matching is rule-based and scoped to the demo app. The original assertions stay unchanged. Local unattended runs stop on ambiguity.
+
 ## 2.0.0 · Browser Agent
 
 [Run the demo](https://dorofei23.github.io/langflow-triagekit/?demo=browser) · [Execution guide](https://github.com/Dorofei23/langflow-triagekit/blob/v2.0.0/docs/browser.md)

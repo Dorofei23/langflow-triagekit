@@ -1,4 +1,4 @@
-# TriageKit 2.0.0 · Mobile QA with Langflow
+# TriageKit 2.1.0 · Mobile QA with Langflow
 
 [Run a live browser test](https://dorofei23.github.io/langflow-triagekit/?demo=browser) · [Open Workspace](https://dorofei23.github.io/langflow-triagekit/) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
@@ -10,6 +10,10 @@ Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues
 [![TriageKit workspace with a single report field](docs/playground.png)](https://dorofei23.github.io/langflow-triagekit/)
 
 [Try the payment example](https://dorofei23.github.io/langflow-triagekit/?demo=auto) · [How Auto and plan versions work](docs/adaptive.md)
+
+## Try self-healing and replay
+
+[Open the redesigned editor](https://dorofei23.github.io/langflow-triagekit/?demo=heal) and choose **Analyze & test**. The Save button now has a different ID and label. Inspect the replacement above the evidence, then expand **Replay options & history** to repeat the test or try two matching buttons. [How matching and confirmation work](docs/browser.md#self-healing-and-replay)
 
 ## Reproduce a bug in the browser
 

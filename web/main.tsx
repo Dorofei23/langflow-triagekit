@@ -1,7 +1,8 @@
 import { Runner } from "./runner";
 import { fixtureFor } from "./execution";
+const healingDemo = new URLSearchParams(location.search).get("demo") === "heal";
 const browserDemo =
-  new URLSearchParams(location.search).get("demo") === "browser";
+  healingDemo || new URLSearchParams(location.search).get("demo") === "browser";
 import { Guidance, Signal, Refine } from "./guidance";
 import {
   blocked,
@@ -836,6 +837,7 @@ function App() {
                     id={run.result.book!.id}
                     session={run.versions?.[0].result || run.result}
                     auto={launch}
+                    updated={healingDemo}
                   />
                 ) : (
                   launch && (

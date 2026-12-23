@@ -38,3 +38,28 @@ for (const unknown of [
 console.log(
   "Six sandbox contracts, intermediate states and unknown route guards passed",
 );
+import { candidates, bind } from "./web/healing.ts";
+const role = "button",
+  changed = { id: "commit", name: "Save note", role };
+const match = (controls, choice) => bind("SAVE-03", "save", controls, choice);
+assert.equal(match([changed]).method, "healed");
+assert.equal(match([changed, { ...changed, id: "save" }]).method, "matched");
+const two = [changed, { ...changed, id: "store", name: "Store note" }];
+assert.throws(() => match(two), /Confirmation/);
+assert.throws(() => match(two, "old"));
+assert.equal(match(two, "commit").method, "confirmed");
+for (const controls of [
+  [],
+  [changed, changed],
+  [{ ...changed, role: "textbox" }],
+  [{ ...changed, name: "Delete note" }],
+  [{ ...changed, id: "../foo" }],
+])
+  assert.throws(() => match(controls));
+assert.equal(candidates("QUEUE-06", "save", [changed]).length, 0);
+assert.throws(() => target("NAV-01", "fixed", "ambiguous"));
+assert.throws(() => target("SAVE-03", "buggy", "missing"));
+assert.throws(() => replay("SAVE-03", "fixed", "updated", []));
+console.log(
+  "Ambiguity, changed role, unknown label, stale choice and invalid layout guards passed",
+);

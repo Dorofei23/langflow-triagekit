@@ -15,6 +15,7 @@ The roadmap records intent. Only tagged releases are shipped.
 | 1.8.0 | Released | Simplified workspace, report import, history and direct handoff to review and manual runs |
 | 1.9.0 | Released | Adaptive routing, inline questions, evidence explanations and reversible plan edits |
 | 2.0.0 | Released | Opt-in Browser Agent, six isolated demo scenarios, observable outcomes and local Playwright replay |
+| 2.1.0 | Released | Role and label recovery, ambiguity confirmation, isolated replay and attempt history |
 
 ## Release procedure
 

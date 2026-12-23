@@ -123,8 +123,25 @@
     $("#build").textContent = fixed ? "Build B" : "Build A";
     const errors = [];
     addEventListener("error", (e) => errors.push(e.message));
+    const layout = params.get("layout") || "classic";
+    const updated = layout !== "classic";
+    const variants = {
+      save:
+        route === "QUEUE-06"
+          ? ["enqueue", "Queue draft"]
+          : ["commit", "Save note"],
+      scroll: ["jump", "Go to row 40"],
+      open: ["read", "Read note 40"],
+      back: ["return", "Return to list"],
+      publish: ["update", "Publish update"],
+      resume: ["restore", "Resume notes"],
+      launch: ["view", "View note 42"],
+      restart: ["reload", "Relaunch editor"],
+      connect: ["online", "Go online"],
+    };
     function action(id, label, fn) {
       const b = document.createElement("button");
+      if (updated && variants[id]) [id, label] = variants[id];
       b.textContent = label;
       b.dataset.testid = id;
       b.onclick = fn;
@@ -165,6 +182,11 @@
               (list.children.length === 1 ? " record" : " records");
           }, 240);
         });
+        if (layout === "ambiguous") {
+          action("store", "Store note", () => {
+            out.textContent = "Stored locally";
+          });
+        }
         break;
       }
       case "NAV-01": {
@@ -246,7 +268,8 @@
           out.textContent = "Saved";
         });
         out.textContent = "Ready";
-        input.dataset.testid = "keyboard";
+        input.dataset.testid = updated ? "title" : "keyboard";
+        if (updated) input.setAttribute("aria-label", "Note title");
         input.onclick = () => {
           if ($("#keyboard")) return;
           const keys = document.createElement("div");
@@ -274,6 +297,25 @@
         show("Select a fixture");
         out.textContent = "Unavailable";
     }
+    function controls() {
+      return Array.from(
+        area.querySelectorAll("button[data-testid],input[data-testid]"),
+      )
+        .filter(
+          (el) =>
+            !el.disabled &&
+            el.checkVisibility({
+              visibilityProperty: true,
+              opacityProperty: true,
+            }) &&
+            el.getClientRects().length,
+        )
+        .map((el) => ({
+          id: el.dataset.testid,
+          role: el.tagName === "BUTTON" ? "button" : "textbox",
+          name: el.getAttribute("aria-label") || el.textContent.trim(),
+        }));
+    }
     function snapshot() {
       const root = $("main").cloneNode(true);
       root.querySelectorAll("input").forEach((el, i) => {
@@ -290,12 +332,21 @@
       (e) => {
         if (e.source !== parent || e.data !== "connect" || !e.ports[0]) return;
         const port = e.ports[0];
-        port.onmessage = async ({ data: id }) => {
+        port.onmessage = async ({ data: request }) => {
+          const id = request.key;
           try {
             if (id !== "inspect") {
+              const choices = controls().filter(
+                (c) =>
+                  c.id === request.id &&
+                  c.role === request.role &&
+                  c.name === request.name,
+              );
+              if (choices.length !== 1)
+                throw Error("Target changed before click");
               const el = Array.from(
                 document.querySelectorAll("[data-testid]"),
-              ).find((n) => n.dataset.testid === id);
+              ).find((n) => n.dataset.testid === request.id);
               if (!el || el.disabled) throw Error("Control unavailable");
               el.click();
               if (id === "save" && route === "SAVE-03") {
@@ -304,6 +355,7 @@
               }
             }
             port.postMessage({
+              controls: controls(),
               html: snapshot(),
               width: innerWidth,
               actual: out.textContent,

@@ -1,8 +1,23 @@
-# Browser Agent · TriageKit 2.0
+# Browser Agent · TriageKit 2.1
 
 [Open the duplicate-save demo](https://dorofei23.github.io/langflow-triagekit/?demo=browser). Select **Analyze & test**, watch Fieldnotes run and choose **Test fixed build**. A fresh editor should show one record instead of two. Select a snapshot to download it. **Evidence JSON** includes elapsed times, observations, errors and images. **Playwright test** downloads an executable regression assertion.
 
 ![Observed changes after a double submission](browser.png)
+
+## Self-healing and replay
+
+[Open the changed UI](https://dorofei23.github.io/langflow-triagekit/?demo=heal). Select **Analyze & test**. The duplicate-save scenario expects a button with test ID `save`. Fieldnotes now renders `commit` with the label **Save note**. The agent locates it, records the change, performs the original double activation and still expects one record. The defect remains visible.
+
+![Updated editor and replay controls](healing.png)
+
+- **Run again** repeats the displayed build and layout. **Test fixed build** preserves the layout and changes the build.
+- Expand **Replay options & history** to change the UI for the next replay. Choose **Replay once** or **Run 3 times**. Each attempt starts from a clean instance and checks intermediate and final states again. An inconclusive result or Stop ends the series. The summary shows outcomes up to the selected attempt.
+- For Duplicate save, choose **Two matching buttons**. Neither button receives a click until you choose. **Save note** submits the note. **Store note** produces an unexpected observation and an inconclusive result. Stop or wait 60 seconds to cancel. Confirmation applies to one attempt only.
+- Select a prior attempt to inspect or export its evidence. Each analysis keeps its last eight attempts in the current tab, shared across plan edits. Leaving during execution cancels the run. Clearing report history or reloading removes these records.
+
+Both the iframe driver and local Playwright runner use the [same resolver](../web/healing.ts). Visible enabled controls must have a unique test ID, the expected control type and a recognized label. Matching normalizes case and spaces. A compatible original ID takes priority. If it disappears, only one compatible replacement may be selected automatically. Missing candidates stop the run. This is a deterministic vocabulary for Fieldnotes. It does not learn new labels or send screenshots to an LLM.
+
+The JSON report records the layout, original key, resolved ID, role, label and decision for each action. Exported regression tests pin the resolved controls and check their accessible names. They retain the original assertions. They do not search for another replacement at runtime.
 
 ## What runs
 
@@ -23,7 +38,7 @@ The existing triage pipeline picks a playbook. The Browser Agent maps its ID to 
 
 ## Isolation and evidence
 
-Pages and Studio run a fresh scripted iframe with an opaque origin for each build. A private MessageChannel carries predefined action IDs and DOM observations. The frame has no access to application storage or remote resources. The public runner dispatches DOM actions, including two Save activations. It renders cloned DOM snapshots to PNG. If the browser cannot render them, the step remains available as text. The latest run and comparison stay with the report in tab memory. Download evidence before clearing history or reloading.
+Pages and Studio run a fresh scripted iframe with an opaque origin for each build. A private MessageChannel carries predefined action IDs and DOM observations. The frame has no access to application storage or remote resources. The public runner dispatches DOM actions, including two Save activations. It renders cloned DOM snapshots to PNG. If the browser cannot render them, the step remains available as text. The latest eight attempts stay with the report in tab memory. Download evidence before clearing history or reloading.
 
 ## Independent Playwright run
 
@@ -34,9 +49,10 @@ npm ci --ignore-scripts
 npx playwright install chromium
 npm run agent -- SAVE-03 buggy
 npm run agent -- all both
+npm run agent -- all both updated 2
 ```
 
-The CLI accepts a playbook ID or `all` and a build of `buggy`, `fixed` or `both`. It intercepts the fixture document from disk, blocks other requests and creates a clean Chrome context for each run. Playwright drives the real controls and captures native screenshots, video, trace, console errors, request failures and response statuses in `.cache/browser/run-*/`. Each directory includes a JSON report and a standalone test. Inspect the trace with `npx playwright show-trace path/to/trace.zip`. Keep generated artifacts local unless reviewed for disclosure.
+The CLI accepts a playbook ID or `all`, a build of `buggy`, `fixed` or `both`, an optional layout (`classic`, `updated`, or `ambiguous` for SAVE-03), and a repetition count from 1 to 3. Defaults are SAVE-03, buggy, classic and one attempt. The CLI has no confirmation dialog. An ambiguous match stops retries for that case, records an inconclusive result and sets a nonzero exit code. It intercepts the fixture document from disk, blocks other requests and creates a clean Chrome context for each run. Playwright drives the real controls and captures native screenshots, video, trace, console errors, request failures and response statuses in `.cache/browser/run-*/`. Each directory includes a JSON report and a standalone test. Inspect the trace with `npx playwright show-trace path/to/trace.zip`. Keep generated artifacts local unless reviewed for disclosure.
 
 The CLI verifies the expected outcome of each fixture, including the known defect on A. An exported regression test always asserts correct behavior, so it should fail on A and pass on B. Place the downloaded file in a Playwright test directory and run it with Chrome. By default it opens the public fixture. Set `BASE_URL` to a trusted directory URL ending in a slash to run against your own hosted copy of Fieldnotes. Arbitrary applications require adapting the locators, steps and assertions. No server accepts an arbitrary test URL.
 

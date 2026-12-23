@@ -1,3 +1,4 @@
+import type { Layout, Binding } from "./healing.ts";
 export type Build = "buggy" | "fixed";
 type Fixture = {
   title: string;
@@ -82,20 +83,40 @@ export function verdict(f: Fixture, values: string[]) {
       ? "Reproduced"
       : "Inconclusive";
 }
-export function target(id: string, build: Build) {
-  if (!fixtureFor(id) || !["buggy", "fixed"].includes(build))
+export function target(id: string, build: Build, layout: Layout = "classic") {
+  if (
+    !["classic", "updated", "ambiguous"].includes(layout) ||
+    (layout === "ambiguous" && id !== "SAVE-03") ||
+    !fixtureFor(id) ||
+    !["buggy", "fixed"].includes(build)
+  )
     throw Error("Unknown sandbox");
-  return "lab.html?route=" + id + "&build=" + build;
+  return "lab.html?route=" + id + "&build=" + build + "&layout=" + layout;
 }
-export function replay(id: string, build: Build) {
+export function replay(
+  id: string,
+  build: Build,
+  layout: Layout = "classic",
+  bindings: Binding[] = [],
+) {
   const f = fixtureFor(id)!;
   const lines = f.steps.map(([key, , state]) => {
+    const binding = bindings.find((b) => b.key === key);
+    if (layout !== "classic" && key !== "inspect" && !binding)
+      throw Error("Incomplete execution");
     const action =
       key === "inspect"
         ? ""
-        : '  await page.getByTestId("' +
-          key +
-          '").' +
+        : (binding
+            ? "  await expect(page.getByTestId(" +
+              JSON.stringify(binding.id) +
+              ")).toHaveAccessibleName(" +
+              JSON.stringify(binding.name) +
+              ");\n"
+            : "") +
+          "  await page.getByTestId(" +
+          JSON.stringify(binding?.id || key) +
+          ")." +
           (id === "SAVE-03" ? "dblclick" : "click") +
           "();\n";
     return (
@@ -113,7 +134,7 @@ export function replay(id: string, build: Build) {
     "// Regression assertion. Build A should fail. Point BASE_URL at your own fixture directory.",
     'test("' + id + ' regression", async ({page}) => {',
     '  await page.goto(new URL("' +
-      target(id, build) +
+      target(id, build, layout) +
       '", process.env.BASE_URL || "https://dorofei23.github.io/langflow-triagekit/").href);',
     ...lines,
     "});",
