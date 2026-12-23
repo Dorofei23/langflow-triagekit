@@ -18,7 +18,8 @@ The roadmap records intent. Only tagged releases are shipped.
 | 2.1.0 | Released | Role and label recovery, ambiguity confirmation, isolated replay and attempt history |
 | 2.2.0 | Released | Automated Playwright regression, GitHub Actions deployment gate and build report |
 | 2.3.0 | Released | Guided home, one-click sandbox comparison, report copying and recorded walkthrough |
+| 2.4.0 | Released | Local Runner for authorized web apps, optional Qwen planning, live snapshots and portable checks |
 
 ## Release procedure
 
-Use `npm version patch --no-git-tag-version` for compatible fixes or `npm version minor --no-git-tag-version` for compatible features. Reserve major versions for breaking changes. Add a section headed `## X.Y.Z · Name` to CHANGELOG.md, update documentation and commit the lockfile. Push to main. Check the public sample and both CI workflows. Run **Publish version** on main to create a GitHub Release using that section. The workflow checks both push runs and the current head. It never moves an existing tag.
+Use `npm version patch --no-git-tag-version` for compatible fixes or `npm version minor --no-git-tag-version` for compatible features. Reserve major versions for breaking changes. Add a section headed `## X.Y.Z · Name` to CHANGELOG.md, align the Local Runner version and download URL, update documentation and commit the lockfile. Push to main. Check the public sample and both CI workflows. Run **Publish version** on main to create a GitHub Release using that section. The workflow checks both push runs and the current head. It never moves an existing tag.

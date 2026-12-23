@@ -1,4 +1,6 @@
-# Browser Agent · TriageKit 2.1
+# Browser Agent · Fieldnotes sandbox
+
+For a website you control, see [Local Runner](local-runner.md).
 
 [Open the duplicate-save demo](https://dorofei23.github.io/langflow-triagekit/?demo=browser). Select **Analyze & test**, watch Fieldnotes run and choose **Test fixed build**. A fresh editor should show one record instead of two. Select a snapshot to download it. **Evidence JSON** includes elapsed times, observations, errors and images. **Playwright test** downloads an executable regression assertion.
 

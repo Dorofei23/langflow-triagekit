@@ -1,3 +1,4 @@
+import { Local } from "./local";
 import { Home, LiveDemo } from "./home";
 import { CiView, ciDemo } from "./ciView";
 import { Runner } from "./runner";
@@ -120,15 +121,17 @@ function App() {
   );
   const [current, setCurrent] = useState(1);
   const [page, go] = useState(
-      reviewDemo
-        ? 7
-        : metricsDemo
-          ? 6
-          : agentDemo
-            ? 5
-            : new URLSearchParams(location.search).has("demo")
-              ? 0
-              : 9,
+      new URLSearchParams(location.search).get("demo") === "app"
+        ? 11
+        : reviewDemo
+          ? 7
+          : metricsDemo
+            ? 6
+            : agentDemo
+              ? 5
+              : new URLSearchParams(location.search).has("demo")
+                ? 0
+                : 9,
     ),
     [dark, theme] = useState(false);
   const [status, setStatus] = useState<Status>({
@@ -461,6 +464,7 @@ function App() {
             busy={busy}
             own={openWorkspace}
             launch={() => visit(10)}
+            testApp={() => visit(11)}
             example={(i) => {
               start(examples[i][1]);
               select(-1);
@@ -472,6 +476,7 @@ function App() {
             }}
           />
         )}
+        {page === 11 && <Local back={() => visit(9)} />}
         {page === 10 && <LiveDemo own={openWorkspace} back={() => visit(9)} />}
         {page !== 0 && page < 9 && (
           <div className="between intro">

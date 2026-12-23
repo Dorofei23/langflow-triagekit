@@ -31,4 +31,4 @@ Choose **Use my own report** or [open Workspace](https://dorofei23.github.io/lan
 
 For practice, start with a role on Home. Developers can export a duplicate-save test, QA can check an offline draft, and product managers can turn lost scroll position into a ticket. Each example opens an editable report.
 
-The [Browser Agent](browser.md) runs six supported cases in the sample app. It cannot access your app or device. Verify your own fix separately. See the [Workspace guide](workspace.md) for review, data handling, integrations and model settings.
+The [sample app](browser.md) supports six scenarios. Choose [Test your app](local-runner.md) on Home to run a separate Chrome check against your own site. Verify native apps on real devices. See the [Workspace guide](workspace.md) for review, data handling, integrations and model settings.

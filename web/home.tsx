@@ -167,9 +167,10 @@ type Props = {
   own: () => void;
   example: (i: number) => void;
   launch: () => void;
+  testApp: () => void;
   busy: boolean;
 };
-export function Home({ own, example, launch, busy }: Props) {
+export function Home({ own, example, launch, testApp, busy }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const film = useRef<HTMLVideoElement>(null);
   return (
@@ -186,19 +187,24 @@ export function Home({ own, example, launch, busy }: Props) {
             into a <em>test plan.</em>
           </h1>
           <p>
-            Paste a customer complaint. Get clear steps to reproduce it, what to
-            check, and a report you can share with your team.
+            Watch a bug reproduced in our demo or run a check on your own web
+            app. Get screenshots and a reusable Playwright test.
           </p>
           <div className="cta23">
             <button className="primary" onClick={launch}>
               <Play />
               Try live demo
             </button>
-            <button onClick={own}>
-              Use my own report <ArrowRight />
+            <button onClick={testApp}>
+              Test your app <ArrowRight />
             </button>
           </div>
-          <small>No sign-up. Watch a real test run in our sample app.</small>
+          <small>
+            Just need a plan?{" "}
+            <button className="own24" onClick={own}>
+              Use my own report
+            </button>
+          </small>
         </div>
         <Preview />
       </div>

@@ -1,6 +1,6 @@
 {
   "name": "triagekit",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,10 @@
     "build:pages": "tsc --noEmit && vite build web --mode pages --base ./ --outDir ../pages --emptyOutDir && node assets.mjs pages && python build_pages.py",
     "e2e": "playwright test",
     "agent": "node browser-agent.mjs",
-    "regression": "node ci/regression.mjs"
+    "regression": "node ci/regression.mjs",
+    "local-runner": "node local-runner/cli.mjs",
+    "check:runner": "node test_local.mjs",
+    "pack:runner": "npm pack ./local-runner --pack-destination .cache"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

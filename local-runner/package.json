@@ -1,0 +1,19 @@
+{
+  "name": "triagekit-runner",
+  "version": "2.4.0",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "triagekit-runner": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "browser.mjs"
+  ],
+  "engines": {
+    "node": ">=22.16"
+  },
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}

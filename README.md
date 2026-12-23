@@ -1,15 +1,19 @@
-# TriageKit 2.3.0 · Mobile QA with Langflow
+# TriageKit 2.4.0 · Web and mobile QA with Langflow
 
-[Open TriageKit](https://dorofei23.github.io/langflow-triagekit/) · [Open Workspace](https://dorofei23.github.io/langflow-triagekit/?demo=workspace) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
+[Open TriageKit](https://dorofei23.github.io/langflow-triagekit/) · [Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app) · [Open Workspace](https://dorofei23.github.io/langflow-triagekit/?demo=workspace) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
 [![Checks](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml)
 [![Pages](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml)
 
-Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues, drafts a regression plan and shows how each stage reached its decision. The [Browser Agent](docs/browser.md) can run six supported scenarios in an isolated demo app. A reviewer decides what to test or file.
+**Test your app** runs a real check in local Chrome. Enter your web app URL and try `Click "Add to cart", reload and expect "1 item"`. Pair the [Local Runner](docs/local-runner.md) with a one-time code, review the steps and run. Compare screenshots, copy the result or export a Playwright test. Use a same-origin test environment and synthetic data.
+
+[![Test your own app](docs/local-form.png)](https://dorofei23.github.io/langflow-triagekit/?demo=app)
+
+**Need a plan?** Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues, drafts a regression plan and shows how each stage reached its decision. The [Browser Agent](docs/browser.md) can run six supported scenarios in an isolated demo app. A reviewer decides what to test or file.
 
 Choose **Try live demo** to run the same double save on two builds of Fieldnotes. Compare the screenshots and record counts, then export the evidence or try your own report.
 
-[Watch the 38-second walkthrough (MP4)](https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.3.0/walkthrough.mp4) · [First run and examples](docs/experience.md)
+[Watch the 38-second sample app walkthrough (MP4)](https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.3.0/walkthrough.mp4) · [First run and examples](docs/experience.md)
 
 [![One click runs a browser test before and after the fix. Two saved records become one.](docs/triagekit.gif)](https://dorofei23.github.io/langflow-triagekit/)
 

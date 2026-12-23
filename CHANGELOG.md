@@ -2,6 +2,16 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 2.4.0 · Test your app
+
+- [Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app) opens a short form for the app URL, scenario and desktop or mobile layout. The existing sandbox and report editor stay available.
+- Run the attached Local Runner package with Node.js 22.16+ and Chrome. Pair once, review the steps and follow snapshots from a fresh local Playwright session. [Setup and examples](https://github.com/Dorofei23/langflow-triagekit/blob/v2.4.0/docs/local-runner.md)
+- Use explicit click, fill and reload steps with one final visible text assertion. On Pages, optional on-device Qwen drafts a simple button scenario and suggests a follow-up after execution.
+- Compare before and after, enlarge screenshots, rerun, copy a report or export JSON evidence and a standalone Playwright spec.
+- CI now checks the runner against an independent store fixture and executes the exported test.
+
+Use an authorized single-origin web test environment. Write requests need explicit opt-in. Mobile emulates a viewport in Chrome. Native apps and cross-origin login are outside this release. The attached GIF and video cover the no-install sample app.
+
 ## 2.3.0 · From a bug report to a verified example
 
 - [Open TriageKit](https://dorofei23.github.io/langflow-triagekit/) and choose **Try live demo**. A single click runs the double-save scenario on two sandbox builds. Compare the observed counts and screenshots, replay or export the evidence.
