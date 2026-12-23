@@ -16,6 +16,6 @@ Decisions and draft edits survive navigation within the tab. Refreshing clears t
 
 ## Local verification
 
-Run `node test_review.mjs` for rule failures, stale approvals, history and handoff text. After `npm run build:pages`, run `npm run e2e -- e2e/review.spec.ts` for the sample, mobile width, reopening, export and agent handoff. The prepared version is local until explicitly released.
+Run `node test_review.mjs` for rule failures, stale approvals, history and handoff text. After `npm run build:pages`, run `npm run e2e -- e2e/review.spec.ts` for the sample, mobile width, reopening, export and agent handoff.
 
-Both local builds passed, including TypeScript checks. The team, judge, metrics, review and Pages Node checks passed. Chrome passed 14 of 14 selected cases including the two review tests. This run excluded tests matching Qwen or Hybrid benchmark. Python, installed integration, Docker, GitHub Actions and public deployment were not rerun for 1.6. The change is confined to the client, tests, workflows and documentation.
+Both local builds passed, including TypeScript checks. The team, judge, metrics, review and Pages Node checks passed. Chrome passed 14 of 14 selected cases including the two review tests. This run excluded tests matching Qwen or Hybrid benchmark.

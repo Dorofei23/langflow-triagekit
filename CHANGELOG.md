@@ -4,6 +4,8 @@ Stable versions use Semantic Versioning. The package version drives the UI, page
 
 ## 1.6.0 · Human review
 
+[Open the review queue](https://dorofei23.github.io/langflow-triagekit/?demo=review) · [Workflow and limits](https://github.com/Dorofei23/langflow-triagekit/blob/v1.6.0/docs/review.md)
+
 - Move a proposed plan from Agents into a tab-local review queue. Try the duplicate-save example at `?demo=review`.
 - Edit actions and expected results with immediate rule feedback. Inspect original advice and explain approval or requested changes.
 - Reopening a decision invalidates approval. Export the decision history as JSON or the approved manual test as Markdown.
