@@ -1,6 +1,6 @@
 # Test your own web app
 
-[Open Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app) · [Get the CLI archive](https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.5.1/triagekit-runner-2.5.1.tgz)
+[Open Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app) · [Get the CLI archive](https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.6.0/triagekit-runner-2.6.0.tgz)
 
 Run a short, repeatable browser check against a web app you control. Use an isolated test account with synthetic data. For a tour without any installation, choose **Try live demo** on Home.
 
@@ -13,7 +13,7 @@ Run a short, repeatable browser check against a web app you control. Use an isol
 3. Select **Set up Local Runner** and run the displayed command in a terminal. For a development app at http://localhost:3000 the public site uses this command.
 
 ```sh
-npx https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.5.1/triagekit-runner-2.5.1.tgz http://localhost:3000
+npx https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.6.0/triagekit-runner-2.6.0.tgz http://localhost:3000
 ```
 
 4. Keep the terminal open. Paste the one-time code into TriageKit and select **Connect runner**. If Chrome prompts for local network access, allow it only for the trusted TriageKit page. Verify the origin on screen.
@@ -28,7 +28,7 @@ From this repository, run `npm ci --ignore-scripts` then `npm run local-runner -
 
 ![The sample store records three clicks and expects one item](record-demo.png)
 
-For your own site, use Local Runner 2.5 with a graphical desktop.
+For your own site, use Local Runner 2.6 with a graphical desktop.
 
 1. Choose **Record actions** in [Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app). Pair as above and select **Start recording**. The runner opens a new Chrome window. If manual login is enabled, complete it before starting the recording in the terminal.
 2. Wait for the red recording indicator. Click labelled controls, edit ordinary text fields and reload the page as needed. Move focus away from a field to commit it. Recording performs real actions. Only use disposable test data.

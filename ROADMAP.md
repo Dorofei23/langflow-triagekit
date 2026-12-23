@@ -21,7 +21,8 @@ The roadmap records intent. Only tagged releases are shipped.
 | 2.4.0 | Released | Local Runner for authorized web apps, optional Qwen planning, live snapshots and portable checks |
 | 2.5.0 | Released | Record Chrome actions, pick an assertion, review and replay, export a Playwright check |
 | 2.5.1 | Released | Wait for Chrome shutdown before restarting a recording |
+| 2.6.0 | Released | Task-based home, guided setup, result summaries and searchable documentation |
 
 ## Release procedure
 
-Use `npm version patch --no-git-tag-version` for compatible fixes or `npm version minor --no-git-tag-version` for compatible features. Reserve major versions for breaking changes. Add a section headed `## X.Y.Z · Name` to CHANGELOG.md, align the Local Runner version and download URL, update documentation and commit the lockfile. Push to main. Check the public sample and both CI workflows. Run **Publish version** on main to create a GitHub Release using that section. The workflow checks both push runs and the current head. It never moves an existing tag.
+Use `npm version patch --no-git-tag-version` for compatible fixes or `npm version minor --no-git-tag-version` for compatible features. Reserve major versions for breaking changes. Add a section headed `## X.Y.Z · Name` to CHANGELOG.md, align the Local Runner version and download URL, update documentation and commit the lockfile. Update the release tour in `web/docs26.tsx` and guides in `web/guides.json`. Regenerate with `node docs/index.mjs` and run `node docs/index.mjs --check`. Push to main. Check the public sample and both CI workflows. Run **Publish version** on main to create a GitHub Release using that section. The workflow checks both push runs and the current head. It never moves an existing tag.

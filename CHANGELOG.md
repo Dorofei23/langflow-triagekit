@@ -2,6 +2,19 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 2.6.0 · Simpler navigation and searchable guides
+
+[Open TriageKit](https://dorofei23.github.io/langflow-triagekit/) · [Search Docs](https://dorofei23.github.io/langflow-triagekit/?demo=docs) · [What’s new](https://dorofei23.github.io/langflow-triagekit/?demo=new)
+
+- Start with a task on Home. History and Help stay visible. More groups Workspace and specialist tools.
+- Connect Local Runner in three steps and return to your draft.
+- Read a result summary and see a suggested next action after planning, recording or running a test.
+- Watch short GIFs for the demo, planning, recording and setup on demand.
+- Open What’s new for a guided tour of this release.
+- Search 15 guides with examples, direct links and detailed references. GitHub and in-app instructions share one source.
+
+The sample store runs in the browser. Testing your own site still requires Local Runner, Chrome and an authorized single-origin test environment.
+
 ## 2.5.1 · Reliable recording restart
 
 - [Record a browser test](https://dorofei23.github.io/langflow-triagekit/?demo=app) or [try the sample store](https://dorofei23.github.io/langflow-triagekit/?demo=record).

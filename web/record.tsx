@@ -1,3 +1,4 @@
+import { Outcome } from "./outcome";
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Download, ShoppingBag, Trash2 } from "lucide-react";
 import type { Action } from "./localPlan";
@@ -210,6 +211,19 @@ export function RecorderDemo({
                 ? "✓ Replay passed"
                 : "Replay failed"}
         </div>
+        {!active && !record && (
+          <Outcome
+            state={phase === "pass" ? "ok" : "attention"}
+            title="Final bag count"
+            next={
+              phase === "pass"
+                ? "Export the test and run it with Playwright."
+                : "Start over and review each click."
+            }
+          >
+            Expected {expected} · Observed {count(qty)}
+          </Outcome>
+        )}
         <Steps
           tape={{
             steps,

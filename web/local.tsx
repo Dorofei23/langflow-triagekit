@@ -1,3 +1,5 @@
+import { Outcome } from "./outcome";
+import { version } from "../package.json";
 import { Circle } from "lucide-react";
 import { RecorderDemo, Steps, compile, type Tape } from "./record";
 import { pages } from "./shared";
@@ -62,10 +64,15 @@ function save(text: string, name: string) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 3000);
 }
-export function Local({ back }: { back: () => void }) {
-  const [sample, demo] = useState(
-    new URLSearchParams(location.search).get("demo") === "record",
-  );
+export function Local({
+  back,
+  sample,
+  demo,
+}: {
+  back: () => void;
+  sample: boolean;
+  demo: (v: boolean) => void;
+}) {
   const [mode, choose] = useState(false),
     [tape, edit] = useState<Tape>(),
     [draft, finish] = useState(false);
@@ -95,7 +102,7 @@ export function Local({ back }: { back: () => void }) {
   const command =
     "npx " +
     repo +
-    "/releases/download/v2.5.1/triagekit-runner-2.5.1.tgz " +
+    `/releases/download/v${version}/triagekit-runner-${version}.tgz ` +
     origin +
     local;
   const last = events.at(-1),
@@ -164,7 +171,7 @@ export function Local({ back }: { back: () => void }) {
     if (link?.login && !writes)
       return warn("Manual login requires write access.");
     if (!link?.recording)
-      return warn("Restart with the 2.5 Local Runner and pair again.");
+      return warn("Restart with the latest Local Runner and pair again.");
     edit(undefined);
     finish(false);
     opt(false);
@@ -380,11 +387,32 @@ export function Local({ back }: { back: () => void }) {
             </label>
             {setup && !link ? (
               <div className="pair24">
-                <h3>Connect once for this session</h3>
+                <div className="between">
+                  <h3>Connect this browser</h3>
+                  <button
+                    disabled={!!status}
+                    onClick={() => {
+                      connect(false);
+                      setCode("");
+                      warn("");
+                    }}
+                  >
+                    Back to test
+                  </button>
+                </div>
+                <div className="pairStep26">
+                  <b>1</b>
+                  <strong>Check your computer</strong>
+                </div>
                 <p>
-                  Install Node.js 22.16+ and Chrome. Run this command in your
-                  terminal. Only {origin} is in scope.
+                  Use Chrome and Node.js 22.16 or newer on this computer. The
+                  runner can only test <b>{origin}</b>.
                 </p>
+                <div className="pairStep26">
+                  <b>2</b>
+                  <strong>Run this command in Terminal</strong>
+                </div>
+                <p>Paste the command, press Enter and leave the window open.</p>
                 <code>{command}</code>
                 <button
                   onClick={async () => {
@@ -399,6 +427,13 @@ export function Local({ back }: { back: () => void }) {
                   <Copy />
                   {copied ? "Copied" : "Copy command"}
                 </button>
+                <div className="pairStep26">
+                  <b>3</b>
+                  <strong>Connect with the one-time code</strong>
+                </div>
+                <p>
+                  Paste the code printed in Terminal. It expires in ten minutes.
+                </p>
                 <label>
                   Pairing code
                   <input
@@ -416,6 +451,14 @@ export function Local({ back }: { back: () => void }) {
                 >
                   Connect runner
                 </button>
+                <details>
+                  <summary>Having trouble connecting?</summary>
+                  <p>
+                    Allow local network access for this site in Chrome. If your
+                    code was used or expired, stop the runner with Ctrl+C,
+                    repeat step 2 and use the new code.
+                  </p>
+                </details>
               </div>
             ) : (
               <>
@@ -618,11 +661,7 @@ export function Local({ back }: { back: () => void }) {
           </article>
           <p className="hint24">
             Use test data only. Screenshots can include private information.{" "}
-            <a
-              href={repo + "/blob/main/docs/local-runner.md"}
-              target="_blank"
-              rel="noreferrer"
-            >
+            <a href="?demo=docs#app" target="_blank" rel="noreferrer">
               Setup & supported steps ↗
             </a>
           </p>
@@ -644,13 +683,31 @@ export function Local({ back }: { back: () => void }) {
         </>
       ) : (
         <>
-          {finished && (
-            <p>
-              Looked for <b>“{expected}”</b> on the final screen.{" "}
-              {last?.found
-                ? "The text was visible."
-                : "No exact visible match within 4.5 seconds. Check the screenshot and wording."}
-            </p>
+          {!status && (
+            <Outcome
+              state={last?.found ? "ok" : "attention"}
+              title={finished ? "Final screen" : "No verdict"}
+              next={
+                !finished
+                  ? "Review your steps and reconnect if necessary."
+                  : last?.found
+                    ? "Export the test to repeat it in Playwright."
+                    : "Check the screenshot and wording before filing a bug."
+              }
+            >
+              {finished ? (
+                <>
+                  “{expected}”{" "}
+                  {last?.found
+                    ? "was visible."
+                    : "was missing after 4.5 seconds."}
+                </>
+              ) : (
+                <span role="alert">
+                  {last?.error || error || "The test stopped before the check."}
+                </span>
+              )}
+            </Outcome>
           )}
           <article>
             <div
@@ -694,7 +751,7 @@ export function Local({ back }: { back: () => void }) {
                 ))}
               </details>
             )}
-            {last?.error && <p role="alert">{last.error}</p>}
+
             {ai && <p>AI follow-up · {ai}</p>}
             {!status && (
               <div className="actions">
@@ -735,7 +792,7 @@ export function Local({ back }: { back: () => void }) {
           <button onClick={() => controller.current?.abort()}>Stop</button>
         </div>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && (!events.length || finished) && <p role="alert">{error}</p>}
     </section>
   );
 }

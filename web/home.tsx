@@ -1,3 +1,4 @@
+import { Outcome } from "./outcome";
 import { useEffect, useState, useRef } from "react";
 import {
   ArrowRight,
@@ -168,9 +169,10 @@ type Props = {
   example: (i: number) => void;
   launch: () => void;
   testApp: () => void;
+  record: () => void;
   busy: boolean;
 };
-export function Home({ own, example, launch, testApp, busy }: Props) {
+export function Home({ own, example, launch, testApp, record, busy }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const film = useRef<HTMLVideoElement>(null);
   return (
@@ -179,77 +181,104 @@ export function Home({ own, example, launch, testApp, busy }: Props) {
         <div className="pitch">
           <div className="kicker23">
             <span />
-            Mobile QA assistant
+            TriageKit · Web and mobile QA
           </div>
           <h1>
-            Turn a bug report
-            <br />
-            into a <em>test plan.</em>
+            What would you <em>like to do?</em>
           </h1>
-          <p>
-            Watch a bug reproduced in our demo or run a check on your own web
-            app. Get screenshots and a reusable Playwright test.
-          </p>
-          <div className="cta23">
-            <button className="primary" onClick={launch}>
-              <Play />
-              Try live demo
-            </button>
-            <button onClick={testApp}>
-              Test your app <ArrowRight />
-            </button>
+          <div className="start26">
+            {(
+              [
+                [
+                  ClipboardCheck,
+                  "Create a test plan",
+                  "Turn a bug report or screenshot into steps to follow.",
+                  own,
+                ],
+                [
+                  MousePointer2,
+                  "Record a sample test",
+                  "Click through a store and download a Playwright test.",
+                  record,
+                ],
+                [
+                  Code2,
+                  "Test your app",
+                  "Test your own URL in Chrome. Requires Local Runner.",
+                  testApp,
+                ],
+              ] as const
+            ).map(([Icon, title, body, action]) => (
+              <button
+                key={title}
+                aria-label={title}
+                disabled={busy}
+                onClick={action}
+              >
+                <Icon />
+                <span>
+                  <b>{title}</b>
+                  <small>{body}</small>
+                </span>
+                <ArrowRight />
+              </button>
+            ))}
           </div>
-          <small>
-            Just need a plan?{" "}
-            <button className="own24" onClick={own}>
-              Use my own report
-            </button>
-          </small>
+          <button className="demo26" onClick={launch}>
+            <Play />
+            Try live demo
+          </button>
         </div>
         <Preview />
       </div>
-      <section className="roles23">
-        <h2>What do you need to do?</h2>
-        <div>
-          {(
-            [
+      <details className="examples26">
+        <summary>More examples by role</summary>
+        <section className="roles23">
+          <div>
+            {(
               [
-                Code2,
-                "Developer",
-                "Reproduce a bug",
-                "Investigate a duplicate save and export a Playwright test.",
-                2,
-              ],
-              [
-                ClipboardCheck,
-                "QA engineer",
-                "Check a fix",
-                "Test whether an offline draft survives a restart.",
-                5,
-              ],
-              [
-                MessagesSquare,
-                "Product manager",
-                "Turn feedback into a ticket",
-                "Describe a lost scroll position and copy a report for engineering.",
-                0,
-              ],
-            ] as const
-          ).map(([Icon, label, title, desc, index]) => (
-            <button key={label} disabled={busy} onClick={() => example(index)}>
-              <span>
-                <Icon />
-                {label}
-              </span>
-              <strong>{title}</strong>
-              <p>{desc}</p>
-              <b>
-                Try example <ArrowRight />
-              </b>
-            </button>
-          ))}
-        </div>
-      </section>
+                [
+                  Code2,
+                  "Developer",
+                  "Reproduce a bug",
+                  "Investigate a duplicate save and export a Playwright test.",
+                  2,
+                ],
+                [
+                  ClipboardCheck,
+                  "QA engineer",
+                  "Check a fix",
+                  "Test whether an offline draft survives a restart.",
+                  5,
+                ],
+                [
+                  MessagesSquare,
+                  "Product manager",
+                  "Turn feedback into a ticket",
+                  "Describe a lost scroll position and copy a report for engineering.",
+                  0,
+                ],
+              ] as const
+            ).map(([Icon, label, title, desc, index]) => (
+              <button
+                key={label}
+                disabled={busy}
+                onClick={() => example(index)}
+              >
+                <span>
+                  <Icon />
+                  {label}
+                </span>
+                <strong>{title}</strong>
+                <p>{desc}</p>
+                <b>
+                  Try example <ArrowRight />
+                </b>
+              </button>
+            ))}
+          </div>
+        </section>
+      </details>
       <div className="shelf23">
         <a href={repo + "/blob/main/docs/browser.md"}>
           How the sandbox works <ArrowUpRight />
@@ -467,11 +496,19 @@ export function LiveDemo({ own, back }: { own: () => void; back: () => void }) {
               </div>
             ))}
           </div>
-          <p>
+          <Outcome
+            state={ok ? "ok" : "attention"}
+            title="Sample app · Fieldnotes"
+            next={
+              ok
+                ? "Copy the report or try your own issue."
+                : "Replay from a clean sandbox."
+            }
+          >
             {ok
-              ? "The same double-click created two notes before the fix and one after it. This result applies only to our demo app."
-              : "We couldn’t verify the fix. Replay the demo to start from a clean sandbox."}
-          </p>
+              ? "Two notes before the fix, one after the same double-click."
+              : "We couldn’t verify the fix in this run."}
+          </Outcome>
           <div className="cta23">
             <button className="primary" onClick={own}>
               Try your own report <ArrowRight />

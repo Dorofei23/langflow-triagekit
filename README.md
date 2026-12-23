@@ -1,13 +1,17 @@
-# TriageKit 2.5.1 · Web and mobile QA with Langflow
+# TriageKit 2.6.0 · Web and mobile QA with Langflow
 
-[Open TriageKit](https://dorofei23.github.io/langflow-triagekit/) · [Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app) · [Open Workspace](https://dorofei23.github.io/langflow-triagekit/?demo=workspace) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
+[Search Docs](https://dorofei23.github.io/langflow-triagekit/?demo=docs) · [What’s new](https://dorofei23.github.io/langflow-triagekit/?demo=new) · [User guide](docs/README.md) · [Open TriageKit](https://dorofei23.github.io/langflow-triagekit/) · [Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app) · [Open Workspace](https://dorofei23.github.io/langflow-triagekit/?demo=workspace) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
 [![Checks](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml)
 [![Pages](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml)
 
+Start on **Home** to create a test plan, record a sample test or test your app. **Try live demo** compares a bug and its fix. Open **Help** from any screen to find a task without leaving your work.
+
+[![Searchable guides with examples](docs/guides.png)](https://dorofei23.github.io/langflow-triagekit/?demo=docs)
+
 [**Record a test without installing anything**](https://dorofei23.github.io/langflow-triagekit/?demo=record). Change the sample bag quantity, select **Finish & replay**, then download a Playwright test for the same clicks and final count.
 
-[![A recorded shopping flow with three steps and a final assertion](docs/recorder.gif)](https://dorofei23.github.io/langflow-triagekit/?demo=record)
+[![A recorded shopping flow with three steps and a final assertion](web/public/guides/record.gif)](https://dorofei23.github.io/langflow-triagekit/?demo=record)
 
 For your own app, choose **Test your app → Record actions**. Pair Local Runner, start recording and perform the flow in the new Chrome window. Choose **Pick result**, select visible text, then **Finish**. [Review and replay your recording](docs/local-runner.md#record-a-test) before exporting.
 
@@ -55,7 +59,7 @@ Every deployment checks six scenarios on two layouts against buggy and fixed bui
 
 ## Human review
 
-Open **Developer tools → Review → Open sample** or use `?demo=review` on this build. Replace the invented delay with a slow connection, explain your decision and approve the plan. For your own report choose **Developer tools → Agents → Run team → Review plan**. [Workflow, checks and limits](docs/review.md)
+Open **More → Review → Open sample** or use `?demo=review` on this build. Replace the invented delay with a slow connection, explain your decision and approve the plan. For your own report choose **More → Agents → Run team → Review plan**. [Workflow, checks and limits](docs/review.md)
 
 ![Review desk flags an unsupported delay despite a perfect judge score](docs/review.png)
 
@@ -101,7 +105,7 @@ Select **Generate test plan** and open **Compare**. The Save example includes AC
 
 [![Side-by-side QA plans](docs/compare.png)](https://dorofei23.github.io/langflow-triagekit/?demo=rag)
 
-For your own data open the [main playground](https://dorofei23.github.io/langflow-triagekit/) and choose **Developer tools → Knowledge base → Import files**. Use Markdown, TXT, LOG, CSV with headers, JSON arrays or an object with an issues array, or PDFs with selectable text. Up to 8 MB per file, 80 PDF pages and 120 total passages. Paragraphs, records and pages retain their locations. Long passages split at 420 characters with 45 characters of overlap. Text is whitespace-normalized. Remove a file before replacing it. Changing the library clears run history.
+For your own data open the [main playground](https://dorofei23.github.io/langflow-triagekit/) and choose **More → Knowledge base → Import files**. Use Markdown, TXT, LOG, CSV with headers, JSON arrays or an object with an issues array, or PDFs with selectable text. Up to 8 MB per file, 80 PDF pages and 120 total passages. Paragraphs, records and pages retain their locations. Long passages split at 420 characters with 45 characters of overlap. Text is whitespace-normalized. Remove a file before replacing it. Changing the library clears run history.
 
 - **Quick** uses BM25 and query term coverage. **Semantic** adds cosine similarity. Each run ranks up to three passages and exposes scores under **Sources**. Scores are ranking signals. Empty results stay empty.
 - **Qwen AI** with documents loads both models (about 645 MB on first use). The generator receives up to 155 characters per selected passage. The inspector shows the fuller retrieved passages. Review suggestions against the originals. Comparison executes twice with the same model settings, changing document access only. A second generation can take time.

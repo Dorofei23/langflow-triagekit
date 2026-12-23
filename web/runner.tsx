@@ -1,3 +1,4 @@
+import { Outcome } from "./outcome";
 import {
   bind,
   candidates,
@@ -307,6 +308,23 @@ export function Runner({
             </p>
           )}
         </>
+      )}
+      {record && !running && !tour && (
+        <Outcome
+          state={record.outcome === "Not reproduced" ? "ok" : "attention"}
+          title="Sandbox result"
+          next={
+            record.outcome === "Reproduced"
+              ? "Compare with the fixed build or save the evidence."
+              : record.outcome === "Not reproduced"
+                ? "Review the evidence before closing the issue."
+                : "Check the last action and try again."
+          }
+        >
+          {record.outcome === "Inconclusive"
+            ? "The scenario did not finish."
+            : frames.at(-1)?.actual}
+        </Outcome>
       )}
       <div className="labGrid" hidden={!running}>
         <iframe

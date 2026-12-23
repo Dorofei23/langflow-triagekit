@@ -164,21 +164,28 @@ try {
     await click("Run test");
   };
   if (process.env.RECORD_TEST) {
-    let recordings = 0;
-    page.on("response", async (r) => {
-      if (r.url().endsWith("47731/record")) {
-        if (++recordings === 2) return; // Intentionally aborted stream
-        const payload = await r.text();
-        assert.doesNotMatch(
-          payload,
-          /synthetic-secret|private-note|Private code/,
-        );
-        console.log("Recording contains no typed values or password field");
-      }
-    });
+    // Await each completed stream before teardown. The middle stream is aborted.
+    const startRecording = async () => {
+      const [response] = await Promise.all([
+        page.waitForResponse(
+          (r) =>
+            r.url().endsWith("47731/record") && r.request().method() === "POST",
+        ),
+        click("Start recording"),
+      ]);
+      return response;
+    };
+    const checkPrivacy = async (response) => {
+      const payload = await response.text();
+      assert.doesNotMatch(
+        payload,
+        /synthetic-secret|private-note|Private code/,
+      );
+      console.log("Recording contains no typed values or password field");
+    };
     await click("Record actions");
     const started = Date.now();
-    await click("Start recording");
+    const discarded = await startRecording();
     await expect(page.getByRole("alert")).toContainText("discarded", {
       timeout: 15000,
     });
@@ -186,6 +193,7 @@ try {
       Date.now() - started >= 3700,
       "Discard completed before Chrome closed",
     );
+    await checkPrivacy(discarded);
     await click("Start recording");
     await expect(page.getByRole("status")).toContainText(
       "Recording in Chrome",
@@ -193,8 +201,9 @@ try {
     );
     await click("Stop");
     await expect(page.getByRole("alert")).toContainText("Stopped");
-    await click("Start recording");
+    const recorded = await startRecording();
     await heading("Review your recording");
+    await checkPrivacy(recorded);
     await expect(field("Expected visible text")).toHaveValue("1 item");
     await expect(page.locator(".item25")).toHaveCount(4);
     await click("Replay test");

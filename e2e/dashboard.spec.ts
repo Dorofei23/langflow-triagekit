@@ -39,7 +39,12 @@ test("Analyze, export, inspect, filter and reuse", async ({ page }) => {
       path: "docs/evaluations.png",
     });
   await page.getByLabel("Filter runs").selectOption("Misses");
-  await expect(page.locator("details")).toHaveCount(2);
+  await expect(
+    page
+      .locator(".card")
+      .filter({ has: page.getByLabel("Filter runs") })
+      .locator("details"),
+  ).toHaveCount(2);
   await page.getByRole("button", { name: /^(More|Developer tools)$/ }).click();
   await click("Architecture");
   await expect(page.getByText("Execution paths")).toBeVisible();

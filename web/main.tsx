@@ -1,3 +1,4 @@
+import { Docs } from "./help";
 import { Local } from "./local";
 import { Home, LiveDemo } from "./home";
 import { CiView, ciDemo } from "./ciView";
@@ -81,7 +82,6 @@ import {
   Knowledge,
   Output,
   TracePanel,
-  repo,
 } from "./workspace";
 import "@fontsource-variable/inter";
 import "./style.css";
@@ -121,18 +121,19 @@ function App() {
   );
   const [current, setCurrent] = useState(1);
   const [page, go] = useState(
-      new URLSearchParams(location.search).get("demo") === "app" ||
-        new URLSearchParams(location.search).get("demo") === "record"
+      new URLSearchParams(location.search).get("demo") === "app"
         ? 11
-        : reviewDemo
-          ? 7
-          : metricsDemo
-            ? 6
-            : agentDemo
-              ? 5
-              : new URLSearchParams(location.search).has("demo")
-                ? 0
-                : 9,
+        : new URLSearchParams(location.search).get("demo") === "record"
+          ? 12
+          : reviewDemo
+            ? 7
+            : metricsDemo
+              ? 6
+              : agentDemo
+                ? 5
+                : new URLSearchParams(location.search).has("demo")
+                  ? 0
+                  : 9,
     ),
     [dark, theme] = useState(false);
   const [status, setStatus] = useState<Status>({
@@ -466,6 +467,7 @@ function App() {
             own={openWorkspace}
             launch={() => visit(10)}
             testApp={() => visit(11)}
+            record={() => visit(12)}
             example={(i) => {
               start(examples[i][1]);
               select(-1);
@@ -477,7 +479,13 @@ function App() {
             }}
           />
         )}
-        {page === 11 && <Local back={() => visit(9)} />}
+        {(page === 11 || page === 12) && (
+          <Local
+            sample={page === 12}
+            demo={(v) => visit(v ? 12 : 11)}
+            back={() => visit(9)}
+          />
+        )}
         {page === 10 && <LiveDemo own={openWorkspace} back={() => visit(9)} />}
         {page !== 0 && page < 9 && (
           <div className="between intro">
@@ -1147,7 +1155,7 @@ function App() {
         )}
         <footer>
           TriageKit {version} · Mobile QA
-          <a href={repo + "/blob/main/README.md"}>
+          <a href="?demo=docs" target="_blank" rel="noreferrer">
             Documentation <ArrowUpRight />
           </a>
         </footer>
@@ -1155,4 +1163,11 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+const destination = new URLSearchParams(location.search).get("demo");
+createRoot(document.getElementById("root")!).render(
+  destination === "docs" || destination === "new" ? (
+    <Docs news={destination === "new"} />
+  ) : (
+    <App />
+  ),
+);

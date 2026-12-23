@@ -1,3 +1,4 @@
+import { Outcome } from "./outcome";
 import { CopyReport } from "./home";
 import { hypothesis } from "./investigate";
 import { Sources, Reference, Compare } from "./library";
@@ -180,6 +181,21 @@ export function Output({
   ];
   return (
     <section className="card output" id="result">
+      {tab === "Plan" && (
+        <Outcome
+          state="draft"
+          title={r.book ? "Test plan ready" : "Draft for review"}
+          next={
+            r.book
+              ? "Check the steps, then copy the report or send it for review."
+              : "Add details about the action and the expected behavior."
+          }
+        >
+          {r.book
+            ? "This plan describes what to test. Browser runs have their own results."
+            : "Confirm the suggested behavior before testing."}
+        </Outcome>
+      )}
       <div className="between">
         <div className="tabs">
           {tabs.map((t) => (

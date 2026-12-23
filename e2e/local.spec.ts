@@ -19,12 +19,17 @@ test("Local Runner setup isolates the app origin and never probes before pairing
   await setup.click();
   const cmd = page.locator(".pair24 code");
   await expect(cmd).toContainText(
-    "triagekit-runner-2.5.1.tgz https://staging.example.org",
+    "triagekit-runner-2.6.0.tgz https://staging.example.org",
   );
   await expect(cmd).not.toContainText("hidden");
   expect(
     await page.locator("body").evaluate((e) => e.scrollWidth),
   ).toBeLessThanOrEqual(375);
+  await expect(page.locator(".pairStep26")).toHaveCount(3);
+  await page.getByText("Back to test").click();
+  await expect(page.getByLabel("What should we test?")).toHaveValue(
+    /Add to cart/,
+  );
   expect(calls).toEqual([]);
 });
 test("Local Runner recorder demo replays the user's actions and exports a spec", async ({
@@ -49,6 +54,9 @@ test("Local Runner recorder demo replays the user's actions and exports a spec",
     });
   await click("Finish & replay");
   await expect(page.getByRole("status")).toContainText("Replay passed");
+  await expect(page.getByLabel("Result summary")).toContainText(
+    "Observed 1 item",
+  );
   const download = page.waitForEvent("download");
   await click("Export test");
   const file = await download;

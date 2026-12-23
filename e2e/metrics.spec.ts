@@ -58,6 +58,7 @@ test("Observability records real runs, ratings and sanitized session data", asyn
   expect(data.runs[0].spans.length).toBeGreaterThan(2);
   expect(data.runs[0]).not.toHaveProperty("report");
   await click("Clear session metrics");
+  await click("More");
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Workspace" })

@@ -1,3 +1,4 @@
+import { Help } from "./help";
 import { useRef, useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -109,8 +110,10 @@ export function Navigation({
         </button>
         <div className="mainNav">
           {item(9)}
-          {item(0)}
           {item(8)}
+          <div className="tools">
+            <Help />
+          </div>
           <div ref={menu} className="moreWrap">
             <button
               ref={trigger}
@@ -120,12 +123,12 @@ export function Navigation({
               aria-pressed={page > 0 && page < 8}
               onClick={() => toggle(!open)}
             >
-              <span className="devLabel">Developer tools</span>
-              <span className="moreLabel">More</span> <ChevronDown />
+              More <ChevronDown />
             </button>
             {open && (
               <div id="more-tools" className="moreMenu">
                 <div className="label">Test planning</div>
+                {item(0)}
                 {item(7)}
                 {item(2)}
                 {item(5)}
@@ -134,6 +137,13 @@ export function Navigation({
                 {item(3)}
                 {item(1)}
                 {item(4)}
+                <div className="label">Resources</div>
+                <a href="?demo=docs" target="_blank" rel="noreferrer">
+                  Documentation <ArrowUpRight />
+                </a>
+                <a href="?demo=new" target="_blank" rel="noreferrer">
+                  What's new <ArrowUpRight />
+                </a>
                 <a href={repo}>
                   GitHub <ArrowUpRight />
                 </a>
@@ -145,9 +155,6 @@ export function Navigation({
           <button aria-label="Toggle theme" onClick={() => theme(!dark)}>
             {dark ? <Sun /> : <Moon />}
           </button>
-          <a href={repo}>
-            GitHub <ArrowUpRight />
-          </a>
         </div>
       </nav>
     </header>

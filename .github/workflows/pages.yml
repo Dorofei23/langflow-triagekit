@@ -28,6 +28,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: pip install -r requirements.txt
       - run: python fetch_model.py
+      - run: node docs/index.mjs --check
       - run: npm run build:pages
         env:
           VITE_GIT_SHA: ${{ github.sha }}
