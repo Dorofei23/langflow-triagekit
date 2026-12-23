@@ -4,7 +4,7 @@
 
 ## Public demo
 
-Select **Analyze report → Evidence**. The included PR #284, Linear ticket MOB-42 and Sentry error ANDROID-17 describe a double submission. Deselect the PR and run again to see the hypothesis disappear. Try **Keyboard** or **Offline edits** in the search field. Public search matches all typed terms in ten synthetic records. GitHub Pages has no workspace access or token entry. The example ignores saved browser documents.
+Select **Generate test plan → Evidence**. The included PR #284, Linear ticket MOB-42 and Sentry error ANDROID-17 describe a double submission. Deselect the PR and run again to see the hypothesis disappear. Try **Keyboard** or **Offline edits** in the search field. Public search matches all typed terms in ten synthetic records. GitHub Pages has no workspace access or token entry. The example ignores saved browser documents.
 
 ## Connect an installed dashboard or stdio process
 

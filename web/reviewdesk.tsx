@@ -9,6 +9,7 @@ export function ReviewDesk({
   setCurrent,
   replace,
   agents,
+  manual,
   addSample,
 }: {
   cards: Card[];
@@ -16,6 +17,7 @@ export function ReviewDesk({
   setCurrent: (id: number) => void;
   replace: (card: Card) => void;
   agents: () => void;
+  manual: () => void;
   addSample: () => void;
 }) {
   const c = cards.find((x) => x.id === current) || cards[0];
@@ -139,6 +141,9 @@ export function ReviewDesk({
                     <Download />
                     Approved plan
                   </button>
+                )}
+                {status(c) === "Approved" && (
+                  <button onClick={manual}>Continue to manual runs</button>
                 )}
                 <button onClick={() => replace(decide(c, "Reopened"))}>
                   Reopen review

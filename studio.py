@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from pathlib import Path
 
 from components.history import History
@@ -13,6 +14,13 @@ from knowledge import search, citations
 
 STAGES = ["intake", "triage", "retrieve", "plan", "tests", "validate"]
 index = None
+
+# Generic appearance reports can resemble "wrong screen" tickets without a trigger.
+GENERIC_WORDS = frozenset(
+    "the a this my it is looks seems feels app application page screen ui very "
+    "really strange odd weird wrong bad broken off something with "
+    "это этот мой экран страница приложение выглядит как то очень странно непонятно плохо".split()
+)
 
 
 def custom_plan(data, key):
@@ -63,6 +71,12 @@ def process(step, d):
         )
     if step == "triage":
         d.update(json.loads(Playbooks(report=d["report"]).search().text))
+        if (
+            not d.get("image")
+            and d["reason"] == "No matching trigger and symptom"
+            and set(re.findall(r"[^\W_]+", d["report"].lower())) <= GENERIC_WORDS
+        ):
+            d["reason"] = "Missing action and observable failure"
         return "Candidates: " + (", ".join(b["id"] for b in d["books"]) or "none")
     if step == "retrieve":
         chunks = d.pop("chunks", [])

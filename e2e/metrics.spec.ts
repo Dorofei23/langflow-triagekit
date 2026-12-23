@@ -58,13 +58,14 @@ test("Observability records real runs, ratings and sanitized session data", asyn
   await click("Clear session metrics");
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Playground" })
+    .getByRole("button", { name: "Workspace" })
     .click();
   await page
     .getByLabel("Issue report", { exact: true })
     .fill("Save twice created two records for PRIVATE123");
-  await click("Analyze report");
+  await click("Generate test plan");
   await expect(page.locator("#result")).toBeVisible();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await click("Observability");
   await expect(page.getByText("Session · 1")).toBeVisible();
   const file = page.waitForEvent("download");

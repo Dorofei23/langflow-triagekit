@@ -583,7 +583,7 @@ function Session({
         <div className="seg">
           {["All", "Playground", "Agents"].map((t) => (
             <button key={t} aria-pressed={kind === t} onClick={() => choose(t)}>
-              {t}
+              {t === "Playground" ? "Workspace" : t}
             </button>
           ))}
         </div>
@@ -726,7 +726,7 @@ function Session({
           <div>
             <h3>No runs in this view</h3>
             <p>
-              Run four synthetic examples now or analyze a report in Playground.
+              Run four synthetic examples now or analyze a report in Workspace.
               Samples run the actual engines without paid model calls.
             </p>
           </div>
@@ -840,7 +840,8 @@ function Session({
             >
               <code>#{r.id}</code>
               <span>
-                {r.origin} · {r.engine} · {r.variant}
+                {r.origin === "Playground" ? "Workspace" : r.origin} ·{" "}
+                {r.engine} · {r.variant}
                 <small>
                   {new Date(r.at).toLocaleTimeString()} · {r.result}
                 </small>

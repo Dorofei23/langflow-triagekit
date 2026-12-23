@@ -54,6 +54,7 @@ test("Qwen judge grades both drafts and exports private metrics", async ({
   expect(
     await page.locator("body").evaluate((e) => e.scrollWidth),
   ).toBeLessThanOrEqual(375);
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Observability" })

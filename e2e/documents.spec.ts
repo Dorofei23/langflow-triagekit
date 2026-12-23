@@ -3,11 +3,12 @@ const click = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true }).click();
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await click(page, "Knowledge base");
 });
 test("RAG compare, export and forget", async ({ page }) => {
   await click(page, "Try sample policy");
-  await click(page, "Analyze report");
+  await click(page, "Generate test plan");
   await expect(page.locator("#result")).toContainText("AC-17");
   await click(page, "Inspect sources");
   await expect(page.locator("#result")).toContainText("BM25");
@@ -24,14 +25,17 @@ test("RAG compare, export and forget", async ({ page }) => {
   expect(await fs.readFile(await file.path(), "utf8")).toContain(
     "Save policy.md · §1",
   );
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await click(page, "Knowledge base");
   await page.getByLabel("Remember in this browser").click();
   await expect(page.getByText(/Saved in IndexedDB/)).toBeVisible();
   await page.reload();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await click(page, "Knowledge base");
   await click(page, "Remove Save policy.md");
   await expect(page.getByText("0 / 120 passages")).toBeVisible();
   await page.reload();
+  await click(page, "Options");
   await expect(
     page.getByText("Add documents or try a sample policy"),
   ).toBeVisible();
@@ -78,15 +82,17 @@ test("RAG import CSV, JSON, log and PDF", async ({ page }) => {
     await page.locator("body").evaluate((el) => el.scrollWidth),
   ).toBeLessThanOrEqual(375);
   await page.reload();
+  await click(page, "Options");
   await expect(
     page.getByText("Add documents or try a sample policy"),
   ).toBeVisible();
 });
 test("Hybrid RAG with Qwen", async ({ page }) => {
   await click(page, "Try sample policy");
+  await click(page, "Options");
   await page.getByLabel("Compare with and without documents").uncheck();
   await click(page, "Qwen AI");
-  await click(page, "Analyze report");
+  await click(page, "Generate test plan");
   await expect(page.locator("#result")).toContainText("AC-17", {
     timeout: 140000,
   });
@@ -96,11 +102,12 @@ test("Hybrid RAG with Qwen", async ({ page }) => {
 
 test("RAG compare from a shareable sample", async ({ page }) => {
   await page.goto("./?demo=rag");
-  await click(page, "Analyze report");
+  await click(page, "Generate test plan");
   await expect(page.locator("#result")).toContainText("AC-17");
   await expect(page.locator("#result")).toContainText("Check separately");
   await click(page, "Compare");
   await expect(page.locator(".comparison article")).toHaveCount(2);
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await click(page, "Knowledge base");
   await expect(page.getByLabel("Remember in this browser")).toBeDisabled();
 });

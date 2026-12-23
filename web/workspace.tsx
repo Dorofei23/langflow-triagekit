@@ -151,6 +151,7 @@ export function TracePanel({
 
 export function Output({ run, status }: { run: Run; status: Status }) {
   const [tab, set] = useState("Plan");
+  const [tools, toggle] = useState(false);
   const r = run.result,
     b = r.book;
   const spec = playwrightSpec(b?.id || "");
@@ -159,10 +160,14 @@ export function Output({ run, status }: { run: Run; status: Status }) {
     ...(r.evidence ? ["Evidence"] : []),
     ...(r.sources ? ["Sources"] : []),
     ...(r.baseline ? ["Compare"] : []),
-    "Matches",
-    "Detox",
-    ...(spec ? ["Playwright"] : []),
-    ...(pages ? [] : ["Linear"]),
+    ...(tools
+      ? [
+          "Matches",
+          "Detox",
+          ...(spec ? ["Playwright"] : []),
+          ...(pages ? [] : ["Linear"]),
+        ]
+      : []),
   ];
   return (
     <section className="card output" id="result">
@@ -173,13 +178,22 @@ export function Output({ run, status }: { run: Run; status: Status }) {
               {t}
             </button>
           ))}
+          <button
+            aria-expanded={tools}
+            onClick={() => {
+              if (tools) set("Plan");
+              toggle(!tools);
+            }}
+          >
+            {tools ? "Fewer tools" : "Tools & code"}
+          </button>
         </div>
         <button
           aria-label="Download QA report"
           title="Download Markdown"
           onClick={() => download("triage.md", run.report + "\n\n" + r.draft)}
         >
-          <Download /> .md
+          <Download /> Markdown
         </button>
       </div>
       {tab === "Evidence" && r.evidence && (
@@ -472,7 +486,7 @@ export function Evaluations({ use }: { use: (s: string) => void }) {
             </p>
             <pre>{x.answer}</pre>
             <button onClick={() => use(x.report)}>
-              Try in Playground <ArrowUpRight />
+              Try in Workspace <ArrowUpRight />
             </button>
           </details>
         ))}

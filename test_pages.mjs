@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { analyzeBrowser } from "./web/browser.ts";
+import { analyzeBrowser, missingDetail } from "./web/browser.ts";
 const catalog = readFileSync("pages/catalog.json");
 globalThis.fetch = async (path, opts) => {
   if(path==="./workflow.json")return new Response(readFileSync("pages/workflow.json"));
@@ -23,3 +23,9 @@ for (const [report, id] of [
   if (id) assert.ok(r.test.code.includes(id));
   else assert.equal(r.test, null);
 }
+
+for (const text of ["The screen looks strange.", "My app looks really odd", "Этот экран выглядит очень странно"]) {
+  assert.equal(missingDetail(text), true);
+  assert.equal((await analyzeBrowser(text, false, true)).book, null);
+}
+assert.equal(missingDetail("The wrong screen opens on cold launch"), false);

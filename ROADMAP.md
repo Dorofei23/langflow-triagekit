@@ -12,6 +12,7 @@ The roadmap records intent. Only tagged releases are shipped.
 | 1.5.0 | Released | Optional LLM evaluation of team answers, draft comparison and review flags |
 | 1.6.0 | Released | Human review, editable plans and decision history |
 | 1.7.0 | Released | Manual regression runs, retest history and review import |
+| 1.8.0 | Released | Simplified workspace, report import, history and direct handoff to review and manual runs |
 | 2.0 | Exploration | Isolated test execution with human approval and reproducible evidence |
 
 ## Release procedure

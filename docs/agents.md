@@ -4,7 +4,7 @@
 
 Optional [LLM grading](judge.md) runs after the team finishes. The engine table covers generation only. Grading can add up to two calls even with Rules.
 
-Open **Agents**. Select **Pause at each handoff** for a guided inspection and choose **Run team**. Inspect each delivered message before moving to the next turn. For automatic execution leave the switch off. Select a previous turn or drag the slider after the run. Replay advances through recorded messages every 1.5 seconds. Replay makes no model calls.
+Open **More → Agents**. Select **Pause at each handoff** for a guided inspection and choose **Run team**. Inspect each delivered message before moving to the next turn. For automatic execution leave the switch off. Select a previous turn or drag the slider after the run. Replay advances through recorded messages every 1.5 seconds. Replay makes no model calls.
 
 ## Execution
 
@@ -41,7 +41,7 @@ The Supervisor chooses clarification or investigation. The Investigator supplies
 
 ## Data and diagnostics
 
-Use the Playground to select MCP records and add report text or reviewed screenshot OCR. Use Knowledge base to import documents. Then open Agents. The report is copied into an editable brief. The original image is not sent. Disable the passage checkbox to omit selected evidence and documents. The direct sample URL ignores saved documents. The browser lookup runs locally on Pages. Installed Studio receives the report and enabled passages and runs the six-stage graph. It uses the configured vector index where available. The agent loop runs outside the portable Langflow export.
+Use Workspace → Options to select MCP records and add report text or reviewed screenshot OCR. Use Knowledge base to import documents. Then open Agents. The report is copied into an editable brief. The original image is not sent. Disable the passage checkbox to omit selected evidence and documents. The direct sample URL ignores saved documents. The browser lookup runs locally on Pages. Installed Studio receives the report and enabled passages and runs the six-stage graph. It uses the configured vector index where available. The agent loop runs outside the portable Langflow export.
 
 The lookup uses up to 2,000 report characters. Role inputs use the first 700 characters and at most 280 characters of the top passage. The Critic sees up to 320 characters per plan field. Other returned excerpts are available for inspection. Treat records and proposals as untrusted. Check the report and evidence before sharing exports.
 

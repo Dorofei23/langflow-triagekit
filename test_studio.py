@@ -7,11 +7,21 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from components.stage import Stage
-from studio import STAGES
+from studio import STAGES, process
 from server import app
 
 
 class StudioTests(unittest.TestCase):
+    def test_generic_appearance_requires_detail(self):
+        for report in ("The screen looks strange.", "My app looks really odd",
+                       "Этот экран выглядит очень странно"):
+            state = {"report": report}
+            process("triage", state)
+            self.assertEqual(state["reason"], "Missing action and observable failure")
+        state = {"report": "The wrong screen opens on cold launch"}
+        process("triage", state)
+        self.assertNotEqual(state["reason"], "Missing action and observable failure")
+
     def test_installed_graph(self):
         graph = json.loads(Path("Studio.json").read_text())["data"]
         self.assertEqual(len(graph["edges"]), len(STAGES) + 1)

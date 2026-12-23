@@ -9,6 +9,16 @@ type Issue = { id: string; title: string; route: string };
 export type Catalog = { books: Book[]; issues: Issue[] };
 let cached: Catalog | undefined;
 
+const genericWords = new Set(
+  "the a this my it is looks seems feels app application page screen ui very really strange odd weird wrong bad broken off something with это этот мой экран страница приложение выглядит как то очень странно непонятно плохо".split(
+    " ",
+  ),
+);
+export function missingDetail(report: string) {
+  return (report.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).every((w) =>
+    genericWords.has(w),
+  );
+}
 const stop = new Set(
   "the in from and on to an of after a is my at for it when".split(" "),
 );
@@ -71,6 +81,7 @@ export async function analyzeBrowser(
   chunks: Chunk[] = [],
   meter?: (u: import("./metrics").Usage) => void,
 ): Promise<Result> {
+  const vague = missingDetail(report);
   let sources: Source[] | undefined;
   if (!cached)
     cached = (await (await fetch("./catalog.json")).json()) as Catalog;
@@ -117,7 +128,12 @@ export async function analyzeBrowser(
           ranked = await (await import("./minilm")).find(report, issues);
         }
         const best = ranked[0];
-        if (!matches.length && best && report.trim().split(/\s+/).length >= 4) {
+        if (
+          !vague &&
+          !matches.length &&
+          best &&
+          report.trim().split(/\s+/).length >= 4
+        ) {
           const next = ranked.find((x) => x.route !== best.route)?.score || 0;
           const support = ranked
             .slice(1)
@@ -151,6 +167,7 @@ export async function analyzeBrowser(
         book = selected;
         if (
           generative &&
+          !vague &&
           !blocked &&
           matches.length <= 1 &&
           report.trim().length >= 12

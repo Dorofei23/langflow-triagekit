@@ -1,13 +1,23 @@
+import { Navigation, Hero, sections } from "./shell";
+import {
+  SlidersHorizontal,
+  FileUp,
+  Paperclip,
+  ChevronDown,
+  ArrowLeft,
+  ArrowUpRight,
+  ListChecks,
+} from "lucide-react";
+import type { TeamResult } from "./team";
+import type { Mark } from "./judge";
 import { Runs } from "./regressionview";
 import { type Cycle, importReview } from "./regression";
 import { ReviewDesk } from "./reviewdesk";
 import { createCard, exampleCard, type Card } from "./review";
-import { ClipboardCheck } from "lucide-react";
 const reviewDemo =
   new URLSearchParams(location.search).get("demo") === "review";
 import { observe } from "./metrics";
 import { Dashboard } from "./dashboard";
-import { ChartNoAxesCombined } from "lucide-react";
 const metricsDemo =
   new URLSearchParams(location.search).get("demo") === "metrics";
 import { TeamView } from "./teamview";
@@ -29,17 +39,8 @@ import { version } from "../package.json";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Sun,
-  Moon,
-  ArrowUpRight,
   ArrowRight,
-  Layers,
-  Waypoints,
   BookOpen,
-  Activity,
-  Boxes,
-  SquareTerminal,
-  ImagePlus,
   Check,
   X,
   LoaderCircle,
@@ -66,16 +67,7 @@ import {
 } from "./workspace";
 import "@fontsource-variable/inter";
 import "./style.css";
-const sections = [
-  "Playground",
-  "Workflow",
-  "Knowledge base",
-  "Evaluations",
-  "Architecture",
-  "Agents",
-  "Observability",
-  "Review",
-];
+import "./simplify.css";
 const subtitles = [
   "From bug report to regression test.",
   "Inspect each stage of your latest run.",
@@ -85,6 +77,7 @@ const subtitles = [
   "Inspect each handoff and score the team’s answer with an LLM judge.",
   "Compare retrieval quality and inspect runs from this tab.",
   "Approve a plan, then log manual results by build and device.",
+  "Reopen the last 15 workspace reports in this tab.",
 ];
 const modes = pages ? ["Quick", "Semantic", "Qwen AI"] : ["Local", "OpenAI"];
 function App() {
@@ -117,7 +110,13 @@ function App() {
     ai: false,
     team: "",
   });
-  const [text, write] = useState(examples[2][1]),
+  const ragDemo = new URLSearchParams(location.search).get("demo") === "rag";
+  const [options, configure] = useState(demo || ragDemo);
+  const [allExamples, expand] = useState(false);
+  const prompt = useRef<HTMLTextAreaElement>(null);
+  const [text, write] = useState(
+      demo || ragDemo || agentDemo ? examples[2][1] : "",
+    ),
     [mode, select] = useState(0);
   const [history, save] = useState<Run[]>([]),
     [run, setRun] = useState<Run>();
@@ -139,9 +138,7 @@ function App() {
   const [chosen, choose] = useState<Evidence[]>(initialRecords);
   const [panelKey, restart] = useState(0);
   const passages = [...(useDocs ? docs : []), ...chosen.map(asPassage)];
-  useEffect(() => {
-    if (page !== 0 && page !== 5) choose([]);
-  }, [page]);
+
   useEffect(() => {
     if (reviewDemo || metricsDemo || demo || agentDemo) {
       wait(false);
@@ -189,12 +186,46 @@ function App() {
       return;
     }
     reset();
+    expand(false);
     choose([]);
     restart((k) => k + 1);
     write(report);
+    window.scrollTo(0, 0);
     setOcr("");
     setShot("");
     go(0);
+  }
+  function sendReview(team: TeamResult, mark?: Mark) {
+    const c = createCard(team, cards.length + 1, mark);
+    setCards([c, ...cards]);
+    viewRuns(false);
+    tell("");
+    setCurrent(c.id);
+    go(7);
+    window.scrollTo(0, 0);
+  }
+  async function importText(file?: File) {
+    if (!file) return;
+    read(true);
+    notify("Reading report");
+    try {
+      if (!/\.(txt|md)$/i.test(file.name) || file.size > 10000) throw Error();
+      const content = (await file.text()).trim();
+      if (!content || content.length > 2000 || content.includes("\0"))
+        throw Error();
+      reset();
+      write(content);
+      choose([]);
+      restart((k) => k + 1);
+      setShot("");
+      setOcr("");
+      requestAnimationFrame(() => prompt.current?.focus());
+    } catch {
+      fail("Choose a .txt or .md report with 1–2,000 characters.");
+    } finally {
+      read(false);
+      notify("");
+    }
   }
   async function screenshot(file?: File) {
     if (!file) return;
@@ -282,9 +313,7 @@ function App() {
       setTrace(result.trace);
       if (page === 0)
         requestAnimationFrame(() =>
-          document
-            .getElementById("result")
-            ?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+          document.getElementById("result")?.scrollIntoView({ block: "start" }),
         );
     } catch (e) {
       if (!control.signal.aborted) fail(String(e));
@@ -296,93 +325,55 @@ function App() {
   }
   return (
     <>
-      <header>
-        <nav>
-          <a className="logo" href="./">
-            <i>
-              <Layers />
-            </i>
-            TriageKit <sup>{version}</sup>
-          </a>
-          <div className="navlinks">
-            {sections.map((name, i) => {
-              const Icon = [
-                SquareTerminal,
-                Waypoints,
-                BookOpen,
-                Activity,
-                Boxes,
-                Users,
-                ChartNoAxesCombined,
-                ClipboardCheck,
-              ][i];
-              return (
-                <button
-                  key={name}
-                  disabled={teamBusy || (i === 5 && busy)}
-                  aria-pressed={page === i}
-                  onClick={() => go(i)}
-                >
-                  <Icon />
-                  {name}
-                </button>
-              );
-            })}
-          </div>
-          <div className="tools">
-            <button aria-label="Toggle theme" onClick={() => theme(!dark)}>
-              {dark ? <Sun /> : <Moon />}
-            </button>
-            <a href={repo}>
-              GitHub <ArrowUpRight />
-            </a>
-          </div>
-        </nav>
-      </header>
-      <main>
-        <div className="between intro">
-          <div>
-            <div className="label">
-              <span className="dot" />
-              {pages ? "On-device · browser" : "Langflow Runtime"} / Mobile QA
+      <Navigation
+        page={page}
+        go={go}
+        dark={dark}
+        theme={theme}
+        locked={teamBusy}
+        busy={busy}
+      />
+      <main className={page === 0 ? "workspace" : ""}>
+        {page !== 0 && (
+          <div className="between intro">
+            <div>
+              <div className="label">
+                {[1, 3, 4, 6].includes(page) ? "AI Lab" : "TriageKit"}
+              </div>
+              <h1>{sections[page]}</h1>
+              <p>{subtitles[page]}</p>
             </div>
-            <h1>
-              {page
-                ? sections[page]
-                : demo
-                  ? "Investigate a duplicate save"
-                  : "Bug triage"}
-            </h1>
-            <p>
-              {demo && !page
-                ? "Select Analyze report, then open Evidence to review the three sample records."
-                : subtitles[page]}
-            </p>
-          </div>
-          {page === 0 ? (
-            <button disabled={busy} onClick={() => start("")}>
-              <Plus />
-              New report
-            </button>
-          ) : (
             <button disabled={busy} onClick={() => go(0)}>
-              Playground <ArrowRight />
+              <ArrowLeft />
+              Back to workspace
             </button>
-          )}
-        </div>
+          </div>
+        )}
         {page === 0 && (
-          <div className="grid">
-            <div className="column">
-              <section className="card report">
-                <div className="between">
-                  <h3>
-                    <SquareTerminal />
-                    Issue report
-                  </h3>
-                  <small>{report.length} / 2000</small>
+          <>
+            <div hidden={!!run}>
+              {demo ? (
+                <div className="intro">
+                  <h1>Investigate a duplicate save</h1>
+                  <p>
+                    Generate a test plan, then open Evidence to inspect the
+                    sample records.
+                  </p>
                 </div>
+              ) : (
+                <Hero />
+              )}
+              <section className="composer">
                 <textarea
+                  ref={prompt}
+                  onKeyDown={(e) => {
+                    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                      e.preventDefault();
+                      void analyze();
+                    }
+                  }}
                   aria-label="Issue report"
+                  aria-keyshortcuts="Control+Enter Meta+Enter"
                   disabled={busy}
                   maxLength={2000}
                   value={text}
@@ -392,24 +383,6 @@ function App() {
                   }}
                   placeholder="Describe what you did, what happened and what you expected…"
                 />
-                <label className="upload">
-                  <ImagePlus />
-                  {reading
-                    ? message
-                    : shot
-                      ? "Replace screenshot"
-                      : "Attach screenshot"}
-                  <span>PNG, JPG, WebP · 8 MB</span>
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    disabled={busy}
-                    onChange={(e) => {
-                      screenshot(e.target.files?.[0]);
-                      e.target.value = "";
-                    }}
-                  />
-                </label>
                 {shot && (
                   <div className="ocr">
                     <img src={shot} alt="Attached screenshot" />
@@ -439,6 +412,141 @@ function App() {
                     </button>
                   </div>
                 )}
+
+                <div className="composeTools">
+                  <div>
+                    {" "}
+                    <label className="upload">
+                      <Paperclip />
+                      {reading
+                        ? message
+                        : shot
+                          ? "Replace screenshot"
+                          : "Screenshot"}
+
+                      <input
+                        type="file"
+                        aria-label="Upload screenshot"
+                        accept="image/png,image/jpeg,image/webp"
+                        disabled={busy}
+                        onChange={(e) => {
+                          screenshot(e.target.files?.[0]);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                    <button
+                      aria-label="Options"
+                      aria-controls="report-options"
+                      aria-expanded={options}
+                      disabled={busy}
+                      onClick={() => configure(!options)}
+                    >
+                      <SlidersHorizontal />
+                      Options{(mode !== 0 || passages.length > 0) && " •"}
+                    </button>
+                  </div>{" "}
+                  <div className="actions">
+                    <button
+                      className="primary"
+                      disabled={busy || !report || report.length > 2000}
+                      onClick={analyze}
+                    >
+                      {active ? (
+                        <>
+                          <LoaderCircle className="spin" />
+                          {message}
+                        </>
+                      ) : (
+                        <>
+                          Generate test plan <ArrowRight />
+                        </>
+                      )}
+                    </button>
+                    {active && pages && (
+                      <button
+                        onClick={() => {
+                          cancel.current?.abort();
+                          notify("Stopping…");
+                        }}
+                      >
+                        Stop
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </section>
+              {error && <p role="alert">{error}</p>}
+              {report.length > 2000 && (
+                <p role="alert">Shorten the report or extracted text.</p>
+              )}
+
+              {!options &&
+                (mode !== 0 || docs.length > 0 || chosen.length > 0) && (
+                  <div className="modeNotice">
+                    {modes[mode]} · {passages.length} passages{" "}
+                    {compare && useDocs && docs.length > 0
+                      ? " · Comparison on"
+                      : ""}
+                    {chosen.length > 0 &&
+                      " · Evidence: " + chosen.map((x) => x.key).join(", ")}
+                    {!pages && mode === 1
+                      ? " · Sends input and context to OpenAI. Charges may apply."
+                      : ""}
+                  </div>
+                )}
+              {active && (
+                <div role="status" className="progressLine">
+                  <span />
+                  {pages
+                    ? trace.length + " stages complete"
+                    : "Waiting for Studio"}
+                </div>
+              )}
+              <section
+                id="report-options"
+                hidden={!options}
+                className="settings card"
+              >
+                <div className="label">Analysis mode</div>
+                <div className="modes">
+                  {modes.map((m, i) => (
+                    <button
+                      disabled={busy || (!pages && i === 1 && !status.ai)}
+                      key={m}
+                      onClick={() => {
+                        reset();
+                        select(i);
+                      }}
+                      aria-pressed={mode === i}
+                    >
+                      {mode === i && <Check />}
+                      {m}
+                    </button>
+                  ))}
+                </div>
+                <p className="note">
+                  {pages
+                    ? [
+                        "Rules and keyword search. Works instantly in English and Russian for supported cases.",
+                        "MiniLM finds paraphrases locally. First use downloads about 145 MB.",
+                        "Generate a custom QA plan with Qwen 0.5B on this device. First use downloads about 500 MB. Desktop recommended.",
+                      ][mode]
+                    : mode
+                      ? "Sends report, references and attached image to OpenAI. API charges may apply."
+                      : status.ai
+                        ? "Local retrieval and templates."
+                        : "Local retrieval. Set OPENAI_API_KEY on the server for vision and custom plans."}
+                </p>
+
+                <button
+                  className="agentsLink"
+                  disabled={busy}
+                  onClick={() => go(5)}
+                >
+                  <Users />
+                  Run with agents <ArrowRight />
+                </button>
                 <button
                   className="doclink"
                   onClick={() => go(2)}
@@ -491,19 +599,6 @@ function App() {
                     )}
                   </>
                 )}
-                <div className="label">Try an example</div>
-                <div className="tags">
-                  {examples.map(([name, example]) => (
-                    <button
-                      key={name}
-                      disabled={busy}
-                      aria-pressed={text === example}
-                      onClick={() => start(example)}
-                    >
-                      {name}
-                    </button>
-                  ))}
-                </div>
                 {!!chosen.length && (
                   <div className="quote">
                     <b>{chosen.length} investigation records</b>
@@ -515,127 +610,198 @@ function App() {
                     </small>
                   </div>
                 )}
-                <div className="label">Analysis mode</div>
-                <div className="modes">
-                  {modes.map((m, i) => (
-                    <button
-                      disabled={busy || (!pages && i === 1 && !status.ai)}
-                      key={m}
-                      onClick={() => {
-                        reset();
-                        select(i);
-                      }}
-                      aria-pressed={mode === i}
-                    >
-                      {mode === i && <Check />}
-                      {m}
-                    </button>
-                  ))}
-                </div>
-                <p className="note">
-                  {pages
-                    ? [
-                        "Rules and keyword search. Works instantly in English and Russian for supported cases.",
-                        "MiniLM finds paraphrases locally. First use downloads about 145 MB.",
-                        "Generate a custom QA plan with Qwen 0.5B on this device. First use downloads about 500 MB. Desktop recommended.",
-                      ][mode]
-                    : mode
-                      ? "Sends report, references and attached image to OpenAI. API charges may apply."
-                      : status.ai
-                        ? "Local retrieval and templates."
-                        : "Local retrieval. Set OPENAI_API_KEY on the server for vision and custom plans."}
-                </p>
-                <div className="actions">
-                  <button
-                    className="primary"
-                    disabled={busy || !report || report.length > 2000}
-                    onClick={analyze}
-                  >
-                    {active ? (
-                      <>
-                        <LoaderCircle className="spin" />
-                        {message}
-                      </>
-                    ) : (
-                      <>
-                        Analyze report <ArrowRight />
-                      </>
-                    )}
-                  </button>
-                  {active && pages && (
-                    <button
-                      onClick={() => {
-                        cancel.current?.abort();
-                        notify("Stopping…");
-                      }}
-                    >
-                      Stop
-                    </button>
-                  )}
-                </div>
-                {error && <p role="alert">{error}</p>}
-                {report.length > 2000 && (
-                  <p role="alert">Shorten the report or extracted text.</p>
-                )}
-                <small className="privacy">
-                  <LockKeyhole />
-                  {pages
-                    ? "Your report stays in this tab. Screenshots use local OCR."
-                    : "Local session · Review all generated steps."}
-                </small>
+                <Panel
+                  key={panelKey}
+                  status={status}
+                  busy={busy}
+                  chosen={chosen}
+                  change={(v) => {
+                    choose(v);
+                    reset();
+                  }}
+                />
               </section>
-              {run && (
+              {!active && (
+                <>
+                  <div className="samples">
+                    <span>Try an example</span>
+                    {(allExamples
+                      ? examples
+                      : [examples[2], examples[0], examples[5]]
+                    ).map(([name, example]) => (
+                      <button
+                        key={name}
+                        disabled={busy}
+                        aria-pressed={text === example}
+                        onClick={() => {
+                          start(example);
+                          prompt.current?.focus();
+                        }}
+                      >
+                        {(
+                          {
+                            Save: "Duplicate save",
+                            Navigation: "Lost scroll",
+                            Offline: "Offline edits",
+                          } as Record<string, string>
+                        )[name] || name}
+                      </button>
+                    ))}
+                    <button
+                      disabled={busy}
+                      aria-expanded={allExamples}
+                      onClick={() => expand(!allExamples)}
+                    >
+                      {allExamples ? "Less" : "More examples"}
+                      <ChevronDown />
+                    </button>
+                  </div>
+                  <div className="importRow">
+                    <label className="upload">
+                      <FileUp />
+                      Import report
+                      <input
+                        type="file"
+                        aria-label="Import report"
+                        accept=".txt,.md"
+                        disabled={busy}
+                        onChange={(e) => {
+                          void importText(e.target.files?.[0]);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                    <small>TXT or MD · {report.length} / 2000</small>
+                    {report && (
+                      <button disabled={busy} onClick={() => start("")}>
+                        New report
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+              <small className="privacy">
+                <LockKeyhole />
+                {pages
+                  ? "Processed in this browser. Screenshots use local OCR."
+                  : "Local Studio session · Check your model settings before sharing data."}
+              </small>
+            </div>
+            {run && (
+              <div className="planView">
+                <div className="between planHead">
+                  <button
+                    onClick={() => {
+                      reset();
+                      requestAnimationFrame(() => prompt.current?.focus());
+                    }}
+                  >
+                    <ArrowLeft />
+                    Edit report
+                  </button>
+                  <button onClick={() => start("")}>
+                    <Plus />
+                    New report
+                  </button>
+                </div>
+                <p className="originalReport">{run.report}</p>
                 <Output
                   key={history.indexOf(run) + run.report + run.result.mode}
                   run={run}
                   status={status}
                 />
-              )}
-            </div>
-            <div className="column">
-              <Panel
-                key={panelKey}
-                status={status}
-                busy={busy}
-                chosen={chosen}
-                change={(v) => {
-                  choose(v);
-                  reset();
-                }}
-              />
-              <TracePanel active={active} trace={trace} />
-              {history.length > 0 && (
-                <section className="card history">
-                  <h3>
-                    <History />
-                    Recent runs
-                  </h3>
-                  {history.map((h, i) => (
+
+                {run.result.book ? (
+                  <div className="nextStep">
                     <button
-                      key={i}
-                      disabled={busy}
+                      className="primary"
                       onClick={() => {
-                        start(h.report);
-                        setTrace(h.result.trace);
-                        setRun(h);
+                        const { book, mode, sources, probe } = run.result;
+                        if (!book) return;
+                        sendReview({
+                          report: run.report,
+                          route: book.id,
+                          engine: mode,
+                          plan: { steps: book.steps, check: book.check },
+                          feedback:
+                            probe ||
+                            "Check the steps and expected behavior against your report.",
+                          verdict: "Ready for review",
+                          events: [],
+                          sources: sources || [],
+                        });
                       }}
                     >
-                      <span>{h.result.book?.id || "ASK"}</span>
-                      {h.report.slice(0, 48)}
+                      <ListChecks />
+                      Edit & review plan <ArrowRight />
                     </button>
-                  ))}
-                </section>
-              )}
-            </div>
-          </div>
+                  </div>
+                ) : (
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      reset();
+                      requestAnimationFrame(() => prompt.current?.focus());
+                    }}
+                  >
+                    Add details
+                  </button>
+                )}
+                <details className="planDetails">
+                  <summary>How it worked</summary>
+                  <TracePanel active={active} trace={trace} />
+                  <button onClick={() => go(6)}>Open AI Lab</button>
+                </details>
+              </div>
+            )}
+          </>
+        )}
+        {page === 8 && (
+          <>
+            {history.length ? (
+              <section className="card history">
+                <h3>
+                  <History />
+                  Recent runs
+                </h3>
+                {history.map((h, i) => (
+                  <button
+                    key={i}
+                    disabled={busy}
+                    onClick={() => {
+                      start(h.report);
+                      setTrace(h.result.trace);
+                      setRun(h);
+                      window.scrollTo(0, 0);
+                    }}
+                  >
+                    <span>{h.result.book?.id || "ASK"}</span>
+                    {h.report.slice(0, 95)}
+                  </button>
+                ))}
+              </section>
+            ) : (
+              <div className="card blank">
+                <History />
+                <h3>No reports yet</h3>
+                <p>Generate a test plan to see it here.</p>
+                <button className="primary" onClick={() => go(0)}>
+                  Open workspace
+                </button>
+              </div>
+            )}
+            <button onClick={() => go(7)}>
+              Review queue · {cards.length} plans · {cycles.length} manual runs{" "}
+              <ArrowRight />
+            </button>
+          </>
         )}
         {page === 1 && (
           <>
             <TracePanel full trace={trace} active={active} />
             {!trace.length && (
               <p>
-                Analyze a report in Playground to capture durations and
-                decisions.
+                Generate a plan in Workspace to capture durations and decisions.
               </p>
             )}
           </>
@@ -668,17 +834,9 @@ function App() {
         {page === 4 && <Architecture />}
         {page === 5 && (
           <TeamView
-            sendReview={(team, mark) => {
-              const c = createCard(team, cards.length + 1, mark);
-              setCards([c, ...cards]);
-              viewRuns(false);
-              tell("");
-              setCurrent(c.id);
-              go(7);
-              window.scrollTo(0, 0);
-            }}
+            sendReview={sendReview}
             judgeDemo={judgeDemo}
-            report={report}
+            report={report || examples[2][1]}
             chunks={passages}
             available={pages || status.ai}
             lock={lock}
@@ -727,6 +885,7 @@ function App() {
                   setCards(cards.map((x) => (x.id === item.id ? item : x)))
                 }
                 agents={() => go(5)}
+                manual={() => viewRuns(true)}
                 addSample={() => setCards([exampleCard()])}
               />
             )}{" "}

@@ -2,6 +2,16 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 1.8.0 · Simpler workspace
+
+[Open Workspace](https://dorofei23.github.io/langflow-triagekit/) · [Feature guide](https://github.com/Dorofei23/langflow-triagekit/blob/v1.8.0/docs/workspace.md)
+
+- Start with a blank mobile bug report, pick an example or import TXT or Markdown. Use Options for models, documents and MCP.
+- Move directly from a generated plan to editing, human approval and manual regression. A vague report prompts a follow-up instead.
+- Reopen recent reports in History. Find analysis and evaluation tools under More, inspect a run under How it worked and access test templates under Tools & code.
+- Ask for more detail when a generic appearance report resembles an unrelated ticket.
+- Keep existing demo links, on-device processing and installed integrations. History and reviews still live only in the current tab.
+
 ## 1.7.0 · Manual regression runs
 
 [Start with a sample plan](https://dorofei23.github.io/langflow-triagekit/?demo=review) · [Run instructions](https://github.com/Dorofei23/langflow-triagekit/blob/v1.7.0/docs/regression.md)

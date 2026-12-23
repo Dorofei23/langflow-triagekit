@@ -1,11 +1,21 @@
-# TriageKit 1.7.0 · Mobile QA with Langflow
+# TriageKit 1.8.0 · Mobile QA with Langflow
 
-[Open the playground](https://dorofei23.github.io/langflow-triagekit/) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
+[Open Workspace](https://dorofei23.github.io/langflow-triagekit/) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
 [![Checks](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml)
 [![Pages](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml)
 
 Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues, drafts a regression plan and shows how each stage reached its decision. A reviewer decides what to test or file.
+
+[![TriageKit workspace with a single report field](docs/playground.png)](https://dorofei23.github.io/langflow-triagekit/)
+
+## First run
+
+1. Choose **Duplicate save** or describe your own issue. You can attach a screenshot or import a plain text or Markdown report.
+2. Select **Generate test plan** or press Ctrl+Enter or ⌘+Enter. Quick mode works without model downloads. If the report lacks detail, select **Add details** and try again.
+3. Select **Edit & review plan**. For Duplicate save, replace the unsupported delay with “Simulate a slow connection and tap Save twice.” Add a note, approve the plan and select **Continue to manual runs**.
+
+[Result preview](docs/plan.png) · [Mobile preview](docs/workspace-mobile.png) · [Find a feature](docs/workspace.md)
 
 ## Manual regression runs
 
@@ -15,7 +25,7 @@ Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues
 
 ## Human review
 
-Open **Review → Open sample** or use `?demo=review` on this build. Replace the invented delay with a slow connection, explain your decision and approve the plan. For your own report choose **Agents → Run team → Review plan**. [Workflow, checks and limits](docs/review.md)
+Open **More → Review → Open sample** or use `?demo=review` on this build. Replace the invented delay with a slow connection, explain your decision and approve the plan. For your own report choose **More → Agents → Run team → Review plan**. [Workflow, checks and limits](docs/review.md)
 
 ![Review desk flags an unsupported delay despite a perfect judge score](docs/review.png)
 
@@ -49,7 +59,7 @@ Select **Qwen AI** for four separately prompted agents sharing a local model. Th
 
 [Try the investigation](https://dorofei23.github.io/langflow-triagekit/?demo=mcp) · [Connect GitHub, Linear and Sentry](docs/integrations.md)
 
-Select **Analyze report → Evidence** to investigate a duplicate save. Review the selected pull request, ticket and error, then remove a record and rerun. The public example uses synthetic data. Installed Studio queries the selected MCP services in parallel with scoped credentials. Only records you choose enter the QA analysis.
+Select **Generate test plan → Evidence** to investigate a duplicate save. Review the selected pull request, ticket and error, then remove a record and rerun. The public example uses synthetic data. Installed Studio queries the selected MCP services in parallel with scoped credentials. Only records you choose enter the QA analysis.
 
 [![Investigation with three selected records](docs/investigation.png)](https://dorofei23.github.io/langflow-triagekit/?demo=mcp)
 
@@ -57,11 +67,11 @@ Select **Analyze report → Evidence** to investigate a duplicate save. Review t
 
 [Open a preloaded example](https://dorofei23.github.io/langflow-triagekit/?demo=rag) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Releases](https://github.com/Dorofei23/langflow-triagekit/releases)
 
-Select **Analyze report** and open **Compare**. The Save example includes AC-17, which specifies a three-second confirmation window. The generic template uses a two-second simulated network delay. These numbers describe different events. The numeric check flags literals absent from the retrieved passages for human review. It does not detect contradictions or verify entailment.
+Select **Generate test plan** and open **Compare**. The Save example includes AC-17, which specifies a three-second confirmation window. The generic template uses a two-second simulated network delay. These numbers describe different events. The numeric check flags literals absent from the retrieved passages for human review. It does not detect contradictions or verify entailment.
 
 [![Side-by-side QA plans](docs/compare.png)](https://dorofei23.github.io/langflow-triagekit/?demo=rag)
 
-For your own data open the [main playground](https://dorofei23.github.io/langflow-triagekit/) and choose **Knowledge base → Import files**. Use Markdown, TXT, LOG, CSV with headers, JSON arrays or an object with an issues array, or PDFs with selectable text. Up to 8 MB per file, 80 PDF pages and 120 total passages. Paragraphs, records and pages retain their locations. Long passages split at 420 characters with 45 characters of overlap. Text is whitespace-normalized. Remove a file before replacing it. Changing the library clears run history.
+For your own data open the [main playground](https://dorofei23.github.io/langflow-triagekit/) and choose **More → Knowledge base → Import files**. Use Markdown, TXT, LOG, CSV with headers, JSON arrays or an object with an issues array, or PDFs with selectable text. Up to 8 MB per file, 80 PDF pages and 120 total passages. Paragraphs, records and pages retain their locations. Long passages split at 420 characters with 45 characters of overlap. Text is whitespace-normalized. Remove a file before replacing it. Changing the library clears run history.
 
 - **Quick** uses BM25 and query term coverage. **Semantic** adds cosine similarity. Each run ranks up to three passages and exposes scores under **Sources**. Scores are ranking signals. Empty results stay empty.
 - **Qwen AI** with documents loads both models (about 645 MB on first use). The generator receives up to 155 characters per selected passage. The inspector shows the fuller retrieved passages. Review suggestions against the originals. Comparison executes twice with the same model settings, changing document access only. A second generation can take time.
@@ -108,7 +118,7 @@ The stdio server uses supplied documents and can send search keywords to selecte
 | Semantic | Cold launch from a URL sends me to the main screen. | Compare keyword results with MiniLM similarity to MOB-233. |
 | Qwen AI | On Android the app crashes when I select a large photo for my avatar. | A local language model drafts a custom manual test. A second pass proposes a pass criterion. |
 
-The default mode requires no account or weights. Semantic downloads about 145 MB on first use. Qwen downloads roughly 500 MB and can take minutes on a CPU. Use a modern desktop browser with enough memory. Select a mode before submitting. The model sees the first 900 characters of the report and a bounded context of selected sources, playbooks and matches. Its proposals need review.
+The default mode requires no account or weights. Semantic downloads about 145 MB on first use. Qwen downloads roughly 500 MB and can take minutes on a CPU. Use a modern desktop browser with enough memory. Open Options to change the mode before submitting. The model sees the first 900 characters of the report and a bounded context of selected sources, playbooks and matches. Its proposals need review.
 
 Attach a PNG, JPEG or WebP up to 8 MB. Tesseract extracts English and Russian text locally. Review the text before submitting. OCR can miss layout bugs, so describe any important visual details. The public app does not upload reports or screenshots. Reports are held in tab memory until refresh. Avoid confidential data.
 

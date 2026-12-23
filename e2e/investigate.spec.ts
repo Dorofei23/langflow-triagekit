@@ -23,7 +23,7 @@ test("MCP investigation links selected evidence to a plan", async ({
   await expect(page.getByText("Hypothesis · verify")).toBeVisible();
   if (process.env.CAPTURE)
     await page.screenshot({ path: "docs/investigation.png", fullPage: true });
-  await page.getByRole("button", { name: "Analyze report" }).click();
+  await page.getByRole("button", { name: "Generate test plan" }).click();
   await page.getByRole("button", { name: "Evidence", exact: true }).click();
   await expect(page.locator("#result")).toContainText("DuplicateRecordError");
   await expect(page.locator("#result")).not.toContainText("#301");
@@ -40,6 +40,8 @@ test("MCP investigation links selected evidence to a plan", async ({
 test("MCP investigation filters records on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
+  await page.getByRole("button", { name: "Duplicate save" }).click();
+  await page.getByRole("button", { name: "Options" }).click();
   await page.getByRole("button", { name: /MCP investigation/ }).click();
   await page.getByRole("button", { name: /Sentry/ }).click();
   await page.getByLabel("Search evidence").fill("keyboard");

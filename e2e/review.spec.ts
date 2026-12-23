@@ -21,7 +21,9 @@ test("Review desk records a revision and invalidates approval", async ({
     .fill("Tap Save twice over slow Wi-Fi.");
   await note.fill("Verified the pass condition.");
   await button("Approve for testing").click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await button("Observability").click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await button("Review").click();
   const file = page.waitForEvent("download");
   await button("Approved plan").click();

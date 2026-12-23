@@ -22,7 +22,7 @@ A matching passage ID does not establish that a generated answer follows from th
 
 ## Investigate a slow run
 
-Open **Session** and select **Run 4 samples** for three Playground runs and one rules-based agent run. Expand a row to inspect the steps and rate the result. Try your own report, then filter by engine. The benchmark does not contribute to this history.
+Open **Session** and select **Run 4 samples** for three Workspace runs and one rules-based agent run. Expand a row to inspect the steps and rate the result. Try your own report, then filter by engine. The benchmark does not contribute to this history.
 
 ![Agent timings and usefulness controls](session.png)
 

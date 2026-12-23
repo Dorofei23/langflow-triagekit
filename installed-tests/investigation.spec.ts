@@ -40,6 +40,8 @@ test("Installed dashboard sends only selected records to Langflow", async ({
     });
   });
   await page.goto("/");
+  await page.getByRole("button", { name: "Duplicate save" }).click();
+  await page.getByRole("button", { name: "Options" }).click();
   await page.getByRole("button", { name: /MCP investigation/ }).click();
   for (const name of [/GitHub orbit/, /Linear Mobile/])
     await page.getByRole("button", { name }).click();
@@ -47,7 +49,7 @@ test("Installed dashboard sends only selected records to Langflow", async ({
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByText(/Timed out/)).toBeVisible();
   await page.getByLabel("Include #284").check();
-  await page.getByRole("button", { name: "Analyze report" }).click();
+  await page.getByRole("button", { name: "Generate test plan" }).click();
   await page.getByRole("button", { name: "Sources", exact: true }).click();
   await expect(page.locator("#result")).toContainText("GitHub PR");
   await page.getByRole("button", { name: "Evidence", exact: true }).click();

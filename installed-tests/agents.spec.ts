@@ -44,6 +44,7 @@ test("Agents run the installed graph and revise an invalid proposal", async ({
     "QA Engineer",
     "Critic",
   ]);
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page
     .getByRole("button", { name: "Observability", exact: true })
     .click();
@@ -89,6 +90,7 @@ test("Opt-in judge scores the installed team and keeps the answer on failure", a
   await run.click();
   await expect(page.locator(".judgeCard")).toContainText("unavailable");
   await expect(page.locator(".teamResult")).toBeVisible();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Observability" })

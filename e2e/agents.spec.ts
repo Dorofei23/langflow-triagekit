@@ -64,6 +64,7 @@ test("Local Qwen team exchanges model outputs", async ({ page }) => {
   await expect(page.locator(".judgeLine")).toHaveCount(3);
   const count = await page.locator(".timeline button").count();
   expect([5, 7]).toContain(count);
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page
     .getByRole("button", { name: "Observability", exact: true })
     .click();
