@@ -19,6 +19,7 @@ The roadmap records intent. Only tagged releases are shipped.
 | 2.2.0 | Released | Automated Playwright regression, GitHub Actions deployment gate and build report |
 | 2.3.0 | Released | Guided home, one-click sandbox comparison, report copying and recorded walkthrough |
 | 2.4.0 | Released | Local Runner for authorized web apps, optional Qwen planning, live snapshots and portable checks |
+| 2.5.0 | Released | Record Chrome actions, pick an assertion, review and replay, export a Playwright check |
 
 ## Release procedure
 

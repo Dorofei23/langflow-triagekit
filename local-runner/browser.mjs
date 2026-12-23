@@ -1,5 +1,5 @@
 // This function is also embedded verbatim in exported tests. Keep it self-contained.
-export async function exercise(context, plan, emit, login) {
+export async function exercise(context, plan, emit, login, recorder) {
   const origin = new URL(plan.url).origin;
   let denied = false;
   const allowed = (url) => {
@@ -76,6 +76,10 @@ export async function exercise(context, plan, emit, login) {
   const response = await page.goto(plan.url, { waitUntil: "domcontentloaded" });
   if (!response?.ok()) throw Error("The app did not return a successful page.");
   if (login) await login();
+  if (recorder) {
+    check();
+    return recorder(page, plan, emit, check);
+  }
   await frame("Opened the app");
   for (const step of plan.steps) {
     check();

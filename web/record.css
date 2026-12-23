@@ -1,0 +1,112 @@
+.shop25,
+.item25 {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.shop25 {
+  padding: 22px;
+  border-radius: 16px;
+  background: linear-gradient(115deg, var(--wash), var(--bg));
+  flex-wrap: wrap;
+  font-size: 18px;
+}
+.shop25 strong {
+  display: block;
+  color: var(--accent);
+  font-size: 15px;
+}
+.shop25 > span {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 68px;
+  background: var(--paper);
+  color: var(--accent);
+  border-radius: 14px;
+  transform: rotate(-5deg);
+}
+.shop25 > span svg {
+  width: 32px;
+  height: 32px;
+}
+.local24 .shop25 .actions {
+  margin: 0 0 0 auto;
+}
+.item25 {
+  border-bottom: 1px solid var(--edge);
+  padding: 11px 0;
+}
+.item25 > span {
+  background: var(--wash);
+  color: var(--accent);
+  font-weight: 650;
+  border-radius: 10px;
+  min-width: 30px;
+  text-align: center;
+  padding: 4px;
+}
+.item25 > div {
+  flex: 1;
+  min-width: 0;
+}
+.status25 {
+  color: var(--accent);
+  font-weight: 650;
+  margin: 20px 0 4px;
+}
+.tape25 label,
+.tape25 .step24 {
+  margin-top: 15px;
+}
+.local24 .sample25 {
+  border: none;
+  background: none;
+  color: var(--accent);
+  padding: 0;
+  font-weight: 600;
+  display: inline-flex;
+}
+.local24 .recordChoice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 15px;
+}
+.local24 .recordChoice button {
+  border-radius: 20px;
+}
+.local24 .recordChoice svg {
+  color: #d44e5d;
+}
+@media (max-width: 560px) {
+  .local24 .shop25 .actions {
+    margin: 0;
+    width: 100%;
+  }
+  .shop25 {
+    padding: 15px;
+  }
+  .local24 .shop25 button {
+    font-size: 13px;
+    padding: 9px;
+  }
+}
+.local24 label:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 16px 0;
+  cursor: pointer;
+}
+.local24 label input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.local24 button[hidden] {
+  display: none;
+}

@@ -2,6 +2,15 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 2.5.0 · Record actions and export a Playwright test
+
+- [Try recording in the sample store](https://dorofei23.github.io/langflow-triagekit/?demo=record). Replay your clicks from an empty bag and export a runnable test. No installation is needed for the demo. A short captioned walkthrough is attached as MP4 and GIF.
+- [Test your own app](https://dorofei23.github.io/langflow-triagekit/?demo=app) with the attached Local Runner 2.5. Choose Record actions to open a dedicated Chrome window with visible controls for selecting the expected text, finishing or discarding.
+- Review and remove steps, supply synthetic form values and replay in a clean context. The recorder skips password fields and omits typed values. Review labels, screenshots and selected text before sharing.
+- CI exercises recording against a separate test store and runs the exported Playwright spec.
+
+Recording supports up to six labelled clicks, text field edits and reloads on a single authorized origin, plus a visible text check. Recording and replay both act on the application. Use a disposable test environment. [Guide and limits](https://github.com/Dorofei23/langflow-triagekit/blob/v2.5.0/docs/local-runner.md#record-a-test).
+
 ## 2.4.0 · Test your app
 
 - [Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app) opens a short form for the app URL, scenario and desktop or mobile layout. The existing sandbox and report editor stay available.

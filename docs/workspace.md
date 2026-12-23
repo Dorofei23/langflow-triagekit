@@ -1,4 +1,4 @@
-# Workspace guide · 2.4
+# Workspace guide · 2.5
 
 [Open Workspace](https://dorofei23.github.io/langflow-triagekit/?demo=workspace) · [Try the guided demo](experience.md)
 
@@ -10,6 +10,7 @@ Describe one mobile issue with an action, expected behavior and actual result. S
 
 | Task | Where to go |
 | --- | --- |
+| Record a browser test | Test your app → Record actions. [Try the sample](https://dorofei23.github.io/langflow-triagekit/?demo=record) |
 | Check your own web app | Home → Test your app. [Local Runner setup](local-runner.md) |
 | Inspect automated checks | Expand the GitHub Actions summary under the Pages editor. [Build report guide](ci.md) |
 | Rerun a scenario | Open **Replay options & history** under the sandbox result to switch layouts, repeat the scenario or inspect earlier attempts. |

@@ -1,13 +1,17 @@
-# TriageKit 2.4.0 · Web and mobile QA with Langflow
+# TriageKit 2.5.0 · Web and mobile QA with Langflow
 
 [Open TriageKit](https://dorofei23.github.io/langflow-triagekit/) · [Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app) · [Open Workspace](https://dorofei23.github.io/langflow-triagekit/?demo=workspace) · [Studio graph](Studio.json) · [Portable flow](TriageKit.json) · [Regression suite](evaluation/cases.json)
 
 [![Checks](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/checks.yml)
 [![Pages](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml/badge.svg)](https://github.com/Dorofei23/langflow-triagekit/actions/workflows/pages.yml)
 
-**Test your app** runs a real check in local Chrome. Enter your web app URL and try `Click "Add to cart", reload and expect "1 item"`. Pair the [Local Runner](docs/local-runner.md) with a one-time code, review the steps and run. Compare screenshots, copy the result or export a Playwright test. Use a same-origin test environment and synthetic data.
+[**Record a test without installing anything**](https://dorofei23.github.io/langflow-triagekit/?demo=record). Change the sample bag quantity, select **Finish & replay**, then download a Playwright test for the same clicks and final count.
 
-[![Test your own app](docs/local-form.png)](https://dorofei23.github.io/langflow-triagekit/?demo=app)
+[![A recorded shopping flow with three steps and a final assertion](docs/recorder.gif)](https://dorofei23.github.io/langflow-triagekit/?demo=record)
+
+For your own app, choose **Test your app → Record actions**. Pair Local Runner, start recording and perform the flow in the new Chrome window. Choose **Pick result**, select visible text, then **Finish**. [Review and replay your recording](docs/local-runner.md#record-a-test) before exporting.
+
+**Test your app** runs a real check in local Chrome. Enter your web app URL and try `Click "Add to cart", reload and expect "1 item"`. Pair the [Local Runner](docs/local-runner.md) with a one-time code, review the steps and run. Compare screenshots, copy the result or export a Playwright test. Use a same-origin test environment and synthetic data.
 
 **Need a plan?** Describe a mobile bug or attach a screenshot. TriageKit retrieves similar issues, drafts a regression plan and shows how each stage reached its decision. The [Browser Agent](docs/browser.md) can run six supported scenarios in an isolated demo app. A reviewer decides what to test or file.
 

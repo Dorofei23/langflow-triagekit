@@ -38,7 +38,7 @@ jobs:
       - run: node ci/publish.mjs .cache/snapshot/regression.json
       - run: node test_pages.mjs
       - name: Verify Local Runner and replay its exported Playwright test
-        run: npm run check:runner
+        run: RECORD_TEST=1 npm run check:runner
       - run: npm run e2e -- --grep "Analyze, export|RAG compare|RAG import|MCP investigation|Agent network|Observability|Judge controls|Review desk|Manual regression|Workspace|Adaptive|Browser agent|Self-healing|CI snapshot|Experience|Local Runner"
       - uses: actions/upload-pages-artifact@v4
         with:

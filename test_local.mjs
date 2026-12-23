@@ -46,6 +46,7 @@ const app = createServer((req, res) => {
   res.setHeader("content-type", "text/html");
   res.end(`<!doctype html><meta name="viewport" content="width=device-width"><style>body{font:20px system-ui;background:#f5f7fc;color:#16294a;padding:6%}main{padding:5%;background:white;border-radius:24px}button,input{padding:14px;border-radius:10px;border:1px solid #ccc}button{background:#156857;color:white;font-weight:bold}section{display:flex;gap:20px;flex-wrap:wrap;align-items:center}</style>
  <main><small>DEMO STORE</small><h1>Canvas bag</h1><section><button id="add">Add to cart</button><strong id="count">0 items</strong></section>
+ ${process.env.RECORD_TEST ? '<label>Private code <input type="password"></label>' : ""}
  <p><label>Note <input id="note"></label></p><button id="apply">Apply</button><p id="feedback"></p><button id="post">Send</button></main>
  <script>
  if(localStorage.item)count.textContent="1 item";
@@ -72,6 +73,7 @@ const web = process.env.TEST_UI
 const runner = spawn(
   process.execPath,
   [
+    ...(process.env.RECORD_TEST ? ["--import", "./test_recorder.mjs"] : []),
     process.env.TEST_CLI || "local-runner/cli.mjs",
     origin,
     "--ui",
@@ -161,7 +163,35 @@ try {
     await click("Review test");
     await click("Run test");
   };
-  await go();
+  if (process.env.RECORD_TEST) {
+    page.on("response", async (r) => {
+      if (r.url().endsWith("47731/record")) {
+        const payload = await r.text();
+        assert.doesNotMatch(
+          payload,
+          /synthetic-secret|private-note|Private code/,
+        );
+        console.log("Recording contains no typed values or password field");
+      }
+    });
+    await click("Record actions");
+    await click("Start recording");
+    await expect(page.getByRole("alert")).toContainText("discarded", {
+      timeout: 15000,
+    });
+    await click("Start recording");
+    await heading("Review your recording");
+    await expect(field("Expected visible text")).toHaveValue("1 item");
+    await expect(page.locator(".item25")).toHaveCount(4);
+    await click("Replay test");
+    await expect(page.getByRole("alert")).toContainText("test data");
+    await field("Test value for Note").fill("Ready");
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await shot("record-review");
+    await click("Remove step 2");
+    await expect(page.locator(".item25")).toHaveCount(3);
+    await click("Replay test");
+  } else await go();
   await heading("Expected text found");
   await expect(page.locator(".pairImages24 img")).toHaveCount(2);
   if (process.env.AI_RUN) {

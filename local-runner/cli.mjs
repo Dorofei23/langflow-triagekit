@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 import { parseArgs } from "node:util";
 import { createInterface } from "node:readline/promises";
+import { record } from "./record.mjs";
 import { chromium } from "playwright";
 import { exercise, validate, spec, settings } from "./browser.mjs";
 
@@ -77,13 +78,19 @@ const server = createServer(async (req, res) => {
     pairing = null;
     session = randomBytes(32).toString("base64url");
     return reply(200, {
+      recording: true,
       session,
       allowed,
       writes: !!flags.writes,
       login: !!flags.login,
     });
   }
-  if (req.url !== "/run" || !session || auth !== "Bearer " + session)
+  const recording = req.url === "/record";
+  if (
+    (!recording && req.url !== "/run") ||
+    !session ||
+    auth !== "Bearer " + session
+  )
     return reply(403, { error: "Reconnect the runner." });
   let plan;
   try {
@@ -93,7 +100,12 @@ const server = createServer(async (req, res) => {
       body += chunk;
       if (body.length > 10000) throw Error("Input too long");
     }
-    plan = validate(JSON.parse(body), allowed, !!flags.writes);
+    const input = JSON.parse(body);
+    plan = validate(
+      recording ? { ...input, steps: [], expected: "pending" } : input,
+      allowed,
+      !!flags.writes,
+    );
   } catch (e) {
     return reply(400, { error: e.message });
   }
@@ -127,13 +139,13 @@ const server = createServer(async (req, res) => {
       res.end();
       void close();
     },
-    flags.login ? 240000 : 90000,
+    recording ? 300000 : flags.login ? 240000 : 90000,
   );
   try {
     emit({ title: "Starting a clean Chrome session" });
     browser = await chromium.launch({
       channel: "chrome",
-      headless: !(flags.headed || flags.login),
+      headless: !(recording || flags.headed || flags.login),
     });
     if (stopped) return;
     const context = await browser.newContext(settings(plan));
@@ -158,8 +170,10 @@ const server = createServer(async (req, res) => {
             terminal.close();
           }
         : undefined,
+      recording ? record : undefined,
     );
-    emit({ found, spec: spec(plan) });
+    if (recording) emit({ draft: found });
+    else emit({ found, spec: spec(plan) });
   } catch (e) {
     const reason = e.message.split("\n")[0];
     emit({

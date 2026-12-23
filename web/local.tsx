@@ -1,3 +1,5 @@
+import { Circle } from "lucide-react";
+import { RecorderDemo, Steps, compile, type Tape } from "./record";
 import { pages } from "./shared";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -17,6 +19,7 @@ import { parse, example, appOrigin } from "./localPlan";
 import "./local.css";
 
 type Link = {
+  recording?: boolean;
   session: string;
   allowed: string;
   writes: boolean;
@@ -60,6 +63,12 @@ function save(text: string, name: string) {
   setTimeout(() => URL.revokeObjectURL(link.href), 3000);
 }
 export function Local({ back }: { back: () => void }) {
+  const [sample, demo] = useState(
+    new URLSearchParams(location.search).get("demo") === "record",
+  );
+  const [mode, choose] = useState(false),
+    [tape, edit] = useState<Tape>(),
+    [draft, finish] = useState(false);
   const [link, setLink] = useState(paired),
     [url, address] = useState(paired?.allowed || ""),
     [text, write] = useState(""),
@@ -86,7 +95,7 @@ export function Local({ back }: { back: () => void }) {
   const command =
     "npx " +
     repo +
-    "/releases/download/v2.4.0/triagekit-runner-2.4.0.tgz " +
+    "/releases/download/v2.5.0/triagekit-runner-2.5.0.tgz " +
     origin +
     local;
   const last = events.at(-1),
@@ -151,6 +160,50 @@ export function Local({ back }: { back: () => void }) {
       if (result.allowed !== origin) address(result.allowed);
     });
   }
+  function record() {
+    if (link?.login && !writes)
+      return warn("Manual login requires write access.");
+    if (!link?.recording)
+      return warn("Restart with the 2.5 Local Runner and pair again.");
+    edit(undefined);
+    finish(false);
+    opt(false);
+    void task("Opening a recording window", async (signal) => {
+      const response = await request(
+        "record",
+        link.session,
+        { url, mobile, writes },
+        signal,
+      );
+      const reader = response
+        .body!.pipeThrough(new TextDecoderStream())
+        .getReader();
+      let rest = "",
+        complete = false;
+      while (true) {
+        const packet = await reader.read();
+        if (packet.done) break;
+        const lines = (rest + packet.value).split("\n");
+        rest = lines.pop()!;
+        for (const line of lines) {
+          const evt = JSON.parse(line);
+          if (evt.error) throw Error(evt.error);
+          if (evt.title) note(evt.title);
+          if (evt.recording) {
+            edit(evt.recording);
+            note("Recording in Chrome · choose Pick result, then Finish");
+          }
+          if (evt.draft) {
+            allow(false);
+            edit(evt.draft);
+            finish(true);
+            complete = true;
+          }
+        }
+      }
+      if (!complete) throw Error("Window closed. Start a new recording.");
+    }).finally(() => allow(false));
+  }
   function prepare() {
     warn("");
     if (!origin)
@@ -166,13 +219,24 @@ export function Local({ back }: { back: () => void }) {
           ". Restart the runner to switch apps.",
       );
     try {
-      parse(text);
+      if (mode) {
+        if (!draft || !tape) return record();
+        if (link.login && !writes)
+          return warn("Manual login requires write access.");
+        const script = compile(tape);
+        parse(script);
+        write(script);
+        choose(false);
+        edit(undefined);
+        finish(false);
+        run(script);
+      } else parse(text);
       confirm(true);
     } catch (e) {
       warn((e as Error).message);
     }
   }
-  function draft() {
+  function draftAI() {
     void task("Preparing AI draft", async (signal) => {
       const { agent } = await import("./qwen");
       const data = await agent(
@@ -211,8 +275,8 @@ export function Local({ back }: { back: () => void }) {
       confirm(false);
     });
   }
-  function run() {
-    const plan = { url, ...parse(text), mobile, writes };
+  function run(script = text) {
+    const plan = { url, ...parse(script), mobile, writes };
     update([]);
     setAI("");
     void task("Opening Chrome", async (signal) => {
@@ -252,6 +316,7 @@ export function Local({ back }: { back: () => void }) {
       }
     });
   }
+  if (sample) return <RecorderDemo save={save} exit={() => demo(false)} />;
   return (
     <section className="local24">
       <dialog className="still24" ref={zoom} aria-label="Screenshot">
@@ -286,7 +351,12 @@ export function Local({ back }: { back: () => void }) {
         <>
           <p>
             Run a check in a fresh Chrome session on your computer. Use an app
-            you own or have permission to test.
+            you own or have permission to test.{" "}
+            {!status && !review && !setup && (
+              <button className="sample25" onClick={() => demo(true)}>
+                Try recording without installation →
+              </button>
+            )}
           </p>
           <article>
             <label>
@@ -295,9 +365,11 @@ export function Local({ back }: { back: () => void }) {
                 type="url"
                 placeholder="https://staging.example.com"
                 value={url}
-                disabled={review || !!status}
+                disabled={review || draft || !!status}
                 onChange={(e) => {
                   address(e.target.value);
+                  edit(undefined);
+                  finish(false);
                   connect(false);
                   copy(false);
                 }}
@@ -344,25 +416,115 @@ export function Local({ back }: { back: () => void }) {
               </div>
             ) : (
               <>
-                <label>
-                  What should we test?
-                  <textarea
-                    disabled={review || !!status}
-                    value={text}
-                    placeholder={example}
-                    maxLength={900}
-                    onChange={(e) => write(e.target.value)}
-                  />
-                </label>
-                {!review && (
-                  <>
+                {!review && !status && !draft && (
+                  <div className="recordChoice">
                     <button
-                      className="example24"
-                      disabled={!!status}
-                      onClick={() => write(example)}
+                      aria-pressed={!mode}
+                      onClick={() => {
+                        choose(false);
+                        allow(false);
+                        warn("");
+                      }}
                     >
-                      Use cart example
+                      Write steps
                     </button>
+                    <button
+                      aria-pressed={mode}
+                      onClick={() => {
+                        choose(true);
+                        warn("");
+                      }}
+                    >
+                      <Circle fill="currentColor" />
+                      Record actions
+                    </button>
+                  </div>
+                )}
+                {mode ? (
+                  <>
+                    {draft && tape ? (
+                      <>
+                        <h3>Review your recording</h3>
+                        <p>
+                          Remove extra steps and supply synthetic test values.
+                          Check the final text before replay.
+                        </p>
+                        <Steps
+                          tape={tape}
+                          edit={(v) => {
+                            edit(v);
+                            warn("");
+                          }}
+                        />
+                        {link?.writes && (
+                          <label>
+                            <input
+                              type="checkbox"
+                              checked={writes}
+                              onChange={(e) => allow(e.target.checked)}
+                            />{" "}
+                            Allow write requests during replay
+                          </label>
+                        )}
+                        <button
+                          onClick={() => {
+                            allow(false);
+                            finish(false);
+                            edit(undefined);
+                            warn("");
+                          }}
+                        >
+                          Discard recording
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <p>
+                          Use the new Chrome window. Click controls, change
+                          plain text fields or refresh. Pick a short result on
+                          the page and finish. Up to six steps.
+                        </p>
+                        <small>
+                          Actions affect your test app. Field values stay out of
+                          the recording. Use synthetic data only.
+                        </small>
+                        {link?.writes && !status && (
+                          <label>
+                            <input
+                              type="checkbox"
+                              checked={writes}
+                              onChange={(e) => allow(e.target.checked)}
+                            />{" "}
+                            Allow write requests during recording
+                          </label>
+                        )}
+                        {status && tape && <Steps tape={tape} />}
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <label>
+                    What should we test?
+                    <textarea
+                      disabled={review || draft || !!status}
+                      value={text}
+                      placeholder={example}
+                      maxLength={900}
+                      onChange={(e) => write(e.target.value)}
+                    />
+                  </label>
+                )}
+                {!review && !draft && !status && (
+                  <>
+                    {!mode && (
+                      <button
+                        className="example24"
+                        disabled={!!status}
+                        onClick={() => write(example)}
+                      >
+                        Use cart example
+                      </button>
+                    )}
                     <div className="actions">
                       {["Desktop", "Mobile"].map((name, i) => (
                         <button
@@ -376,7 +538,7 @@ export function Local({ back }: { back: () => void }) {
                         </button>
                       ))}
                     </div>
-                    {pages && (
+                    {pages && !mode && (
                       <details>
                         <summary>Use plain language with on-device AI</summary>
                         <p>
@@ -388,7 +550,7 @@ export function Local({ back }: { back: () => void }) {
                         <button
                           disabled={!text || !!status}
                           onClick={() => {
-                            draft();
+                            draftAI();
                           }}
                         >
                           <Sparkles />
@@ -433,13 +595,18 @@ export function Local({ back }: { back: () => void }) {
                   <button
                     className="primary"
                     disabled={!!status}
-                    onClick={review ? run : prepare}
+                    hidden={mode && !!status}
+                    onClick={review ? () => run() : prepare}
                   >
                     <Play />
                     {review
                       ? "Run test"
                       : link
-                        ? "Review test"
+                        ? mode && !draft
+                          ? "Start recording"
+                          : draft
+                            ? "Replay test"
+                            : "Review test"
                         : "Set up Local Runner"}
                   </button>
                 </div>
@@ -461,6 +628,8 @@ export function Local({ back }: { back: () => void }) {
               disabled={!!status}
               onClick={() => {
                 setLink(undefined);
+                edit(undefined);
+                finish(false);
                 paired = undefined;
                 confirm(false);
                 allow(false);

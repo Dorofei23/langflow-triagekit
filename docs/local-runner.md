@@ -1,6 +1,6 @@
 # Test your own web app
 
-[Open Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app) · [Get the CLI archive](https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.4.0/triagekit-runner-2.4.0.tgz)
+[Open Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app) · [Get the CLI archive](https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.5.0/triagekit-runner-2.5.0.tgz)
 
 Run a short, repeatable browser check against a web app you control. Use an isolated test account with synthetic data. For a tour without any installation, choose **Try live demo** on Home.
 
@@ -13,7 +13,7 @@ Run a short, repeatable browser check against a web app you control. Use an isol
 3. Select **Set up Local Runner** and run the displayed command in a terminal. For a development app at http://localhost:3000 the public site uses this command.
 
 ```sh
-npx https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.4.0/triagekit-runner-2.4.0.tgz http://localhost:3000
+npx https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.5.0/triagekit-runner-2.5.0.tgz http://localhost:3000
 ```
 
 4. Keep the terminal open. Paste the one-time code into TriageKit and select **Connect runner**. If Chrome prompts for local network access, allow it only for the trusted TriageKit page. Verify the origin on screen.
@@ -21,6 +21,27 @@ npx https://github.com/Dorofei23/langflow-triagekit/releases/download/v2.4.0/tri
 6. Press Ctrl+C in the terminal to disconnect. Restart and pair again after refreshing the UI or changing the allowed origin. The code expires after ten minutes and the runner exits after one hour.
 
 From this repository, run `npm ci --ignore-scripts` then `npm run local-runner -- http://localhost:3000`. For an installed Studio controller append `--ui http://127.0.0.1:8018` using the exact origin shown in your browser. Keep the app and controller on separate origins. The runner binds only to 127.0.0.1 port 47731.
+
+## Record a test
+
+[Try a sample recording](https://dorofei23.github.io/langflow-triagekit/?demo=record) without pairing. Add or remove items, then select **Finish & replay**. This small demo only tracks the two quantity buttons. Its exported test opens the same demo URL and checks the final quantity. It needs access to that site.
+
+![The sample store records three clicks and expects one item](record-demo.png)
+
+For your own site, use Local Runner 2.5 with a graphical desktop.
+
+1. Choose **Record actions** in [Test your app](https://dorofei23.github.io/langflow-triagekit/?demo=app). Pair as above and select **Start recording**. The runner opens a new Chrome window. If manual login is enabled, complete it before starting the recording in the terminal.
+2. Wait for the red recording indicator. Click labelled controls, edit ordinary text fields and reload the page as needed. Move focus away from a field to commit it. Recording performs real actions. Only use disposable test data.
+3. Select **Pick result** and click a short, non-sensitive text label to check. Select **Finish**. You can also enter the expectation later. Select **Discard** or close the recording window to abandon the draft.
+
+![Recording indicator in a separate Chrome window](recorder-window.png)
+
+4. Check the recorded actions, remove unwanted steps, supply synthetic values for text fields and edit the final assertion. Recording stores the field label and omits typed values. Password fields are skipped. Labels and selected result text can contain private information. Only select content that is safe to share with the paired UI.
+5. Choose **Replay test** to verify in a fresh context. Write permission for a recording does not carry over to replay. Replay can repeat external side effects. Check the outcome and download **Export test**. The export uses the recorded start URL, action labels, test values and assertion. It does not depend on the recording toolbar. Use **Edit steps** to adjust the script and run again.
+
+![Review recorded actions and supply a test value](record-review.png)
+
+The window allows five minutes. Recording covers up to six supported top-level actions on the selected origin. Use uniquely labelled controls. The recorder does not capture browser history, arbitrary navigation, keystrokes, scrolling, drag gestures, custom canvas interactions or cross-origin frames. Unsupported controls, ambiguous names and changed app state can prevent a faithful replay. Review the step list before relying on the result. A selected assertion is cleared if you perform another action.
 
 ## Supported checks
 
@@ -50,4 +71,4 @@ On Pages, **Use plain language with on-device AI** loads Qwen on demand. Include
 
 ## Verification
 
-After `npm run build:pages`, run `npm run check:runner`. This creates a local test store, launches the CLI, pairs through the UI, checks working and broken storage, replays the downloaded test, tests cancellation and exercises request restrictions. It needs free loopback ports 8049, 47731, 48861 and 48862. Add `AI_RUN=1` to include real Qwen planning and review. Model output and inference time may vary.
+After `npm run build:pages`, run `npm run check:runner`. This creates a local test store, launches the CLI, pairs through the UI, checks working and broken storage, replays the downloaded test, tests cancellation and exercises request restrictions. It needs free loopback ports 8049, 47731, 48861 and 48862. Add `RECORD_TEST=1` to exercise discard, click, fill, reload, result selection, privacy and replay using the test-only Chrome driver. Set `VISIBLE_RECORDER=1` alongside it to show the recording window. Add `AI_RUN=1` to include real Qwen planning and review. Model output and inference time may vary.

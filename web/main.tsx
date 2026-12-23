@@ -121,7 +121,8 @@ function App() {
   );
   const [current, setCurrent] = useState(1);
   const [page, go] = useState(
-      new URLSearchParams(location.search).get("demo") === "app"
+      new URLSearchParams(location.search).get("demo") === "app" ||
+        new URLSearchParams(location.search).get("demo") === "record"
         ? 11
         : reviewDemo
           ? 7
