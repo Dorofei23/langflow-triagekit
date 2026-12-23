@@ -2,6 +2,17 @@
 
 Stable versions use Semantic Versioning. The package version drives the UI, page title and release tag. Model assets have a separate models-v1 tag.
 
+## 1.7.0 · Manual regression runs
+
+[Start with a sample plan](https://dorofei23.github.io/langflow-triagekit/?demo=review) · [Run instructions](https://github.com/Dorofei23/langflow-triagekit/blob/v1.7.0/docs/regression.md)
+
+Replace the two-second delay with a slow connection, add a review note, approve the plan and select **Manual runs**.
+
+- Group approved cases by build and device under Review → Manual runs. Record observed behavior and mark a case passed, failed or blocked.
+- Retain prior attempts when retesting. Filter by the latest outcome and export all cases as Markdown or JSON.
+- Keep an approved snapshot in each run. Reopening a plan locks the old case for further recording.
+- Import a 1.6 Review JSON file as a pending plan and approve again. Refreshing clears in-memory runs. Device execution remains manual.
+
 ## 1.6.0 · Human review
 
 [Open the review queue](https://dorofei23.github.io/langflow-triagekit/?demo=review) · [Workflow and limits](https://github.com/Dorofei23/langflow-triagekit/blob/v1.6.0/docs/review.md)

@@ -1,0 +1,59 @@
+.desk .caseChoice {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.caseChoice input {
+  width: auto;
+  accent-color: var(--accent);
+}
+.runCounters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.runCounters button {
+  flex-direction: column;
+  background: var(--bg);
+  gap: 4px;
+}
+.runCounters strong {
+  font-size: 25px;
+}
+.desk [data-state="Passed"] {
+  color: var(--green);
+}
+.desk [data-state="Failed"] {
+  color: #c93451;
+}
+.desk [data-state="Blocked"] {
+  color: #945b04;
+}
+.dark .desk [data-state="Failed"] {
+  color: #ff90aa;
+}
+.dark .desk [data-state="Blocked"] {
+  color: #ffd075;
+}
+.observation {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 12px;
+}
+.reviewTools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.reviewTools small {
+  max-width: 100%;
+}
+@media (max-width: 520px) {
+  .runCounters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
